@@ -1,4 +1,5 @@
 body { margin: 0; color: #e8eaf6; background: #0b1026; font-family: system-ui, sans-serif; }
+[hidden] { display: none !important; }
 .site-page { max-width: 640px; margin: 0 auto; padding: 48px 24px; }
 h1 { font-size: clamp(1.8rem, 5vw, 2.5rem); }
 form { display: grid; gap: 16px; margin-top: 28px; }

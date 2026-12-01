@@ -29,12 +29,11 @@ async function loadOriginalPages() {
 }
 
 async function cms(endpoint, options = {}) {
-  if (!adminKey.value) throw new Error('Informe a chave de administrador.');
   const response = await fetch(apiBase + '/api/cms/admin/' + endpoint, {
     ...options,
-    headers: { ...options.headers, 'X-Admin-Api-Key': adminKey.value },
+    headers: { ...options.headers, ...adminHeaders() },
   });
-  if (response.status === 401) throw new Error('Chave de administrador inválida.');
+  if (response.status === 401) throw new Error('Sessão inválida ou expirada. Entre novamente.');
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     throw new Error(typeof body.detail === 'string' ? body.detail : 'Confira os campos e tente novamente.');
@@ -116,7 +115,6 @@ editor.addEventListener('submit', async event => {
   for (const button of buttons) button.disabled = true;
   pageStatus.textContent = 'Salvando…';
   try {
-    if (!adminKey.value) throw new Error('Informe a chave de administrador.');
     const content = [];
     for (const block of fieldsets) {
       const field = name => block.querySelector(`[name="${name}"]`);

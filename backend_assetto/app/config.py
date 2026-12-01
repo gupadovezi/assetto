@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     )
 
     admin_api_key: str = "change-me"
+    supabase_url: str = "https://lylghepdaxowlvwrkrtv.supabase.co"
+    supabase_publishable_key: str = ""
+    supabase_secret_key: str = ""
+    admin_redirect_url: str = "https://assetto-three.vercel.app/admin"
 
     email_provider: str = "console"  # "console" | "resend"
     resend_api_key: str = ""

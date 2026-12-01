@@ -23,7 +23,17 @@ API disponível em `http://localhost:8000`, docs interativas em `http://localhos
 Ao executar o FastAPI diretamente deste repositório, abra `http://localhost:8000/`
 para acessar o site. O painel está em `/admin/`, sem link na navegação pública.
 Ele permite editar informações de contato e publicar páginas compostas por
-blocos de texto e imagens. A edição exige a chave `ADMIN_API_KEY`.
+blocos de texto e imagens. Em produção, o acesso exige uma conta Supabase Auth
+com `app_metadata.assetto_role` igual a `owner` ou `admin`. Somente `owner`
+pode convidar outras contas.
+
+Configure `SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY` como variáveis do
+backend na Vercel. No Supabase Auth, autorize `ADMIN_REDIRECT_URL` na lista de
+redirecionamentos e configure SMTP para enviar convites a endereços externos.
+Crie a primeira conta com `python bootstrap_admin.py email@example.com` em um
+ambiente que já tenha as chaves configuradas. O link de recuperação permite
+definir a senha pela primeira vez. A chave `ADMIN_API_KEY` vale apenas em
+desenvolvimento para compatibilidade com os testes.
 
 Para produção, configure um PostgreSQL persistente com `DATABASE_URL`, aplique
 `alembic upgrade head` e defina `ENVIRONMENT=production` e uma chave administrativa

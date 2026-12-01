@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import OperationalError
 
 from app.config import get_settings
-from app.routers import blog, booking, cases, cms, contact, health, newsletter, site
+from app.routers import admin_auth, blog, booking, cases, cms, contact, health, newsletter, site
 
 settings = get_settings()
 
@@ -59,6 +59,7 @@ app.include_router(cases.router)
 app.include_router(booking.router)
 app.include_router(site.router)
 app.include_router(cms.router)
+app.include_router(admin_auth.router)
 
 # Serve the website when running the API directly from the repository.
 backend_root = Path(__file__).resolve().parents[1]

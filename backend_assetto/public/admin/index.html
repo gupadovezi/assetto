@@ -13,7 +13,31 @@
 <body class="admin-body">
   <main class="site-page">
     <h1>Administração da ASSETTO</h1>
-    <label>Chave de administrador <input id="admin-key" type="password" autocomplete="off"></label>
+    <form id="admin-login">
+      <label>E-mail <input name="email" type="email" autocomplete="username" required></label>
+      <label>Senha <input name="password" type="password" autocomplete="current-password" required></label>
+      <div class="editor-actions">
+        <button>Entrar</button>
+        <button id="recover-password" type="button">Esqueci minha senha</button>
+      </div>
+    </form>
+    <p id="auth-status" role="status"></p>
+    <form id="admin-password" hidden>
+      <label>Nova senha <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required aria-describedby="password-rules"></label>
+      <p id="password-rules">Use pelo menos 8 caracteres, com maiúscula, minúscula, número e caractere especial.</p>
+      <button>Salvar nova senha</button>
+    </form>
+    <div id="admin-workspace" hidden>
+    <p id="admin-account"></p>
+    <button id="admin-logout" type="button">Sair</button>
+    <form id="admin-email">
+      <label>Novo e-mail da sua conta <input name="email" type="email" autocomplete="email" required></label>
+      <button>Solicitar alteração de e-mail</button>
+    </form>
+    <form id="admin-invite" hidden>
+      <label>E-mail do novo administrador <input name="email" type="email" required></label>
+      <button>Enviar convite</button>
+    </form>
     <h2>Informações de contato</h2>
     <form id="site-settings">
       <label>E-mail de contato <input name="email" type="email" required></label>
@@ -43,6 +67,7 @@
         </form>
       </div>
     </section>
+    </div>
   </main>
 </body>
 </html>
