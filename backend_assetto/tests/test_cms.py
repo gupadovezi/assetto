@@ -36,3 +36,24 @@ def test_manage_page_and_image(client, admin_headers):
         "/api/cms/admin/pages/nova-pagina/unpublish", headers=admin_headers
     ).status_code == 200
     assert client.get("/api/cms/pages").json() == {}
+
+
+def test_article_draft_is_private(client, admin_headers):
+    endpoint = "/api/cms/admin/article-drafts/blog"
+    draft_id = "a" * 32
+    payload = {"fields": {"title": "Artigo em edição", "content_markdown": ""}}
+    assert client.put(f"{endpoint}/{draft_id}", json=payload).status_code == 401
+    assert client.put(f"{endpoint}/{draft_id}", json=payload, headers=admin_headers).json() == payload
+    assert client.get(endpoint, headers=admin_headers).json() == {draft_id: payload}
+    assert client.get("/api/cms/admin/pages", headers=admin_headers).json() == {}
+    assert client.get("/api/cms/pages").json() == {}
+    assert client.get("/api/blog").json() == []
+    publication = f"/api/cms/admin/article-publications/blog/{draft_id}"
+    assert client.put(publication, json=payload, headers=admin_headers).status_code == 422
+    payload["fields"].update(slug="artigo", excerpt="Resumo do artigo", content_markdown="Conteúdo")
+    assert client.put(publication, json=payload, headers=admin_headers).status_code == 200
+    assert client.put(publication, json=payload, headers=admin_headers).status_code == 200
+    assert [post["slug"] for post in client.get("/api/blog").json()] == ["artigo"]
+    payload["fields"]["content_markdown"] = "Novo rascunho"
+    assert client.put(f"{endpoint}/{draft_id}", json=payload, headers=admin_headers).status_code == 200
+    assert client.get("/api/blog/artigo").json()["content_markdown"] == "Conteúdo"

@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
@@ -7,66 +7,85 @@
   <meta name="assetto-api" content="">
   <title>Administração | ASSETTO</title>
   <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/content.js" defer></script>
   <script src="/admin/admin.js" defer></script>
   <script src="/admin/cms.js" defer></script>
 </head>
-<body class="admin-body">
-  <main class="site-page">
-    <h1>Administração da ASSETTO</h1>
-    <form id="admin-login">
-      <label>E-mail <input name="email" type="email" autocomplete="username" required></label>
-      <label>Senha <input name="password" type="password" autocomplete="current-password" required></label>
-      <div class="editor-actions">
-        <button>Entrar</button>
-        <button id="recover-password" type="button">Esqueci minha senha</button>
-      </div>
-    </form>
-    <p id="auth-status" role="status"></p>
-    <form id="admin-password" hidden>
-      <label>Nova senha <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required aria-describedby="password-rules"></label>
-      <p id="password-rules">Use pelo menos 8 caracteres, com maiúscula, minúscula, número e caractere especial.</p>
-      <button>Salvar nova senha</button>
-    </form>
+<body>
+  <main>
+    <div id="auth-panel" class="auth-panel">
+      <p class="brand">ASSETTO</p>
+      <h1>Painel administrativo</h1>
+      <form id="admin-login">
+        <label>E-mail <input name="email" type="email" autocomplete="username" required></label>
+        <label>Senha <input name="password" type="password" autocomplete="current-password" required></label>
+        <div class="editor-actions">
+          <button>Entrar</button>
+          <button id="recover-password" type="button" class="secondary">Esqueci minha senha</button>
+        </div>
+      </form>
+      <form id="admin-password" hidden>
+        <label>Nova senha <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required aria-describedby="password-rules"></label>
+        <p id="password-rules">Use pelo menos 8 caracteres, com maiúscula, minúscula, número e caractere especial.</p>
+        <button>Salvar nova senha</button>
+      </form>
+      <p id="auth-status" role="status"></p>
+    </div>
     <div id="admin-workspace" hidden>
-    <p id="admin-account"></p>
-    <button id="admin-logout" type="button">Sair</button>
-    <form id="admin-email">
-      <label>Novo e-mail da sua conta <input name="email" type="email" autocomplete="email" required></label>
-      <button>Solicitar alteração de e-mail</button>
-    </form>
-    <form id="admin-invite" hidden>
-      <label>E-mail do novo administrador <input name="email" type="email" required></label>
-      <button>Enviar convite</button>
-    </form>
-    <h2>Informações de contato</h2>
-    <form id="site-settings">
-      <label>E-mail de contato <input name="email" type="email" required></label>
-      <label>Telefone de contato <input name="phone" type="tel" maxlength="40"></label>
-      <label>Sobre nós <textarea name="about" rows="7" maxlength="5000" required></textarea></label>
-      <button disabled>Salvar alterações</button>
-      <p role="status"></p>
-    </form>
-    <section>
-      <h2>Páginas e conteúdo</h2>
-      <button id="load-pages" type="button">Carregar páginas</button>
-      <p id="page-status" role="status"></p>
-      <div id="page-tools" hidden>
-        <label>Página <select id="page-select"></select></label>
-        <button id="new-page" type="button">Nova página</button>
-        <form id="page-editor">
-          <label>Endereço <input name="slug" required maxlength="100" pattern="[a-z0-9]+(?:\u002D[a-z0-9]+)*"></label>
-          <label>Título <input name="title" required maxlength="180"></label>
-          <label><input name="show_in_menu" type="checkbox"> Mostrar no menu</label>
-          <div id="blocks"></div>
-          <button id="add-block" type="button">Adicionar bloco</button>
-          <div class="editor-actions">
-            <button name="save" value="draft">Salvar rascunho</button>
-            <button name="save" value="publish">Publicar página</button>
-            <button id="unpublish" type="button">Retirar do ar</button>
-          </div>
-        </form>
+      <header class="admin-header">
+        <a class="brand" href="#painel">ASSETTO <span>Administração</span></a>
+        <a href="/" target="_blank" rel="noopener">Abrir site ↗</a>
+      </header>
+      <div class="admin-shell">
+        <aside><nav id="admin-nav" aria-label="Painel administrativo"></nav></aside>
+        <div class="admin-content">
+          <h1 id="screen-title" tabindex="-1"></h1>
+          <p id="workspace-status" role="status"></p>
+          <section id="dashboard"></section>
+          <section id="account-panel" hidden>
+            <p id="admin-account"></p>
+            <button id="admin-logout" type="button">Sair</button>
+            <form id="admin-email">
+              <label>Novo e-mail da sua conta <input name="email" type="email" autocomplete="email" required></label>
+              <button>Solicitar alteração de e-mail</button>
+            </form>
+            <form id="admin-invite" hidden>
+              <label>E-mail do novo administrador <input name="email" type="email" required></label>
+              <button>Enviar convite</button>
+            </form>
+          </section>
+          <section id="contact-panel" class="surface" hidden>
+            <h2>Canais de contato</h2>
+            <p>Alterações no e-mail e telefone entram no site após o salvamento automático.</p>
+            <form id="site-settings">
+              <label>E-mail de contato <input name="email" type="email" required></label>
+              <label>Telefone de contato <input name="phone" type="tel" maxlength="40" pattern="[0-9+\(\). \x2D]*"></label>
+              <p role="status"></p>
+            </form>
+          </section>
+          <section id="collection-panel" class="surface" hidden></section>
+          <section id="page-tools" class="surface" hidden>
+            <div class="section-bar">
+              <h2>Conteúdo da página</h2>
+              <a id="public-page-link" target="_blank" rel="noopener">Ver página pública ↗</a>
+            </div>
+            <form id="page-editor">
+              <label>Endereço <input name="slug" required maxlength="100" pattern="[a-z0-9]+(?:\x2D[a-z0-9]+)*"></label>
+              <label><span id="page-title-label">Título</span> <input name="title" required maxlength="180"></label>
+              <label id="menu-option"><input name="show_in_menu" type="checkbox"> Mostrar no menu adicional</label>
+              <label id="layout-option" hidden><input type="checkbox" id="use-layout"> Usar o layout original do site</label>
+              <details id="layout-editor" hidden><summary>Textos do layout</summary><div id="layout-fields"></div></details>
+              <div id="blocks"></div>
+              <button id="add-block" type="button">Adicionar bloco</button>
+              <div class="editor-actions">
+                <button id="publish-page" type="button">Publicar página</button>
+                <button id="unpublish" class="secondary" type="button">Retirar publicação do CMS</button>
+              </div>
+              <p id="page-status" role="status"></p>
+            </form>
+          </section>
+        </div>
       </div>
-    </section>
     </div>
   </main>
 </body>

@@ -3,16 +3,12 @@ const ai = document.querySelector('#service-page');
 const page = document.querySelector('#content-page');
 const menu = document.querySelector('#services-menu');
 const menuToggle = document.querySelector('[data-action="toggleMenu"]');
-const services = {
-  ia: ['Soluções com IA', 'Agentes que atendem, analisam e executam tarefas nos sistemas da sua empresa.'],
-  sistemas: ['Desenvolvimento de Sistemas', 'Sistemas web e ERPs sob medida, com painel administrativo e relatórios.'],
-  sites: ['Criação de Sites', 'Sites responsivos e páginas para apresentar serviços e receber novos contatos.'],
-  automacao: ['Automações de Processos', 'Integração de WhatsApp, e-mail, planilhas e CRM para reduzir trabalho manual.'],
-  integracoes: ['Integrações e APIs', 'Integração entre ERP, CRM e sistemas legados para compartilhar dados.'],
-  cloud: ['Cloud e Banco de Dados', 'Infraestrutura em nuvem, backups e gestão de desempenho e segurança.'],
-  consultoria: ['Consultoria em Tecnologia', 'Diagnóstico técnico e planejamento para priorizar os próximos projetos.'],
-};
-const titles = { sobre: 'Sobre nós', setores: 'Setores atendidos', cases: 'Cases', blog: 'Blog', contato: 'Contato', agendar: 'Agendar conversa' };
+const services = Object.fromEntries(Object.entries(pageCatalog)
+  .filter(([key]) => key.startsWith('servico-'))
+  .map(([key, item]) => [key.slice(8), [item.title, item.text]]));
+const titles = Object.fromEntries(Object.entries(pageCatalog).map(([key, item]) => [key, item.title]));
+const layouts = Object.fromEntries(Object.entries(pageCatalog).filter(([, item]) => item.layout)
+  .map(([key, item]) => [key, { root: document.querySelector(item.layout), fields: getLayoutText(document.querySelector(item.layout)) }]));
 const defaultAbout = 'A ASSETTO desenvolve soluções de tecnologia, automação e inteligência artificial para empresas.';
 const siteContent = request('site').catch(() => ({ email: 'contato@assetto.com.br', phone: '', about: defaultAbout }));
 let publishedPages = {};
@@ -42,6 +38,16 @@ function contactLinks(parent, data) {
   }
 }
 
+function renderContactLinks() {
+  const channels = element('p', '');
+  link('contato@assetto.com.br', 'mailto:contato@assetto.com.br', channels).dataset.email = '';
+  channels.append(' ');
+  const phone = link('', '', channels);
+  phone.dataset.phone = '';
+  phone.hidden = true;
+  siteContent.then(data => contactLinks(channels, data));
+}
+
 function inquiry(kind) {
   const booking = kind === 'agendar';
   const form = element('form', '');
@@ -63,7 +69,19 @@ async function collection(kind, slug) {
     if (slug) {
       link('Voltar para ' + titles[kind], '#' + kind, results);
       element('h2', data.title, results);
+      const details = [data.author_name, data.client_name, data.service_category].filter(Boolean);
+      if (details.length) element('p', details.join(' · '), results);
+      const cover = data.cover_image_url && URL.parse(data.cover_image_url, location.href);
+      if (cover && ['http:', 'https:'].includes(cover.protocol)) {
+        const image = element('img', '', results);
+        image.alt = '';
+        image.src = cover.href;
+      }
+      const summary = data.summary || data.excerpt;
+      if (summary) element('p', summary, results);
       element('p', data.content_markdown, results).className = 'site-copy';
+      const result = [data.result_metric_label, data.result_metric_value].filter(Boolean);
+      if (result.length) element('p', result.join(' · '), results);
     } else if (!data.length) {
       results.textContent = kind === 'blog' ? 'Ainda não há artigos publicados.' : 'Ainda não há cases publicados.';
     } else {
@@ -83,9 +101,9 @@ function setMenu(open) {
   menuToggle.setAttribute('aria-expanded', String(open));
 }
 
-function renderBlocks(managed) {
+function renderBlocks(managed, parent = page) {
   for (const block of managed.blocks) {
-    const section = element('section', '');
+    const section = element('section', '', parent);
     if (block.heading) element('h2', block.heading, section);
     if (block.text) element('p', block.text, section).className = 'site-copy';
     if (block.image_id) {
@@ -103,8 +121,17 @@ function render() {
   const managed = !slug || kind === 'servicos' || kind === 'pagina'
     ? (Object.hasOwn(publishedPages, key) ? publishedPages[key] : null)
     : null;
-  const onHome = kind === 'inicio' && !managed;
-  const onAi = kind === 'servicos' && slug === 'ia' && !managed;
+  const onHome = kind === 'inicio' && (!managed || managed.layout_text);
+  const onAi = kind === 'servicos' && slug === 'ia' && (!managed || managed.layout_text);
+  for (const [id, { root }] of Object.entries(layouts)) {
+    root.querySelector('[data-managed-blocks]')?.remove();
+    if (!publishedPages[id]?.layout_text || !publishedPages[id].blocks.length) continue;
+    if (id !== 'inicio' && id !== 'servico-ia') continue;
+    const extra = element('div', '', root);
+    extra.dataset.managedBlocks = '';
+    extra.className = 'site-page';
+    renderBlocks(publishedPages[id], extra);
+  }
   home.hidden = !onHome;
   ai.hidden = !onAi;
   page.hidden = onHome || onAi;
@@ -117,7 +144,9 @@ function render() {
   if (managed) {
     renderBlocks(managed);
     if (kind === 'cases' || kind === 'blog') collection(kind);
+    if (kind === 'contato') renderContactLinks();
     if (kind === 'agendar' || kind === 'contato') inquiry(kind);
+    if (kind === 'setores') link('Falar com a ASSETTO', '#contato');
     if (kind === 'servicos' || kind === 'inicio') link('Solicitar orçamento', '#contato');
     return;
   }
@@ -126,19 +155,11 @@ function render() {
     about.className = 'site-copy';
     siteContent.then(data => { about.textContent = data.about; });
   } else if (kind === 'setores') {
-    element('p', 'Desenvolvemos soluções para equipes de atendimento, operações, comercial e tecnologia. Conte como seu negócio funciona para avaliarmos onde podemos ajudar.');
+    element('p', pageCatalog.setores.text);
     link('Falar com a ASSETTO', '#contato');
   } else if (kind === 'contato' || kind === 'agendar') {
-    element('p', kind === 'agendar' ? 'Envie sua disponibilidade. Nossa equipe vai retornar para combinar o horário.' : 'Conte o que sua empresa precisa e deixe um e-mail para retorno.');
-    if (kind === 'contato') {
-      const channels = element('p', '');
-      link('contato@assetto.com.br', 'mailto:contato@assetto.com.br', channels).dataset.email = '';
-      channels.append(' ');
-      const phone = link('', '', channels);
-      phone.dataset.phone = '';
-      phone.hidden = true;
-      siteContent.then(data => contactLinks(channels, data));
-    }
+    element('p', pageCatalog[kind].text);
+    if (kind === 'contato') renderContactLinks();
     inquiry(kind);
   } else if (kind === 'cases' || kind === 'blog') {
     collection(kind, slug);
@@ -217,9 +238,16 @@ siteContent.then(data => contactLinks(document.querySelector('footer'), data));
 render();
 request('cms/pages').then(data => {
   publishedPages = data;
+  for (const [slug, { fields }] of Object.entries(layouts)) {
+    const values = data[slug]?.layout_text;
+    if (!values) continue;
+    for (const { node, key, original } of fields) {
+      if (Object.hasOwn(values, key)) node.textContent = node.textContent.replace(original, () => values[key]);
+    }
+  }
   const menuLinks = document.querySelector('#managed-page-links');
   for (const [slug, managed] of Object.entries(data)) {
-    if (!managed.show_in_menu) continue;
+    if (!managed.show_in_menu || ['cabecalho-site', 'rodape-site'].includes(slug)) continue;
     const target = slug.startsWith('servico-') && Object.hasOwn(services, slug.slice(8))
       ? 'servicos/' + slug.slice(8) : Object.hasOwn(titles, slug) || slug === 'inicio' ? slug : 'pagina/' + slug;
     link(managed.title, '#' + target, menuLinks);

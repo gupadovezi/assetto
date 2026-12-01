@@ -1,15 +1,40 @@
-const form = document.querySelector('#site-settings');
-const statusMessage = form.querySelector('[role="status"]');
-const submit = form.querySelector('button');
-const fields = ['email', 'phone', 'about'];
 const apiBase = document.querySelector('meta[name="assetto-api"]').content.replace(/\/$/, '');
 const loginForm = document.querySelector('#admin-login');
 const passwordForm = document.querySelector('#admin-password');
 const inviteForm = document.querySelector('#admin-invite');
 const emailForm = document.querySelector('#admin-email');
 const workspace = document.querySelector('#admin-workspace');
-const authStatus = document.querySelector('#auth-status');
+let authStatus = document.querySelector('#auth-status');
 let accessToken = '';
+
+for (const input of document.querySelectorAll('input[type="password"]')) {
+  const field = document.createElement('span');
+  field.className = 'password-field';
+  input.before(field);
+  field.append(input);
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'password-toggle';
+  toggle.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/>
+    <circle cx="12" cy="12" r="2.5"/>
+    <path class="password-slash" d="m4 4 16 16"/>
+  </svg>`;
+  field.append(toggle);
+
+  function setVisibility(visible) {
+    input.type = visible ? 'text' : 'password';
+    toggle.setAttribute('aria-label', visible ? 'Ocultar senha' : 'Mostrar senha');
+    toggle.title = visible ? 'Ocultar senha' : 'Mostrar senha';
+    toggle.querySelector('.password-slash').style.display = visible ? '' : 'none';
+  }
+  setVisibility(false);
+  toggle.addEventListener('click', () => setVisibility(input.type === 'password'));
+  input.form.addEventListener('submit', () => setVisibility(false));
+  input.form.addEventListener('reset', () => setVisibility(false));
+}
 
 function adminHeaders() {
   if (!accessToken) throw new Error('Entre com sua conta de administrador.');
@@ -35,6 +60,9 @@ async function openWorkspace() {
   workspace.hidden = false;
   inviteForm.hidden = user.role !== 'owner';
   document.querySelector('#admin-account').textContent = user.email;
+  document.querySelector('#auth-panel').hidden = true;
+  authStatus = document.querySelector('#workspace-status');
+  await startWorkspace(user.email);
 }
 
 async function runAuth(action, button) {
@@ -85,7 +113,10 @@ inviteForm.addEventListener('submit', event => {
     authStatus.textContent = 'Convite enviado.';
   }, event.submitter);
 });
-document.querySelector('#admin-logout').onclick = () => location.reload();
+document.querySelector('#admin-logout').onclick = async () => {
+  await flushWorkspace();
+  location.reload();
+};
 emailForm.addEventListener('submit', event => {
   event.preventDefault();
   runAuth(async () => {
@@ -108,38 +139,3 @@ if (emailLink.has('access_token') || emailLink.has('error')) {
     authStatus.textContent = 'Link inválido ou expirado. Solicite um novo link.';
   }
 }
-
-async function requestSite(options) {
-  const response = await fetch(apiBase + '/api/site', options);
-  if (response.status === 401) throw new Error('Sessão inválida ou expirada. Entre novamente.');
-  if (response.status === 422) throw new Error('Confira os dados informados e tente novamente.');
-  if (!response.ok) throw new Error('Serviço indisponível. Tente novamente em instantes.');
-  return response.json();
-}
-
-requestSite().then(data => {
-  for (const field of fields) form.elements[field].value = data[field];
-  submit.disabled = false;
-}).catch(() => {
-  statusMessage.textContent = 'Não foi possível carregar as informações. Recarregue a página para tentar novamente.';
-});
-
-form.addEventListener('submit', async event => {
-  event.preventDefault();
-  if (submit.disabled) return;
-  const data = Object.fromEntries(fields.map(field => [field, form.elements[field].value.trim()]));
-  submit.disabled = true;
-  statusMessage.textContent = 'Salvando…';
-  try {
-    await requestSite({
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', ...adminHeaders() },
-      body: JSON.stringify(data),
-    });
-    statusMessage.textContent = 'Informações salvas.';
-  } catch (error) {
-    statusMessage.textContent = error instanceof TypeError ? 'Falha de conexão. Tente novamente.' : error.message;
-  } finally {
-    submit.disabled = false;
-  }
-});
