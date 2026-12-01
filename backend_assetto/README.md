@@ -30,7 +30,7 @@ Para produção, configure um PostgreSQL persistente com `DATABASE_URL`, aplique
 aleatória. Para usar o frontend separado, configure o proxy do host de frontend
 para encaminhar `/api/*` à API. Se acessar a API em outra origem diretamente,
 defina a URL pública HTTPS da API na meta tag `assetto-api` de `index.html` e
-`frontend/admin/index.html`, e adicione a origem do site a `CORS_ORIGINS`.
+`public/admin/index.html`, e adicione a origem do site a `CORS_ORIGINS`.
 Na Vercel, use `backend_assetto` como diretório raiz do projeto FastAPI.
 O frontend pode encaminhar `/api/:path*` para a origem desse projeto.
 

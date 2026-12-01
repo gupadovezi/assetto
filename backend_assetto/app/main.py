@@ -1,10 +1,13 @@
 """FastAPI application entrypoint."""
 
+import logging
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import OperationalError
 
 from app.config import get_settings
 from app.routers import blog, booking, cases, cms, contact, health, newsletter, site
@@ -26,6 +29,28 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.exception_handler(OperationalError)
+async def database_unavailable(request: Request, error: OperationalError) -> JSONResponse:
+    message = str(error.orig).lower()
+    reason = next(
+        (
+            label
+            for marker, label in (
+                ("password authentication failed", "password_rejected"),
+                ("tenant or user not found", "pooler_user_not_found"),
+                ("could not translate host", "dns_resolution"),
+                ("timeout", "connection_timeout"),
+                ("network is unreachable", "network_unreachable"),
+                ("connection refused", "connection_refused"),
+            )
+            if marker in message
+        ),
+        "database_connection_error",
+    )
+    logging.getLogger("assetto.database").error("Database unavailable: %s", reason)
+    return JSONResponse(status_code=503, content={"detail": "Banco de dados indisponível."})
+
+
 app.include_router(health.router)
 app.include_router(contact.router)
 app.include_router(newsletter.router)
@@ -35,10 +60,8 @@ app.include_router(booking.router)
 app.include_router(site.router)
 app.include_router(cms.router)
 
-# Serve the adjacent site when running the API directly from the repository.
+# Serve the website when running the API directly from the repository.
 backend_root = Path(__file__).resolve().parents[1]
 frontend = backend_root / "public"
-if not (frontend / "index.html").is_file():
-    frontend = backend_root.parent / "frontend"
 if (frontend / "index.html").is_file():
     app.mount("/", StaticFiles(directory=frontend, html=True), name="frontend")
