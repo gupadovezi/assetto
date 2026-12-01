@@ -36,6 +36,9 @@ app.include_router(site.router)
 app.include_router(cms.router)
 
 # Serve the adjacent site when running the API directly from the repository.
-frontend = Path(__file__).resolve().parents[2] / "frontend"
+backend_root = Path(__file__).resolve().parents[1]
+frontend = backend_root / "public"
+if not (frontend / "index.html").is_file():
+    frontend = backend_root.parent / "frontend"
 if (frontend / "index.html").is_file():
     app.mount("/", StaticFiles(directory=frontend, html=True), name="frontend")
