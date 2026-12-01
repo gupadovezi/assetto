@@ -1,0 +1,47 @@
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.dependencies import require_admin
+from app.models.booking import BookingRequest
+from app.schemas.booking import BookingRequestCreate, BookingRequestOut, BookingRequestResponse
+from app.services.booking import get_scheduling_link
+from app.services.email import send_notification_email
+
+router = APIRouter(prefix="/api/booking", tags=["booking"])
+
+
+@router.post("", response_model=BookingRequestResponse, status_code=status.HTTP_201_CREATED)
+def create_booking_request(
+    payload: BookingRequestCreate, db: Session = Depends(get_db)
+) -> BookingRequestResponse:
+    booking = BookingRequest(**payload.model_dump())
+    db.add(booking)
+    db.commit()
+    db.refresh(booking)
+
+    notified = send_notification_email(
+        subject=f"Nova solicitação de conversa: {booking.name}",
+        body=(
+            f"Nome: {booking.name}\n"
+            f"E-mail: {booking.email}\n"
+            f"Telefone: {booking.phone or '-'}\n"
+            f"Empresa: {booking.company or '-'}\n"
+            f"Horário preferido: {booking.preferred_datetime_text or '-'}\n\n"
+            f"Notas:\n{booking.notes or '-'}"
+        ),
+    )
+    if notified:
+        booking.notified = True
+        db.commit()
+        db.refresh(booking)
+
+    return BookingRequestResponse(
+        booking=BookingRequestOut.model_validate(booking),
+        scheduling_link=get_scheduling_link(),
+    )
+
+
+@router.get("", response_model=list[BookingRequestOut], dependencies=[Depends(require_admin)])
+def list_booking_requests(db: Session = Depends(get_db)) -> list[BookingRequest]:
+    return list(db.query(BookingRequest).order_by(BookingRequest.created_at.desc()).all())

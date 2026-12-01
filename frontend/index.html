@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>ASSETTO | Prévia do site</title></head>
+<body><div style="padding:8px;text-align:center;background:#1d2346;color:#fff;font-size:13px">Prévia visual da ASSETTO</div>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#07091a;font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  *{box-sizing:border-box}
+  a{color:#8ab4ff;text-decoration:none}
+  a:hover{color:#c4b5fd}
+  @media (max-width:1140px){[data-hide-narrow]{display:none}}
+  @keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.012)}}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @keyframes dash{to{stroke-dashoffset:-24}}
+  @keyframes glow{0%,100%{opacity:.45}50%{opacity:.9}}
+  @keyframes grow{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+</style>
+
+
+<div style="min-height:100vh;background:#07091a;color:#e8eaf6">
+
+  <!-- ============ NAV ============ -->
+  <header style="position:sticky;top:0;z-index:60;backdrop-filter:blur(14px);background:rgba(7,9,26,.82);border-bottom:1px solid rgba(255,255,255,.07)">
+    <div style="max-width:1240px;margin:0 auto;padding:0 32px;height:74px;display:flex;align-items:center;gap:24px;min-width:0">
+      <div style="display:flex;align-items:center;gap:11px;cursor:pointer" data-action="goHome" role="button" tabindex="0">
+        <div style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#2563EB,#7C3AED);display:flex;align-items:center;justify-content:center">
+          <div style="width:11px;height:11px;background:#22d3ee;transform:rotate(45deg);border-radius:2px"></div>
+        </div>
+        <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:19px;letter-spacing:.14em;color:#fff">ASSETTO</div>
+      </div>
+
+      <nav style="display:flex;align-items:center;gap:2px;font-size:14.5px;margin-left:0;flex:none">
+        <div style="padding:9px 11px;border-radius:8px;cursor:pointer;color:#e8eaf6;white-space:nowrap" style-hover="background:rgba(255,255,255,.06)" data-action="goHome" role="button" tabindex="0">Início</div>
+        <div style="padding:9px 11px;border-radius:8px;cursor:pointer;color:#a8aec9;white-space:nowrap" style-hover="background:rgba(255,255,255,.06);color:#e8eaf6">Sobre Nós</div>
+        <div style="position:relative;padding:9px 11px;border-radius:8px;cursor:pointer;color:#a8aec9;white-space:nowrap;flex:none;display:flex;align-items:center;gap:7px" style-hover="background:rgba(255,255,255,.06);color:#e8eaf6" data-action="toggleMenu" role="button" tabindex="0">
+          Serviços
+          <div style="width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin-top:-3px"></div>
+        </div>
+        <div style="padding:9px 11px;border-radius:8px;cursor:pointer;color:#a8aec9;white-space:nowrap" style-hover="background:rgba(255,255,255,.06);color:#e8eaf6" data-hide-narrow="1">Setores</div>
+        <div style="padding:9px 11px;border-radius:8px;cursor:pointer;color:#a8aec9;white-space:nowrap" style-hover="background:rgba(255,255,255,.06);color:#e8eaf6">Cases</div>
+        <div style="padding:9px 11px;border-radius:8px;cursor:pointer;color:#a8aec9;white-space:nowrap" style-hover="background:rgba(255,255,255,.06);color:#e8eaf6" data-hide-narrow="1">Blog</div>
+        <div style="padding:9px 11px;border-radius:8px;cursor:pointer;color:#a8aec9;white-space:nowrap" style-hover="background:rgba(255,255,255,.06);color:#e8eaf6">Contato</div>
+      </nav>
+
+      <div style="flex:1"></div>
+      <div style="display:flex;align-items:center;gap:14px;flex:none">
+        <div data-hide-narrow="1" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6b7396;letter-spacing:.02em;white-space:nowrap">pt-BR / EN</div>
+        <div style="padding:11px 19px;border-radius:10px;background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;flex:none;box-shadow:0 6px 22px rgba(37,99,235,.35)" style-hover="filter:brightness(1.12)">Agendar conversa</div>
+      </div>
+    </div>
+
+    <!-- mega menu -->
+    <div id="services-menu" hidden>
+      <div style="border-top:1px solid rgba(255,255,255,.07);background:linear-gradient(180deg,rgba(18,22,52,.98),rgba(9,11,32,.98));box-shadow:0 24px 60px rgba(0,0,0,.5)">
+        <div style="max-width:1240px;margin:0 auto;padding:26px 32px 30px;display:grid;grid-template-columns:1fr 1fr 1fr 290px;gap:10px 26px">
+          <div style="grid-column:1 / 4;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;color:#6b7396;text-transform:uppercase;padding-bottom:6px">Serviços</div>
+          <div style="grid-row:1 / 4;grid-column:4;background:linear-gradient(155deg,rgba(37,99,235,.22),rgba(124,58,237,.14));border:1px solid rgba(124,58,237,.32);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;color:#67e8f9">EM DESTAQUE</div>
+            <div style="font-family:'Sora',sans-serif;font-size:17px;font-weight:600;color:#fff;line-height:1.3">Agentes de IA para operações</div>
+            <div style="font-size:13px;color:#a8aec9;line-height:1.5">Atendimento, back-office e dados — 24h, sem fila.</div>
+            <div style="flex:1"></div>
+            <div style="font-size:13px;font-weight:600;color:#67e8f9;cursor:pointer" data-action="goService" role="button" tabindex="0">Ver serviço →</div>
+          </div>
+
+          <div style="display:flex;gap:13px;padding:12px;border-radius:11px;cursor:pointer" style-hover="background:rgba(255,255,255,.05)" data-action="goService" role="button" tabindex="0">
+            <div style="width:36px;height:36px;flex:none;border-radius:10px;background:linear-gradient(135deg,rgba(37,99,235,.85),rgba(124,58,237,.85));display:flex;align-items:center;justify-content:center"><div style="width:12px;height:12px;border-radius:50%;background:#67e8f9"></div></div>
+            <div><div style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:3px">Soluções com IA</div><div style="font-size:12.5px;color:#8c93b3;line-height:1.45">Agentes, chatbots e IA para dados</div></div>
+          </div>
+          <div style="display:flex;gap:13px;padding:12px;border-radius:11px;cursor:pointer" style-hover="background:rgba(255,255,255,.05)">
+            <div style="width:36px;height:36px;flex:none;border-radius:10px;background:rgba(37,99,235,.18);border:1px solid rgba(37,99,235,.4);display:flex;align-items:center;justify-content:center"><div style="width:12px;height:12px;background:#8ab4ff;border-radius:3px"></div></div>
+            <div><div style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:3px">Desenvolvimento de Sistemas</div><div style="font-size:12.5px;color:#8c93b3;line-height:1.45">Sistemas web sob medida e ERPs</div></div>
+          </div>
+          <div style="display:flex;gap:13px;padding:12px;border-radius:11px;cursor:pointer" style-hover="background:rgba(255,255,255,.05)">
+            <div style="width:36px;height:36px;flex:none;border-radius:10px;background:rgba(37,99,235,.18);border:1px solid rgba(37,99,235,.4);display:flex;align-items:center;justify-content:center"><div style="width:13px;height:9px;border:1.6px solid #8ab4ff;border-radius:2px"></div></div>
+            <div><div style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:3px">Criação de Sites</div><div style="font-size:12.5px;color:#8c93b3;line-height:1.45">Sites e landing pages que convertem</div></div>
+          </div>
+          <div style="display:flex;gap:13px;padding:12px;border-radius:11px;cursor:pointer" style-hover="background:rgba(255,255,255,.05)">
+            <div style="width:36px;height:36px;flex:none;border-radius:10px;background:rgba(124,58,237,.18);border:1px solid rgba(124,58,237,.4);display:flex;align-items:center;justify-content:center"><div style="width:11px;height:11px;background:#c4b5fd;transform:rotate(45deg);border-radius:2px"></div></div>
+            <div><div style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:3px">Automações de Processos</div><div style="font-size:12.5px;color:#8c93b3;line-height:1.45">RPA, WhatsApp, e-mail e planilhas</div></div>
+          </div>
+          <div style="display:flex;gap:13px;padding:12px;border-radius:11px;cursor:pointer" style-hover="background:rgba(255,255,255,.05)">
+            <div style="width:36px;height:36px;flex:none;border-radius:10px;background:rgba(124,58,237,.18);border:1px solid rgba(124,58,237,.4);display:flex;align-items:center;justify-content:center"><div style="display:flex;gap:3px"><div style="width:7px;height:7px;border-radius:50%;background:#c4b5fd"></div><div style="width:7px;height:7px;border-radius:50%;background:#67e8f9"></div></div></div>
+            <div><div style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:3px">Integrações e APIs</div><div style="font-size:12.5px;color:#8c93b3;line-height:1.45">ERP, CRM e sistemas conversando</div></div>
+          </div>
+          <div style="display:flex;gap:13px;padding:12px;border-radius:11px;cursor:pointer" style-hover="background:rgba(255,255,255,.05)">
+            <div style="width:36px;height:36px;flex:none;border-radius:10px;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.38);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:8px;border-radius:6px;background:#67e8f9"></div></div>
+            <div><div style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:3px">Cloud e Banco de Dados</div><div style="font-size:12.5px;color:#8c93b3;line-height:1.45">Google Cloud, dados e segurança</div></div>
+          </div>
+          <div style="display:flex;gap:13px;padding:12px;border-radius:11px;cursor:pointer;grid-column:1 / 3" style-hover="background:rgba(255,255,255,.05)">
+            <div style="width:36px;height:36px;flex:none;border-radius:10px;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.38);display:flex;align-items:center;justify-content:center"><div style="width:12px;height:12px;border:1.6px solid #67e8f9;border-radius:50%"></div></div>
+            <div><div style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:3px">Consultoria em Tecnologia</div><div style="font-size:12.5px;color:#8c93b3;line-height:1.45">Diagnóstico, roadmap e squad sob demanda</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ HOME ============ -->
+  <div id="home-page">
+  <div>
+    <!-- HERO -->
+    <section style="position:relative;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.06)">
+      <div style="position:absolute;inset:0;background:radial-gradient(900px 520px at 78% 12%,rgba(124,58,237,.34),transparent 65%),radial-gradient(760px 480px at 12% 88%,rgba(37,99,235,.3),transparent 62%)"></div>
+      <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(circle at 50% 30%,#000,transparent 78%)"></div>
+      <div style="position:relative;max-width:1240px;margin:0 auto;padding:92px 32px 100px;display:grid;grid-template-columns:1.02fr .98fr;gap:56px;align-items:center">
+        <div>
+          <div style="display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border-radius:100px;border:1px solid rgba(103,232,249,.3);background:rgba(34,211,238,.08);font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.1em;color:#67e8f9;margin-bottom:26px">
+            <div style="width:6px;height:6px;border-radius:50%;background:#22d3ee;animation:glow 2.4s ease-in-out infinite"></div>
+            WE BUILD INTELLIGENT SYSTEMS
+          </div>
+          <h1 style="font-family:'Sora',sans-serif;font-size:59px;line-height:1.06;font-weight:700;color:#fff;margin:0 0 22px;letter-spacing:-.022em;text-wrap:balance">
+            Tecnologia que<br>trabalha <span style="background:linear-gradient(100deg,#60a5fa,#a78bfa 55%,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent">sozinha</span><br>pela sua empresa.
+          </h1>
+          <p style="font-size:18px;line-height:1.62;color:#a8aec9;max-width:520px;margin:0 0 34px;text-wrap:pretty">
+            Sistemas sob medida, automações e agentes de IA que eliminam trabalho manual, integram o que você já usa e escalam com o seu negócio.
+          </p>
+          <div style="display:flex;gap:14px;align-items:center;margin-bottom:40px">
+            <div style="padding:15px 28px;border-radius:12px;background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;font-size:15.5px;font-weight:600;cursor:pointer;box-shadow:0 12px 34px rgba(37,99,235,.4)" style-hover="filter:brightness(1.12)">Solicitar orçamento</div>
+            <div style="padding:15px 26px;border-radius:12px;border:1px solid rgba(255,255,255,.18);color:#e8eaf6;font-size:15.5px;font-weight:600;cursor:pointer" style-hover="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.32)">Agendar uma conversa</div>
+          </div>
+          <div style="display:flex;gap:34px;padding-top:26px;border-top:1px solid rgba(255,255,255,.08)">
+            <div><div style="font-family:'Sora',sans-serif;font-size:26px;font-weight:700;color:#fff">+120</div><div style="font-size:12.5px;color:#7d84a6;margin-top:3px">projetos entregues</div></div>
+            <div><div style="font-family:'Sora',sans-serif;font-size:26px;font-weight:700;color:#fff">24/7</div><div style="font-size:12.5px;color:#7d84a6;margin-top:3px">operação dos agentes</div></div>
+            <div><div style="font-family:'Sora',sans-serif;font-size:26px;font-weight:700;color:#fff">-40%</div><div style="font-size:12.5px;color:#7d84a6;margin-top:3px">tempo em tarefas manuais</div></div>
+          </div>
+        </div>
+
+        <!-- hero illustration placeholder -->
+        <div style="position:relative;animation:breathe 7s ease-in-out infinite">
+          <div style="position:relative;aspect-ratio:1/.92;border-radius:22px;border:1.5px dashed rgba(124,58,237,.5);background-color:rgba(18,22,52,.6);background-image:repeating-linear-gradient(135deg,rgba(124,58,237,.16) 0 2px,transparent 2px 11px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center">
+            <div style="display:flex;gap:12px;align-items:flex-end">
+              <div style="width:54px;height:54px;background:linear-gradient(140deg,#2563EB,#7C3AED);transform:rotate(45deg);border-radius:9px;box-shadow:0 0 40px rgba(124,58,237,.6)"></div>
+              <div style="width:34px;height:34px;background:rgba(34,211,238,.5);transform:rotate(45deg);border-radius:6px;animation:floaty 4s ease-in-out infinite"></div>
+            </div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.06em;color:#c4b5fd;line-height:1.7">
+              ILUSTRAÇÃO ISOMÉTRICA<br>
+              <span style="color:#7d84a6">robô de IA + dashboard + linhas de conexão brilhando</span>
+            </div>
+          </div>
+          <div style="position:absolute;bottom:-22px;left:-26px;width:190px;padding:14px 16px;border-radius:14px;background:rgba(13,16,42,.92);border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 44px rgba(0,0,0,.55);animation:floaty 5.5s ease-in-out infinite">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:#67e8f9;margin-bottom:8px">AGENTE · ONLINE</div>
+            <div style="display:flex;align-items:flex-end;gap:5px;height:38px">
+              <div style="flex:1;height:40%;background:rgba(96,165,250,.55);border-radius:3px;transform-origin:bottom;animation:grow 1.6s ease-out"></div>
+              <div style="flex:1;height:68%;background:rgba(96,165,250,.75);border-radius:3px;transform-origin:bottom;animation:grow 1.9s ease-out"></div>
+              <div style="flex:1;height:52%;background:rgba(167,139,250,.7);border-radius:3px;transform-origin:bottom;animation:grow 2.1s ease-out"></div>
+              <div style="flex:1;height:92%;background:linear-gradient(#22d3ee,#7C3AED);border-radius:3px;transform-origin:bottom;animation:grow 2.4s ease-out"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRUST -->
+    <section style="border-bottom:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.015)">
+      <div style="max-width:1240px;margin:0 auto;padding:26px 32px;display:flex;align-items:center;gap:30px;flex-wrap:wrap">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;color:#6b7396">EMPRESAS QUE CONFIAM</div>
+        <div style="flex:1;display:flex;gap:14px;flex-wrap:wrap">
+          <div style="height:34px;flex:1;min-width:112px;border-radius:8px;border:1px dashed rgba(255,255,255,.14);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#5d6486">LOGO</div>
+          <div style="height:34px;flex:1;min-width:112px;border-radius:8px;border:1px dashed rgba(255,255,255,.14);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#5d6486">LOGO</div>
+          <div style="height:34px;flex:1;min-width:112px;border-radius:8px;border:1px dashed rgba(255,255,255,.14);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#5d6486">LOGO</div>
+          <div style="height:34px;flex:1;min-width:112px;border-radius:8px;border:1px dashed rgba(255,255,255,.14);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#5d6486">LOGO</div>
+          <div style="height:34px;flex:1;min-width:112px;border-radius:8px;border:1px dashed rgba(255,255,255,.14);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#5d6486">LOGO</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVIÇOS -->
+    <section style="max-width:1240px;margin:0 auto;padding:92px 32px 20px">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-bottom:44px">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.16em;color:#67e8f9;margin-bottom:14px">SERVIÇOS</div>
+          <h2 style="font-family:'Sora',sans-serif;font-size:40px;font-weight:700;color:#fff;margin:0;letter-spacing:-.02em;line-height:1.15">Do diagnóstico ao sistema<br>rodando em produção</h2>
+        </div>
+        <p style="font-size:15.5px;line-height:1.6;color:#8c93b3;max-width:340px;margin:0">Cada serviço tem sua própria página, com ilustração de destaque, benefícios e cases.</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+        <div style="grid-column:span 2;border-radius:18px;border:1px solid rgba(124,58,237,.35);background:linear-gradient(150deg,rgba(37,99,235,.2),rgba(124,58,237,.12) 60%,rgba(13,16,42,.6));padding:30px;display:grid;grid-template-columns:1fr 240px;gap:26px;align-items:center;cursor:pointer" style-hover="border-color:rgba(103,232,249,.55)" data-action="goService" role="button" tabindex="0">
+          <div>
+            <div style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#2563EB,#7C3AED);display:flex;align-items:center;justify-content:center;margin-bottom:18px"><div style="width:14px;height:14px;border-radius:50%;background:#67e8f9"></div></div>
+            <div style="font-family:'Sora',sans-serif;font-size:24px;font-weight:600;color:#fff;margin-bottom:10px">Soluções com IA</div>
+            <div style="font-size:14.5px;line-height:1.6;color:#a8aec9;margin-bottom:18px">Agentes que atendem, analisam e executam. Chatbots, IA para dados e leitura automática de documentos.</div>
+            <div style="font-size:14px;font-weight:600;color:#67e8f9">Ver serviço →</div>
+          </div>
+          <div style="aspect-ratio:1/.8;border-radius:14px;border:1.5px dashed rgba(103,232,249,.45);background-image:repeating-linear-gradient(135deg,rgba(103,232,249,.14) 0 2px,transparent 2px 10px);display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.05em;color:#67e8f9;line-height:1.6">ILUSTRAÇÃO<br>robô + chat + fluxo</div>
+        </div>
+
+        <div style="border-radius:18px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);padding:26px;cursor:pointer;display:flex;flex-direction:column" style-hover="border-color:rgba(124,58,237,.45);background:rgba(124,58,237,.07)">
+          <div style="width:38px;height:38px;border-radius:11px;background:rgba(37,99,235,.18);border:1px solid rgba(37,99,235,.42);display:flex;align-items:center;justify-content:center;margin-bottom:52px"><div style="width:13px;height:13px;background:#8ab4ff;border-radius:3px"></div></div>
+          <div style="font-family:'Sora',sans-serif;font-size:19px;font-weight:600;color:#fff;margin-bottom:8px">Desenvolvimento de Sistemas</div>
+          <div style="font-size:13.5px;line-height:1.6;color:#8c93b3">Sistemas web e ERPs sob medida, com painel administrativo e relatórios.</div>
+        </div>
+
+        <div style="border-radius:18px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);padding:26px;cursor:pointer" style-hover="border-color:rgba(124,58,237,.45);background:rgba(124,58,237,.07)">
+          <div style="width:38px;height:38px;border-radius:11px;background:rgba(37,99,235,.18);border:1px solid rgba(37,99,235,.42);display:flex;align-items:center;justify-content:center;margin-bottom:52px"><div style="width:15px;height:10px;border:1.6px solid #8ab4ff;border-radius:2px"></div></div>
+          <div style="font-family:'Sora',sans-serif;font-size:19px;font-weight:600;color:#fff;margin-bottom:8px">Criação de Sites</div>
+          <div style="font-size:13.5px;line-height:1.6;color:#8c93b3">Sites responsivos e landing pages focadas em conversão e SEO.</div>
+        </div>
+
+        <div style="border-radius:18px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);padding:26px;cursor:pointer" style-hover="border-color:rgba(124,58,237,.45);background:rgba(124,58,237,.07)">
+          <div style="width:38px;height:38px;border-radius:11px;background:rgba(124,58,237,.18);border:1px solid rgba(124,58,237,.42);display:flex;align-items:center;justify-content:center;margin-bottom:52px"><div style="width:12px;height:12px;background:#c4b5fd;transform:rotate(45deg);border-radius:2px"></div></div>
+          <div style="font-family:'Sora',sans-serif;font-size:19px;font-weight:600;color:#fff;margin-bottom:8px">Automações de Processos</div>
+          <div style="font-size:13.5px;line-height:1.6;color:#8c93b3">WhatsApp, e-mail, planilhas e CRM conversando sem trabalho manual.</div>
+        </div>
+
+        <div style="border-radius:18px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);padding:26px;cursor:pointer" style-hover="border-color:rgba(124,58,237,.45);background:rgba(124,58,237,.07)">
+          <div style="width:38px;height:38px;border-radius:11px;background:rgba(124,58,237,.18);border:1px solid rgba(124,58,237,.42);display:flex;align-items:center;justify-content:center;margin-bottom:52px"><div style="display:flex;gap:4px"><div style="width:8px;height:8px;border-radius:50%;background:#c4b5fd"></div><div style="width:8px;height:8px;border-radius:50%;background:#67e8f9"></div></div></div>
+          <div style="font-family:'Sora',sans-serif;font-size:19px;font-weight:600;color:#fff;margin-bottom:8px">Integrações e APIs</div>
+          <div style="font-size:13.5px;line-height:1.6;color:#8c93b3">ERP, CRM e sistemas legados trocando dados em tempo real.</div>
+        </div>
+
+        <div style="border-radius:18px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);padding:26px;cursor:pointer" style-hover="border-color:rgba(34,211,238,.45);background:rgba(34,211,238,.06)">
+          <div style="width:38px;height:38px;border-radius:11px;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.4);display:flex;align-items:center;justify-content:center;margin-bottom:52px"><div style="width:16px;height:9px;border-radius:6px;background:#67e8f9"></div></div>
+          <div style="font-family:'Sora',sans-serif;font-size:19px;font-weight:600;color:#fff;margin-bottom:8px">Cloud e Banco de Dados</div>
+          <div style="font-size:13.5px;line-height:1.6;color:#8c93b3">Infraestrutura em Google Cloud, backups, performance e segurança.</div>
+        </div>
+
+        <div style="border-radius:18px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);padding:26px;cursor:pointer" style-hover="border-color:rgba(34,211,238,.45);background:rgba(34,211,238,.06)">
+          <div style="width:38px;height:38px;border-radius:11px;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.4);display:flex;align-items:center;justify-content:center;margin-bottom:52px"><div style="width:13px;height:13px;border:1.6px solid #67e8f9;border-radius:50%"></div></div>
+          <div style="font-family:'Sora',sans-serif;font-size:19px;font-weight:600;color:#fff;margin-bottom:8px">Consultoria em Tecnologia</div>
+          <div style="font-size:13.5px;line-height:1.6;color:#8c93b3">Diagnóstico, roadmap e squad sob demanda para acelerar o time.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENEFÍCIOS -->
+    <section style="max-width:1240px;margin:0 auto;padding:76px 32px 0">
+      <div style="border-radius:20px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(120deg,rgba(37,99,235,.1),rgba(124,58,237,.07));padding:38px 40px">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px 40px">
+          <div style="display:flex;gap:13px;align-items:flex-start"><div style="width:24px;height:24px;flex:none;border-radius:7px;background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.45);color:#67e8f9;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">✓</div><div><div style="font-size:15px;font-weight:600;color:#fff">Atendimento 24 horas</div><div style="font-size:13px;color:#8c93b3;margin-top:2px">Sem fila, sem horário comercial.</div></div></div>
+          <div style="display:flex;gap:13px;align-items:flex-start"><div style="width:24px;height:24px;flex:none;border-radius:7px;background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.45);color:#67e8f9;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">✓</div><div><div style="font-size:15px;font-weight:600;color:#fff">Economia de tempo</div><div style="font-size:13px;color:#8c93b3;margin-top:2px">Tarefas repetitivas saem do time.</div></div></div>
+          <div style="display:flex;gap:13px;align-items:flex-start"><div style="width:24px;height:24px;flex:none;border-radius:7px;background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.45);color:#67e8f9;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">✓</div><div><div style="font-size:15px;font-weight:600;color:#fff">Escalabilidade</div><div style="font-size:13px;color:#8c93b3;margin-top:2px">Cresce com a demanda, sem refazer.</div></div></div>
+          <div style="display:flex;gap:13px;align-items:flex-start"><div style="width:24px;height:24px;flex:none;border-radius:7px;background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.45);color:#67e8f9;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">✓</div><div><div style="font-size:15px;font-weight:600;color:#fff">Segurança</div><div style="font-size:13px;color:#8c93b3;margin-top:2px">LGPD, acessos e backups desde o dia 1.</div></div></div>
+          <div style="display:flex;gap:13px;align-items:flex-start"><div style="width:24px;height:24px;flex:none;border-radius:7px;background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.45);color:#67e8f9;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">✓</div><div><div style="font-size:15px;font-weight:600;color:#fff">Integração</div><div style="font-size:13px;color:#8c93b3;margin-top:2px">Funciona com o que você já usa.</div></div></div>
+          <div style="display:flex;gap:13px;align-items:flex-start"><div style="width:24px;height:24px;flex:none;border-radius:7px;background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.45);color:#67e8f9;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">✓</div><div><div style="font-size:15px;font-weight:600;color:#fff">Automação</div><div style="font-size:13px;color:#8c93b3;margin-top:2px">Processos rodando sozinhos, com log.</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CASES -->
+    <section style="max-width:1240px;margin:0 auto;padding:92px 32px 0">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:36px">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.16em;color:#67e8f9;margin-bottom:14px">CASES</div>
+          <h2 style="font-family:'Sora',sans-serif;font-size:36px;font-weight:700;color:#fff;margin:0;letter-spacing:-.02em">Resultado, não promessa</h2>
+        </div>
+        <div style="font-size:14.5px;font-weight:600;color:#8ab4ff;cursor:pointer">Ver todos os cases →</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+        <div style="border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);cursor:pointer" style-hover="border-color:rgba(124,58,237,.45)">
+          <div style="aspect-ratio:16/10;border-bottom:1px solid rgba(255,255,255,.08);background-color:rgba(37,99,235,.1);background-image:repeating-linear-gradient(135deg,rgba(96,165,250,.14) 0 2px,transparent 2px 10px);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:#8ab4ff;text-align:center;line-height:1.6">MOCKUP DO CASE<br>dashboard no notebook</div>
+          <div style="padding:22px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.12em;color:#6b7396;margin-bottom:10px">LOGÍSTICA · AUTOMAÇÃO</div>
+            <div style="font-family:'Sora',sans-serif;font-size:17.5px;font-weight:600;color:#fff;line-height:1.35;margin-bottom:12px">Roteirização automática de 400 entregas/dia</div>
+            <div style="display:inline-block;padding:5px 11px;border-radius:7px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.35);font-size:12.5px;font-weight:600;color:#67e8f9">-62% tempo de planejamento</div>
+          </div>
+        </div>
+        <div style="border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);cursor:pointer" style-hover="border-color:rgba(124,58,237,.45)">
+          <div style="aspect-ratio:16/10;border-bottom:1px solid rgba(255,255,255,.08);background-color:rgba(124,58,237,.1);background-image:repeating-linear-gradient(135deg,rgba(167,139,250,.14) 0 2px,transparent 2px 10px);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:#c4b5fd;text-align:center;line-height:1.6">MOCKUP DO CASE<br>chat de IA no celular</div>
+          <div style="padding:22px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.12em;color:#6b7396;margin-bottom:10px">SAÚDE · IA</div>
+            <div style="font-family:'Sora',sans-serif;font-size:17.5px;font-weight:600;color:#fff;line-height:1.35;margin-bottom:12px">Agente de agendamento no WhatsApp</div>
+            <div style="display:inline-block;padding:5px 11px;border-radius:7px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.35);font-size:12.5px;font-weight:600;color:#67e8f9">+3x agendamentos fora do horário</div>
+          </div>
+        </div>
+        <div style="border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);cursor:pointer" style-hover="border-color:rgba(124,58,237,.45)">
+          <div style="aspect-ratio:16/10;border-bottom:1px solid rgba(255,255,255,.08);background-color:rgba(34,211,238,.08);background-image:repeating-linear-gradient(135deg,rgba(103,232,249,.14) 0 2px,transparent 2px 10px);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:#67e8f9;text-align:center;line-height:1.6">MOCKUP DO CASE<br>servidores + banco de dados</div>
+          <div style="padding:22px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.12em;color:#6b7396;margin-bottom:10px">INDÚSTRIA · CLOUD</div>
+            <div style="font-family:'Sora',sans-serif;font-size:17.5px;font-weight:600;color:#fff;line-height:1.35;margin-bottom:12px">Migração de ERP para Google Cloud</div>
+            <div style="display:inline-block;padding:5px 11px;border-radius:7px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.35);font-size:12.5px;font-weight:600;color:#67e8f9">99,9% de disponibilidade</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROCESSO -->
+    <section style="max-width:1240px;margin:0 auto;padding:96px 32px 0">
+      <div style="text-align:center;margin-bottom:46px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.16em;color:#67e8f9;margin-bottom:14px">COMO TRABALHAMOS</div>
+        <h2 style="font-family:'Sora',sans-serif;font-size:36px;font-weight:700;color:#fff;margin:0;letter-spacing:-.02em">Cinco passos, do problema ao suporte</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;position:relative">
+        <div style="position:absolute;top:26px;left:8%;right:8%;height:1px;background:linear-gradient(90deg,rgba(37,99,235,.7),rgba(124,58,237,.7),rgba(34,211,238,.7))"></div>
+        <div style="position:relative;text-align:center;padding:0 8px">
+          <div style="width:52px;height:52px;margin:0 auto 18px;border-radius:15px;background:linear-gradient(135deg,#2563EB,#7C3AED);display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:19px;font-weight:700;color:#fff;box-shadow:0 0 0 6px #07091a">1</div>
+          <div style="font-size:15.5px;font-weight:600;color:#fff;margin-bottom:7px">Entendemos seu problema</div>
+          <div style="font-size:13px;color:#8c93b3;line-height:1.55">Reunião de diagnóstico e mapeamento do processo atual.</div>
+        </div>
+        <div style="position:relative;text-align:center;padding:0 8px">
+          <div style="width:52px;height:52px;margin:0 auto 18px;border-radius:15px;background:linear-gradient(135deg,#2563EB,#7C3AED);display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:19px;font-weight:700;color:#fff;box-shadow:0 0 0 6px #07091a">2</div>
+          <div style="font-size:15.5px;font-weight:600;color:#fff;margin-bottom:7px">Planejamos a solução</div>
+          <div style="font-size:13px;color:#8c93b3;line-height:1.55">Escopo, prazo e proposta com resultado esperado.</div>
+        </div>
+        <div style="position:relative;text-align:center;padding:0 8px">
+          <div style="width:52px;height:52px;margin:0 auto 18px;border-radius:15px;background:linear-gradient(135deg,#2563EB,#7C3AED);display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:19px;font-weight:700;color:#fff;box-shadow:0 0 0 6px #07091a">3</div>
+          <div style="font-size:15.5px;font-weight:600;color:#fff;margin-bottom:7px">Desenvolvemos</div>
+          <div style="font-size:13px;color:#8c93b3;line-height:1.55">Entregas semanais, com você acompanhando de perto.</div>
+        </div>
+        <div style="position:relative;text-align:center;padding:0 8px">
+          <div style="width:52px;height:52px;margin:0 auto 18px;border-radius:15px;background:linear-gradient(135deg,#2563EB,#7C3AED);display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:19px;font-weight:700;color:#fff;box-shadow:0 0 0 6px #07091a">4</div>
+          <div style="font-size:15.5px;font-weight:600;color:#fff;margin-bottom:7px">Implantamos</div>
+          <div style="font-size:13px;color:#8c93b3;line-height:1.55">Treinamento do time e migração sem parar a operação.</div>
+        </div>
+        <div style="position:relative;text-align:center;padding:0 8px">
+          <div style="width:52px;height:52px;margin:0 auto 18px;border-radius:15px;background:linear-gradient(135deg,#7C3AED,#22d3ee);display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:19px;font-weight:700;color:#fff;box-shadow:0 0 0 6px #07091a">5</div>
+          <div style="font-size:15.5px;font-weight:600;color:#fff;margin-bottom:7px">Damos suporte</div>
+          <div style="font-size:13px;color:#8c93b3;line-height:1.55">Monitoramento, melhorias e SLA contratado.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section style="max-width:1240px;margin:0 auto;padding:96px 32px 0">
+      <div style="position:relative;overflow:hidden;border-radius:24px;border:1px solid rgba(124,58,237,.4);background:linear-gradient(120deg,rgba(37,99,235,.28),rgba(124,58,237,.22) 55%,rgba(34,211,238,.14));padding:56px 48px;text-align:center">
+        <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px"></div>
+        <div style="position:relative">
+          <h2 style="font-family:'Sora',sans-serif;font-size:38px;font-weight:700;color:#fff;margin:0 0 14px;letter-spacing:-.02em">Vamos desenvolver a solução<br>ideal para sua empresa?</h2>
+          <p style="font-size:16.5px;color:#c9cfe8;margin:0 0 30px">Resposta em até 1 dia útil. Diagnóstico inicial sem custo.</p>
+          <div style="display:flex;gap:14px;justify-content:center">
+            <div style="padding:16px 30px;border-radius:12px;background:#fff;color:#0d1027;font-size:15.5px;font-weight:700;cursor:pointer" style-hover="filter:brightness(.94)">Solicitar orçamento</div>
+            <div style="padding:16px 28px;border-radius:12px;border:1px solid rgba(255,255,255,.4);color:#fff;font-size:15.5px;font-weight:600;cursor:pointer" style-hover="background:rgba(255,255,255,.1)">Agendar uma conversa</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  </div>
+
+  <!-- ============ PÁGINA DE SERVIÇO ============ -->
+  <div id="service-page" hidden>
+  <div>
+    <section style="position:relative;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.06)">
+      <div style="position:absolute;inset:0;background:radial-gradient(820px 460px at 82% 20%,rgba(124,58,237,.32),transparent 62%),radial-gradient(620px 400px at 6% 90%,rgba(34,211,238,.16),transparent 60%)"></div>
+      <div style="position:relative;max-width:1240px;margin:0 auto;padding:44px 32px 84px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#6b7396;margin-bottom:38px">Início <span style="color:#3f466a">/</span> Serviços <span style="color:#3f466a">/</span> <span style="color:#67e8f9">Soluções com IA</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center">
+          <div>
+            <div style="display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border-radius:100px;border:1px solid rgba(124,58,237,.4);background:rgba(124,58,237,.12);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:#c4b5fd;margin-bottom:24px">SOLUÇÕES COM IA</div>
+            <h1 style="font-family:'Sora',sans-serif;font-size:50px;line-height:1.08;font-weight:700;color:#fff;margin:0 0 20px;letter-spacing:-.022em">IA que executa,<br>não só responde.</h1>
+            <p style="font-size:17.5px;line-height:1.62;color:#a8aec9;max-width:500px;margin:0 0 30px">Agentes conectados aos seus sistemas para atender clientes, analisar dados e tratar documentos — com log de tudo o que fazem.</p>
+            <div style="display:flex;gap:14px">
+              <div style="padding:15px 28px;border-radius:12px;background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;font-size:15.5px;font-weight:600;cursor:pointer;box-shadow:0 12px 34px rgba(37,99,235,.4)" style-hover="filter:brightness(1.12)">Solicitar orçamento</div>
+              <div style="padding:15px 26px;border-radius:12px;border:1px solid rgba(255,255,255,.18);color:#e8eaf6;font-size:15.5px;font-weight:600;cursor:pointer" style-hover="background:rgba(255,255,255,.06)">Ver demonstração</div>
+            </div>
+          </div>
+          <div style="position:relative;aspect-ratio:1/.82;border-radius:22px;border:1.5px dashed rgba(124,58,237,.5);background-color:rgba(18,22,52,.55);background-image:repeating-linear-gradient(135deg,rgba(124,58,237,.16) 0 2px,transparent 2px 11px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:30px;animation:breathe 8s ease-in-out infinite">
+            <div style="width:56px;height:56px;background:linear-gradient(140deg,#7C3AED,#22d3ee);transform:rotate(45deg);border-radius:10px;box-shadow:0 0 46px rgba(124,58,237,.65)"></div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#c4b5fd;line-height:1.7">ILUSTRAÇÃO DE DESTAQUE<br><span style="color:#7d84a6">agente conversando + fluxo + dashboard</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- chips de benefício -->
+    <section style="border-bottom:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.015)">
+      <div style="max-width:1240px;margin:0 auto;padding:22px 32px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+        <div style="display:flex;align-items:center;gap:8px;padding:9px 15px;border-radius:100px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);font-size:13.5px;color:#e8eaf6"><span style="color:#67e8f9;font-weight:700">✓</span>Atendimento 24 horas</div>
+        <div style="display:flex;align-items:center;gap:8px;padding:9px 15px;border-radius:100px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);font-size:13.5px;color:#e8eaf6"><span style="color:#67e8f9;font-weight:700">✓</span>Economia de tempo</div>
+        <div style="display:flex;align-items:center;gap:8px;padding:9px 15px;border-radius:100px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);font-size:13.5px;color:#e8eaf6"><span style="color:#67e8f9;font-weight:700">✓</span>Escalabilidade</div>
+        <div style="display:flex;align-items:center;gap:8px;padding:9px 15px;border-radius:100px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);font-size:13.5px;color:#e8eaf6"><span style="color:#67e8f9;font-weight:700">✓</span>Segurança e LGPD</div>
+        <div style="display:flex;align-items:center;gap:8px;padding:9px 15px;border-radius:100px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);font-size:13.5px;color:#e8eaf6"><span style="color:#67e8f9;font-weight:700">✓</span>Integração</div>
+        <div style="display:flex;align-items:center;gap:8px;padding:9px 15px;border-radius:100px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);font-size:13.5px;color:#e8eaf6"><span style="color:#67e8f9;font-weight:700">✓</span>Automação</div>
+      </div>
+    </section>
+
+    <!-- cartões de solução -->
+    <section style="max-width:1240px;margin:0 auto;padding:84px 32px 0">
+      <h2 style="font-family:'Sora',sans-serif;font-size:34px;font-weight:700;color:#fff;margin:0 0 34px;letter-spacing:-.02em">O que entregamos</h2>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px">
+        <div style="border-radius:18px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);padding:26px" style-hover="border-color:rgba(103,232,249,.45);background:rgba(34,211,238,.06)">
+          <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#2563EB,#7C3AED);display:flex;align-items:center;justify-content:center;margin-bottom:20px"><div style="width:14px;height:10px;border-radius:3px;background:#fff"></div></div>
+          <div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600;color:#fff;margin-bottom:9px">Chatbots Inteligentes</div>
+          <div style="font-size:13.5px;line-height:1.6;color:#8c93b3">Automatize o atendimento 24h no site e no WhatsApp.</div>
+        </div>
+        <div style="border-radius:18px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);padding:26px" style-hover="border-color:rgba(103,232,249,.45);background:rgba(34,211,238,.06)">
+          <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#2563EB,#7C3AED);display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:11px"><div style="width:4px;height:8px;background:#fff;border-radius:1px"></div><div style="width:4px;height:14px;background:#fff;border-radius:1px"></div><div style="width:4px;height:11px;background:#67e8f9;border-radius:1px"></div></div>
+          <div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600;color:#fff;margin-bottom:9px">IA para Dados</div>
+          <div style="font-size:13.5px;line-height:1.6;color:#8c93b3">Analise milhares de registros em segundos e receba insights.</div>
+        </div>
+        <div style="border-radius:18px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);padding:26px" style-hover="border-color:rgba(103,232,249,.45);background:rgba(34,211,238,.06)">
+          <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#7C3AED,#22d3ee);display:flex;align-items:center;justify-content:center;margin-bottom:20px"><div style="width:11px;height:14px;background:#fff;border-radius:2px"></div></div>
+          <div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600;color:#fff;margin-bottom:9px">IA para Documentos</div>
+          <div style="font-size:13.5px;line-height:1.6;color:#8c93b3">Extração automática de notas, contratos e cadastros.</div>
+        </div>
+        <div style="border-radius:18px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);padding:26px" style-hover="border-color:rgba(103,232,249,.45);background:rgba(34,211,238,.06)">
+          <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#7C3AED,#22d3ee);display:flex;align-items:center;justify-content:center;margin-bottom:20px"><div style="width:13px;height:13px;border-radius:50%;border:2px solid #fff"></div></div>
+          <div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:600;color:#fff;margin-bottom:9px">Agentes Inteligentes</div>
+          <div style="font-size:13.5px;line-height:1.6;color:#8c93b3">Executam tarefas de ponta a ponta de forma autônoma.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- fluxo -->
+    <section style="max-width:1240px;margin:0 auto;padding:84px 32px 0">
+      <div style="border-radius:22px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(150deg,rgba(37,99,235,.1),rgba(124,58,237,.06));padding:40px">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:28px">
+          <h3 style="font-family:'Sora',sans-serif;font-size:24px;font-weight:600;color:#fff;margin:0">Como o agente se conecta</h3>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6b7396">DIAGRAMA ANIMADO · LINHAS SE ILUMINANDO</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:18px;align-items:center">
+          <div style="border-radius:14px;border:1px dashed rgba(96,165,250,.45);background-image:repeating-linear-gradient(135deg,rgba(96,165,250,.12) 0 2px,transparent 2px 10px);padding:24px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:#8ab4ff;line-height:1.7">CANAIS<br><span style="color:#7d84a6">site · whatsapp · e-mail</span></div>
+          <div style="width:46px;height:1.5px;background:linear-gradient(90deg,rgba(96,165,250,.2),#60a5fa);animation:glow 2.6s ease-in-out infinite"></div>
+          <div style="border-radius:14px;border:1px solid rgba(124,58,237,.55);background:linear-gradient(140deg,rgba(124,58,237,.24),rgba(37,99,235,.14));padding:28px;text-align:center;box-shadow:0 0 42px rgba(124,58,237,.28)">
+            <div style="width:34px;height:34px;margin:0 auto 12px;background:linear-gradient(135deg,#7C3AED,#22d3ee);transform:rotate(45deg);border-radius:7px"></div>
+            <div style="font-family:'Sora',sans-serif;font-size:16px;font-weight:600;color:#fff">Agente ASSETTO</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#c4b5fd;margin-top:6px">orquestração + memória</div>
+          </div>
+          <div style="width:46px;height:1.5px;background:linear-gradient(90deg,#a78bfa,rgba(103,232,249,.25));animation:glow 2.6s ease-in-out infinite .6s"></div>
+          <div style="border-radius:14px;border:1px dashed rgba(103,232,249,.45);background-image:repeating-linear-gradient(135deg,rgba(103,232,249,.12) 0 2px,transparent 2px 10px);padding:24px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:#67e8f9;line-height:1.7">SISTEMAS<br><span style="color:#7d84a6">erp · crm · banco de dados</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- processo -->
+    <section style="max-width:1240px;margin:0 auto;padding:84px 32px 0">
+      <h3 style="font-family:'Sora',sans-serif;font-size:28px;font-weight:700;color:#fff;margin:0 0 30px;letter-spacing:-.02em">Como funciona o projeto</h3>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px">
+        <div style="border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025);padding:22px"><div style="font-family:'Sora',sans-serif;font-size:22px;font-weight:700;background:linear-gradient(120deg,#60a5fa,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:12px">01</div><div style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:5px">Entendemos seu problema</div><div style="font-size:12.5px;color:#8c93b3;line-height:1.55">Diagnóstico do processo atual.</div></div>
+        <div style="border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025);padding:22px"><div style="font-family:'Sora',sans-serif;font-size:22px;font-weight:700;background:linear-gradient(120deg,#60a5fa,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:12px">02</div><div style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:5px">Planejamos a solução</div><div style="font-size:12.5px;color:#8c93b3;line-height:1.55">Escopo, prazo e proposta.</div></div>
+        <div style="border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025);padding:22px"><div style="font-family:'Sora',sans-serif;font-size:22px;font-weight:700;background:linear-gradient(120deg,#60a5fa,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:12px">03</div><div style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:5px">Desenvolvemos</div><div style="font-size:12.5px;color:#8c93b3;line-height:1.55">Entregas semanais.</div></div>
+        <div style="border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025);padding:22px"><div style="font-family:'Sora',sans-serif;font-size:22px;font-weight:700;background:linear-gradient(120deg,#a78bfa,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:12px">04</div><div style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:5px">Implantamos</div><div style="font-size:12.5px;color:#8c93b3;line-height:1.55">Treinamento e go-live.</div></div>
+        <div style="border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025);padding:22px"><div style="font-family:'Sora',sans-serif;font-size:22px;font-weight:700;background:linear-gradient(120deg,#a78bfa,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:12px">05</div><div style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:5px">Damos suporte</div><div style="font-size:12.5px;color:#8c93b3;line-height:1.55">Monitoramento e SLA.</div></div>
+      </div>
+    </section>
+
+    <section style="max-width:1240px;margin:0 auto;padding:84px 32px 0">
+      <div style="border-radius:24px;border:1px solid rgba(124,58,237,.4);background:linear-gradient(120deg,rgba(37,99,235,.26),rgba(124,58,237,.2) 55%,rgba(34,211,238,.13));padding:52px;display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap">
+        <h2 style="font-family:'Sora',sans-serif;font-size:32px;font-weight:700;color:#fff;margin:0;letter-spacing:-.02em;max-width:560px;line-height:1.2">Vamos desenvolver a solução ideal para sua empresa?</h2>
+        <div style="display:flex;gap:14px">
+          <div style="padding:16px 30px;border-radius:12px;background:#fff;color:#0d1027;font-size:15.5px;font-weight:700;cursor:pointer" style-hover="filter:brightness(.94)">Solicitar orçamento</div>
+          <div style="padding:16px 28px;border-radius:12px;border:1px solid rgba(255,255,255,.4);color:#fff;font-size:15.5px;font-weight:600;cursor:pointer" style-hover="background:rgba(255,255,255,.1)">Agendar uma conversa</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  </div>
+
+  <!-- ============ FOOTER ============ -->
+  <footer style="margin-top:96px;border-top:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.015)">
+    <div style="max-width:1240px;margin:0 auto;padding:56px 32px 34px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px">
+      <div>
+        <div style="display:flex;align-items:center;gap:11px;margin-bottom:16px">
+          <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#2563EB,#7C3AED);display:flex;align-items:center;justify-content:center"><div style="width:10px;height:10px;background:#22d3ee;transform:rotate(45deg);border-radius:2px"></div></div>
+          <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:17px;letter-spacing:.14em;color:#fff">ASSETTO</div>
+        </div>
+        <div style="font-family:'Sora',sans-serif;font-size:15px;color:#a8aec9;margin-bottom:18px">We build intelligent systems.</div>
+        <div style="font-size:13px;color:#6b7396;line-height:1.7">contato@assetto.com.br<br>+55 (00) 00000-0000</div>
+      </div>
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;color:#5d6486;margin-bottom:16px">SERVIÇOS</div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px;color:#a8aec9">
+          <div style="cursor:pointer" style-hover="color:#fff">Soluções com IA</div>
+          <div style="cursor:pointer" style-hover="color:#fff">Desenvolvimento de Sistemas</div>
+          <div style="cursor:pointer" style-hover="color:#fff">Criação de Sites</div>
+          <div style="cursor:pointer" style-hover="color:#fff">Automações de Processos</div>
+          <div style="cursor:pointer" style-hover="color:#fff">Integrações e APIs</div>
+          <div style="cursor:pointer" style-hover="color:#fff">Cloud e Banco de Dados</div>
+          <div style="cursor:pointer" style-hover="color:#fff">Consultoria em Tecnologia</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;color:#5d6486;margin-bottom:16px">EMPRESA</div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px;color:#a8aec9">
+          <div style="cursor:pointer" style-hover="color:#fff">Sobre Nós</div>
+          <div style="cursor:pointer" style-hover="color:#fff">Setores atendidos</div>
+          <div style="cursor:pointer" style-hover="color:#fff">Cases</div>
+          <div style="cursor:pointer" style-hover="color:#fff">Blog</div>
+          <div style="cursor:pointer" style-hover="color:#fff">Trabalhe conosco</div>
+          <div style="cursor:pointer" style-hover="color:#fff">Contato</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;color:#5d6486;margin-bottom:16px">RECEBA NOVIDADES</div>
+        <div style="font-size:13px;color:#8c93b3;line-height:1.6;margin-bottom:14px">Conteúdo sobre IA aplicada e automação, 1x por mês.</div>
+        <div style="display:flex;gap:8px">
+          <input type="email" disabled aria-label="E-mail" placeholder="seu@email.com" style="flex:1;min-width:0;padding:11px 13px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);font-size:13px;color:#e8eaf6;outline:none;font-family:'IBM Plex Sans',system-ui,sans-serif">
+          <div style="padding:11px 15px;border-radius:9px;background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap" aria-disabled="true">OK</div>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:#a8aec9">Inscrições indisponíveis nesta prévia.</div>
+      </div>
+    </div>
+    <div style="border-top:1px solid rgba(255,255,255,.06)">
+      <div style="max-width:1240px;margin:0 auto;padding:20px 32px;display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;color:#5d6486">
+        <div>© 2026 ASSETTO — Todos os direitos reservados</div>
+        <div style="display:flex;gap:20px"><span>Política de Privacidade</span><span>LGPD</span></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- switcher de páginas do mockup -->
+  <div style="position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:90;display:flex;gap:5px;padding:6px;border-radius:100px;background:rgba(13,16,42,.92);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);box-shadow:0 16px 44px rgba(0,0,0,.55)">
+    <div style="padding:9px 17px;border-radius:100px;font-size:13px;font-weight:600;cursor:pointer;color:#fff;background:#1d2346" data-action="goHome" role="button" tabindex="0">Início</div>
+    <div style="padding:9px 17px;border-radius:100px;font-size:13px;font-weight:600;cursor:pointer;color:#fff;background:#1d2346" data-action="goService" role="button" tabindex="0">Página de serviço</div>
+  </div>
+</div>
+
+
+
+<script>
+  function navigate(control) {
+    const menu = document.getElementById('services-menu');
+    if (control.dataset.action === 'toggleMenu') {
+      menu.hidden = !menu.hidden;
+      control.setAttribute('aria-expanded', String(!menu.hidden));
+      return;
+    }
+    const showService = control.dataset.action === 'goService';
+    document.getElementById('home-page').hidden = showService;
+    document.getElementById('service-page').hidden = !showService;
+    menu.hidden = true;
+    document.querySelector('[data-action="toggleMenu"]').setAttribute('aria-expanded', 'false');
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', (event) => {
+    const control = event.target.closest('[data-action]');
+    if (control) navigate(control);
+  });
+  document.addEventListener('keydown', (event) => {
+    const control = event.target.closest('[data-action]');
+    if (control && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      navigate(control);
+    }
+  });
+</script></body>
+</html>
+
