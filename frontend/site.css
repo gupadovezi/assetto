@@ -1,0 +1,29 @@
+[hidden] { display: none !important; }
+a { color: inherit; }
+a[href^="#"], footer a { text-decoration: none; }
+a:hover, footer a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid #67e8f9; outline-offset: 4px; }
+.site-page { max-width: 850px; min-height: 50vh; margin: 0 auto; padding: 56px 24px 32px; color: #e8eaf6; }
+.site-page h1 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.15; }
+.site-page p { line-height: 1.65; }
+.site-page a, .service-link { color: #93dff7; }
+.site-page article { padding: 18px 0; border-bottom: 1px solid #343e62; }
+.site-copy { white-space: pre-wrap; overflow-wrap: anywhere; }
+.site-page form { max-width: 640px; margin-top: 24px; }
+form label { display: block; margin-bottom: 12px; color: #e8eaf6; }
+form input, form textarea { display: block; box-sizing: border-box; width: 100%; margin-top: 5px; padding: 10px; border-radius: 8px; border: 1px solid #657096; color: #fff; background: #151d39; font: inherit; }
+form button { padding: 10px 14px; border: 0; border-radius: 8px; background: #a8bcff; color: #101632; font: inherit; font-weight: 700; cursor: pointer; }
+form button:disabled { opacity: .65; cursor: wait; }
+.service-link { display: inline-block; margin-top: 10px; }
+.site-page img { display: block; max-width: 100%; height: auto; border-radius: 12px; }
+#managed-page-links { display: flex; flex-wrap: wrap; gap: 16px; max-width: 1240px; margin: auto; padding: 12px 24px; color: #a8aec9; }
+#services-menu .service-link { flex: none; align-self: center; }
+@media (max-width: 760px) {
+  nav > div:first-child, nav > div:first-child > div { flex-wrap: wrap; }
+  nav [data-hide-narrow] { display: inline; }
+  #services-menu { max-height: 60vh; overflow-y: auto; }
+  #services-menu > div, #home-page section > div, #service-page section > div, footer > div:first-child { min-width: 0; }
+  #home-page section div[style*="grid-template-columns"], #service-page section div[style*="grid-template-columns"], footer > div:first-child, #services-menu div[style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
+  #home-page section [style*="grid-column:span"], #services-menu [style*="grid-column"] { grid-column: auto !important; }
+  #home-page h1, #service-page h1 { font-size: clamp(2rem, 9vw, 3rem) !important; }
+}

@@ -1,0 +1,38 @@
+import base64
+
+
+def test_manage_page_and_image(client, admin_headers):
+    payload = {"title": "Nova página", "blocks": [{"text": "Primeira versão"}]}
+    assert client.put("/api/cms/admin/pages/nova-pagina", json=payload).status_code == 401
+    assert client.put(
+        "/api/cms/admin/pages/nova-pagina", json=payload, headers=admin_headers
+    ).status_code == 200
+    assert client.get("/api/cms/pages").json() == {}
+
+    image = base64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMB"
+        "/6X+Qj0AAAAASUVORK5CYII="
+    )
+    uploaded = client.post(
+        "/api/cms/admin/images", content=image,
+        headers={**admin_headers, "Content-Type": "image/png"},
+    )
+    assert uploaded.status_code == 201
+    image_id = uploaded.json()["id"]
+    payload["blocks"][0].update(image_id=image_id, alt="Imagem de teste")
+    assert client.put(
+        "/api/cms/admin/pages/nova-pagina",
+        json={**payload, "publish": True},
+        headers=admin_headers,
+    ).status_code == 200
+    assert client.get("/api/cms/pages").json()["nova-pagina"]["blocks"][0]["image_id"] == image_id
+    assert client.get(f"/api/cms/images/{image_id}").content == image
+
+    assert client.put(
+        "/api/cms/admin/pages/nova-pagina", json={"title": "Rascunho"}, headers=admin_headers
+    ).status_code == 200
+    assert client.get("/api/cms/pages").json()["nova-pagina"]["title"] == "Nova página"
+    assert client.post(
+        "/api/cms/admin/pages/nova-pagina/unpublish", headers=admin_headers
+    ).status_code == 200
+    assert client.get("/api/cms/pages").json() == {}

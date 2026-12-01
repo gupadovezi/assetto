@@ -18,6 +18,25 @@ make up          # sobe Postgres + API, aplica migrations automaticamente
 
 API disponível em `http://localhost:8000`, docs interativas em `http://localhost:8000/docs`.
 
+## Site e administração
+
+Ao executar o FastAPI diretamente deste repositório, abra `http://localhost:8000/`
+para acessar o site. O painel está em `/admin/`, sem link na navegação pública.
+Ele permite editar informações de contato e publicar páginas compostas por
+blocos de texto e imagens. A edição exige a chave `ADMIN_API_KEY`.
+
+Para produção, configure um PostgreSQL persistente com `DATABASE_URL`, aplique
+`alembic upgrade head` e defina `ENVIRONMENT=production` e uma chave administrativa
+aleatória. Para usar o frontend separado, configure o proxy do host de frontend
+para encaminhar `/api/*` à API. Se acessar a API em outra origem diretamente,
+defina a URL pública HTTPS da API na meta tag `assetto-api` de `index.html` e
+`frontend/admin/index.html`, e adicione a origem do site a `CORS_ORIGINS`.
+Na Vercel, use `backend_assetto` como diretório raiz do projeto FastAPI.
+O frontend pode encaminhar `/api/:path*` para a origem desse projeto.
+
+O e-mail exibido no site é editável no painel. O destinatário das notificações
+é definido por `NOTIFY_TO_EMAIL` no servidor.
+
 Sem Docker:
 
 ```bash

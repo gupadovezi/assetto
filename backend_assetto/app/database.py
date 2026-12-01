@@ -3,14 +3,25 @@
 from collections.abc import Generator
 
 from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from app.config import get_settings
 
 settings = get_settings()
 
 # `pool_pre_ping` avoids stale-connection errors after DB idles/restarts.
-engine = create_engine(settings.database_url, pool_pre_ping=True)
+database_url = make_url(settings.database_url)
+uses_transaction_pooler = database_url.port == 6543 and (
+    database_url.host or ""
+).endswith(".supabase.com")
+if uses_transaction_pooler:
+    engine = create_engine(
+        database_url, poolclass=NullPool, connect_args={"prepare_threshold": None}
+    )
+else:
+    engine = create_engine(database_url, pool_pre_ping=True)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

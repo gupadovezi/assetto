@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="assetto-api" content="">
+  <title>Administração | ASSETTO</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+  <script src="/admin/cms.js" defer></script>
+</head>
+<body class="admin-body">
+  <main class="site-page">
+    <h1>Administração da ASSETTO</h1>
+    <label>Chave de administrador <input id="admin-key" type="password" autocomplete="off"></label>
+    <h2>Informações de contato</h2>
+    <form id="site-settings">
+      <label>E-mail de contato <input name="email" type="email" required></label>
+      <label>Telefone de contato <input name="phone" type="tel" maxlength="40"></label>
+      <label>Sobre nós <textarea name="about" rows="7" maxlength="5000" required></textarea></label>
+      <button disabled>Salvar alterações</button>
+      <p role="status"></p>
+    </form>
+    <section>
+      <h2>Páginas e conteúdo</h2>
+      <button id="load-pages" type="button">Carregar páginas</button>
+      <p id="page-status" role="status"></p>
+      <div id="page-tools" hidden>
+        <label>Página <select id="page-select"></select></label>
+        <button id="new-page" type="button">Nova página</button>
+        <form id="page-editor">
+          <label>Endereço <input name="slug" required maxlength="100" pattern="[a-z0-9]+(?:\u002D[a-z0-9]+)*"></label>
+          <label>Título <input name="title" required maxlength="180"></label>
+          <label><input name="show_in_menu" type="checkbox"> Mostrar no menu</label>
+          <div id="blocks"></div>
+          <button id="add-block" type="button">Adicionar bloco</button>
+          <div class="editor-actions">
+            <button name="save" value="draft">Salvar rascunho</button>
+            <button name="save" value="publish">Publicar página</button>
+            <button id="unpublish" type="button">Retirar do ar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
