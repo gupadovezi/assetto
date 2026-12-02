@@ -70,3 +70,13 @@ Etapa 4.1 — Navegação e catálogo
 - Implementados quatro cards de princípios com tratamento equivalente, cabeçalho horizontal, mega menu responsivo e catálogo geral em /solucoes. Os novos links levam às fichas do catálogo durante a revisão. Blog e newsletter saíram da navegação e das chamadas públicas, com registros, APIs e administração preservados.
 - Os nove rascunhos de copy e as direções visuais estão em docs/SERVICE_COPY_REVIEW.md, no workspace local. Aprovar as propostas antes de implementar e ativar as páginas individuais. Editor visual, prévia responsiva, histórico e proteção contra conflitos permanecem para etapa posterior.
 - Verificações automatizadas: Ruff, mypy, 62 testes Python (89% de cobertura), 6 testes JavaScript e sintaxe JavaScript aprovados. Pendências anteriores de RLS/grants, login real e CI remoto continuam abertas.
+- Publicado: main e domínio oficial em 3a776f6a94fa4732b3dd337b3886db383f006f78, deployment dpl_4izHEg2noQwivS3psXN5AfVWG5Xf. Homepage, /solucoes, painel, seis assets e schema com 12 chaves conferidos. Hashes dos retornos públicos de páginas, dados comerciais, Blog e Cases iguais ao estado anterior, com 401 nas rotas administrativas sem sessão.
+- Chrome local em 1440, 1280, 768, 390 e 360 px. Verificados menu sem deslocamento, teclado, foco, Escape, clique externo, toque, movimento reduzido, iluminação, destinos e rascunho privado no SQLite com autenticação simulada. O agregado público gzip local passou de 20,9 KB para 24,7 KB. Core Web Vitals e auditoria completa de acessibilidade ficam pendentes.
+
+Etapa 4.1 — Nove páginas individuais
+
+- Base oficial e referência de reversão: f8fde69f8ebca653cc85002889060782c451583a, deployment dpl_4DW5SKjihxstVfSwpxyXsnnCXGhZ. O novo briefing autorizou a publicação antes da revisão visual definitiva.
+- As nove rotas /solucoes/{slug} recebem links diretos da homepage, do mega menu e do catálogo. Os endereços #servicos/{slug} e as âncoras históricas do catálogo permanecem funcionais.
+- Copy em public/service-copy.js, renderizador em public/service-pages.js e estilos em public/service-pages.css. As demonstrações são conceituais. E-mail e WhatsApp configurado usam assunto ou mensagem contextual ao serviço. A autonomia administrativa segue opcional.
+- Publicações existentes do CMS prevalecem sobre a copy padrão, inclusive o layout legado de IA quando selecionado. Os rascunhos, referências de mídia, schema e autenticação foram preservados. Não foram feitas alterações remotas no banco.
+- Próxima tarefa: revisar visualmente as nove páginas e registrar refinamentos pontuais. O editor visual administrativo fica para etapa própria. Login real, RLS/grants, CI remoto, Core Web Vitals e auditoria completa de acessibilidade continuam pendentes.

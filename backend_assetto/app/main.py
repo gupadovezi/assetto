@@ -3,7 +3,7 @@
 import logging
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -70,5 +70,14 @@ if (frontend / "index.html").is_file():
     @app.get("/solucoes", include_in_schema=False)
     def solutions_page() -> FileResponse:
         return FileResponse(frontend / "index.html")
+
+    @app.get("/solucoes/{slug}", include_in_schema=False)
+    def service_page(slug: str) -> FileResponse:
+        if slug not in {
+            "sites", "sistemas", "aplicativos", "ia", "automacao",
+            "integracoes", "dados", "cloud", "consultoria",
+        }:
+            raise HTTPException(status_code=404, detail="Serviço indisponível.")
+        return solutions_page()
 
     app.mount("/", StaticFiles(directory=frontend, html=True), name="frontend")

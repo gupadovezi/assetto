@@ -254,6 +254,22 @@ Conte o que você está imaginando, o que precisa melhorar ou o que ainda não c
 
 ## Canais
 
-A Etapa 4.1 apresenta o catálogo com o título **Da presença digital à inteligência que conecta toda a sua operação.** As fichas comerciais contextualizam os canais e respeitam a configuração disponível. A copy integral para as nove páginas e suas direções visuais estão em revisão local em `docs/SERVICE_COPY_REVIEW.md`. Registre aqui a aprovação antes de ativar os destinos definitivos.
+A Etapa 4.1 apresenta o catálogo com o título **Da presença digital à inteligência que conecta toda a sua operação.** O catálogo e as páginas individuais contextualizam os canais conforme a configuração disponível. A [copy implementada](../backend_assetto/public/service-copy.js) é a fonte de publicação. As propostas iniciais de `docs/SERVICE_COPY_REVIEW.md` serviram de base editorial.
 
 Usar WhatsApp quando houver número válido, e-mail comercial configurado e Instagram institucional quando houver perfil verificado. O formulário de contato permanece disponível. Respeitar privacidade e acessibilidade em todos os componentes.
+
+## Páginas individuais e demonstrações
+
+| Rota | Demonstração conceitual |
+| --- | --- |
+| `/solucoes/sites` | Interface que alterna entre desktop, tablet e celular. |
+| `/solucoes/sistemas` | Console com etapas de solicitação, triagem e permissões. |
+| `/solucoes/aplicativos` | Telas em perspectiva com navegação e avisos. |
+| `/solucoes/ia` | Rede de fontes, agente e revisão humana. |
+| `/solucoes/automacao` | Fluxo de execução com validação e tratamento de exceções. |
+| `/solucoes/integracoes` | Requisição, confirmação e falha entre portal e gestão. |
+| `/solucoes/dados` | Gráfico demonstrativo com modos de fonte, qualidade e análise. |
+| `/solucoes/cloud` | Arquitetura em camadas com dependências e recuperação. |
+| `/solucoes/consultoria` | Roteiro de diagnóstico, alternativas e decisão. |
+
+As demonstrações são originais em HTML, CSS e JavaScript. Os estados são acionados pelo visitante e acompanhados por descrição textual. A revisão visual e comercial acontece após a publicação.

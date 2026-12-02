@@ -4,6 +4,7 @@
   "rewrites": [
     { "source": "/", "destination": "/index.html" },
     { "source": "/solucoes", "destination": "/index.html" },
+    { "source": "/solucoes/:slug(sites|sistemas|aplicativos|ia|automacao|integracoes|dados|cloud|consultoria)", "destination": "/index.html" },
     { "source": "/admin", "destination": "/admin/index.html" }
   ]
 }

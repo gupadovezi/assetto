@@ -41,6 +41,8 @@ A apresentação institucional usa a [copy aprovada](BRAND_AND_COPY.md). Preserv
 
 A direção visual, comercial e narrativa da homepage da Etapa 4 foi aprovada. A Etapa 4.1 equilibra o tratamento dos quatro princípios e reúne as nove categorias no mega menu e em `/solucoes`. O cabeçalho permanece horizontal no desktop. O painel usa três colunas no desktop, duas no tablet e uma no celular, com rolagem natural quando necessário.
 
-O catálogo em `public/content.js` reúne os dados usados pela homepage, pelo menu, pelo catálogo geral e pela ordem dos serviços existentes no painel. As fichas usam identificadores baseados nos slugs e contato contextual com os canais configurados. As sete rotas antigas e o CMS continuam disponíveis. As nove páginas definitivas aguardam aprovação da copy e das composições. O rascunho de revisão fica no workspace local.
+O catálogo em `public/content.js` reúne os dados usados pela homepage, pelo menu, pelo catálogo geral e pela ordem dos serviços no painel. Os destinos individuais seguem `/solucoes/{slug}`. Os endereços anteriores `/#servicos/{slug}` usam o mesmo roteamento. As páginas carregam a copy e as demonstrações do serviço sob demanda, com identificadores baseados nos slugs e contato contextual por e-mail e WhatsApp configurado. O site mantém as publicações do CMS como prioridade, inclusive o layout legado de IA. Os rascunhos continuam privados.
+
+As nove páginas individuais foram autorizadas para publicação e revisão no site oficial. O histórico da copy, os demos conceituais e os destinos estão em [marca e copy](BRAND_AND_COPY.md). A publicação e a aprovação visual são marcos distintos.
 
 Blog e newsletter ficam fora da navegação e das chamadas públicas durante a preparação comercial. Os registros e as APIs permanecem disponíveis para uso futuro.

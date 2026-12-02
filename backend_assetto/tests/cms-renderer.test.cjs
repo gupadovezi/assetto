@@ -54,6 +54,17 @@ test('homepage keeps seven stable sections and all nine service cards', () => {
   assert.doesNotMatch(html, /projetos entregues|tempo em tarefas manuais|AGENTE · ONLINE/);
 });
 
+test('all catalog destinations have their own copy, demonstration and cards', async () => {
+  const { serviceCopy } = await import('../public/service-copy.js');
+  assert.deepEqual(Object.keys(serviceCopy), Array.from(solutionCatalog, item => item.slug));
+  assert.equal(new Set(Object.values(serviceCopy).map(copy => copy.layout)).size, 9);
+  for (const copy of Object.values(serviceCopy)) {
+    assert.ok(copy.title && copy.intro && copy.approach && copy.closing);
+    assert.ok(copy.cards.length >= 6 && copy.cards.every(card => card.detail));
+    assert.ok(copy.states.length >= 3);
+  }
+});
+
 test('semantic, legacy and HTML apply in order while repeated text remains independent', () => {
   const original = 'Solicitar orçamento';
   const source = ' ' + original + ' ';

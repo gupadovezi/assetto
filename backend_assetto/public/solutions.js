@@ -29,11 +29,11 @@ const megaCards = document.querySelector('#mega-cards');
 const catalogCards = document.querySelector('#catalog-cards');
 
 for (const solution of solutionCatalog) {
-  // Use catalog entries while the full service pages are under copy review.
-  const href = '/solucoes#' + solution.slug;
+  const href = '/solucoes/' + solution.slug;
   const homeCard = element('article', '', homeCards);
   homeCard.className = 'solution-card';
   homeCard.dataset.light = '';
+  illuminate(homeCard);
   homeCard.dataset.contentId = 'solutions.' + solution.slug;
   solutionIcon(solution, homeCard);
   element('h3', solution.title, homeCard);
@@ -46,6 +46,7 @@ for (const solution of solutionCatalog) {
   const item = link('', href, megaCards);
   item.className = 'mega-card';
   item.dataset.light = '';
+  illuminate(item);
   item.dataset.contentId = homeCard.dataset.contentId;
   solutionIcon(solution, item);
   const copy = element('span', '', item);
@@ -60,11 +61,16 @@ for (const solution of solutionCatalog) {
   section.className = 'catalog-card';
   section.dataset.light = '';
   section.dataset.tilt = '';
+  illuminate(section);
   section.dataset.contentId = homeCard.dataset.contentId;
   solutionIcon(solution, section);
   element('h2', solution.title, section);
   element('p', solution.description, section);
   element('p', solution.needs, section).className = 'catalog-needs';
+  const details = link('Explorar serviço', href, section);
+  details.className = 'text-link';
+  details.setAttribute('aria-label', 'Explorar serviço: ' + solution.title);
+  solutionArrow(details);
   const channels = element('div', '', section);
   channels.className = 'public-actions';
   channels.dataset.contentId = section.dataset.contentId + '.contact';
@@ -107,10 +113,16 @@ document.addEventListener('keydown', event => {
   solutionsToggle.focus();
 }, true);
 
-if (catalogRoute) {
+if (catalogRoute || location.pathname.startsWith('/solucoes/')) {
   for (const anchor of document.querySelectorAll('header a[href^="#"], footer a[href^="#"]')) {
     anchor.href = '/' + anchor.getAttribute('href');
   }
+  for (const anchor of ai.querySelectorAll('a[href^="#"]')) {
+    anchor.href = '/' + anchor.getAttribute('href');
+  }
+}
+
+if (catalogRoute) {
   home.hidden = true;
   page.hidden = true;
   catalogPage.hidden = false;

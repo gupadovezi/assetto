@@ -8,7 +8,7 @@
 | 3 · Design administrativo | Implementada | Identidade ardósia, navegação responsiva, visão geral com dados do CMS e organização dos campos do banner. A situação do domínio oficial está registrada em `RETOMAR-ASSETTO.txt`. |
 | 4 · Experiência pública e homepage | Publicada e aprovada | Posicionamento, sete seções, nove serviços, motion leve e compatibilidade com o CMS. |
 | 4.1 · Navegação e catálogo | Implementada | Mega menu responsivo, quatro cards de princípios equilibrados e catálogo geral. Consulte `RETOMAR-ASSETTO.txt` para o estado da publicação. |
-| 4.1 · Nove páginas individuais | Em revisão | Copy e composições propostas para os nove serviços. Os novos links levam às fichas do catálogo durante a revisão. |
+| 4.1 · Nove páginas individuais | Implementadas, revisão visual pendente | Destinos individuais, copy por serviço, demos conceituais e contato contextual. Consulte `RETOMAR-ASSETTO.txt` para o SHA publicado e a validação. |
 | Editor por seção e prévia responsiva | Planejado | Prévia com o renderizador público, edição e seleção visual por seção, modos desktop/tablet/celular, visibilidade, ordenação, histórico e proteção contra edições concorrentes. |
 | 5 · Páginas e serviços | Pendente | Expandir a edição estruturada para outras páginas e serviços. |
 | 6 · Biblioteca de mídia | Pendente | Catálogo, reutilização e privacidade de mídia. |

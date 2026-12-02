@@ -18,3 +18,14 @@ def test_solutions_catalog_serves_public_shell(client):
     assert response.text.count('id="solutions-toggle"') == 1
     assert response.text.count('id="solutions-menu"') == 1
     assert 'id="catalog-index"' not in response.text
+
+
+def test_individual_solution_paths_serve_the_public_shell(client):
+    for slug in (
+        "sites", "sistemas", "aplicativos", "ia", "automacao",
+        "integracoes", "dados", "cloud", "consultoria",
+    ):
+        response = client.get(f"/solucoes/{slug}")
+        assert response.status_code == 200
+        assert 'id="content-page"' in response.text
+    assert client.get("/solucoes/desconhecido").status_code == 404

@@ -97,6 +97,8 @@ const pageCatalog = {
   'servico-integracoes': { title: 'Integrações e APIs', text: 'Integração entre ERP, CRM e sistemas legados para compartilhar dados.' },
   'servico-cloud': { title: 'Cloud e Banco de Dados', text: 'Infraestrutura em nuvem, backups e gestão de desempenho e segurança.' },
   'servico-consultoria': { title: 'Consultoria em Tecnologia', text: 'Diagnóstico técnico e planejamento para priorizar os próximos projetos.' },
+  'servico-aplicativos': { title: 'Aplicativos' },
+  'servico-dados': { title: 'Engenharia e análise de dados' },
   'cabecalho-site': { title: 'Cabeçalho', layout: 'header' },
   'rodape-site': { title: 'Rodapé', layout: 'footer' },
 };

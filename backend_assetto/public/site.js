@@ -119,18 +119,22 @@ function renderBlocks(managed, parent = page) {
 }
 
 function render({ navigate = false } = {}) {
-  if (location.pathname.replace(/\/$/, '') === '/solucoes') return;
+  const pathname = location.pathname.replace(/\/$/, '');
+  if (pathname === '/solucoes') return;
+  const directService = /^\/solucoes\/([a-z-]+)$/.exec(pathname)?.[1];
   const fragment = location.hash.slice(1);
   if (navigate && fragment === 'conteudo') return;
   const section = homeSections.get(fragment);
   const wasHome = !home.hidden;
-  const [kind, slug] = (section || fragment === 'conteudo' ? 'inicio' : fragment || 'inicio').split('/');
+  const [kind, slug] = directService ? ['servicos', directService]
+    : (section || fragment === 'conteudo' ? 'inicio' : fragment || 'inicio').split('/');
   const key = kind === 'servicos' ? 'servico-' + slug : kind === 'pagina' ? slug : kind;
   const managed = !slug || kind === 'servicos' || kind === 'pagina'
     ? (Object.hasOwn(publishedPages, key) ? publishedPages[key] : null)
     : null;
   const onHome = Boolean(section) || (kind === 'inicio' && (!managed || (managed.layout_enabled ?? Boolean(managed.layout_text))));
-  const onAi = kind === 'servicos' && slug === 'ia' && (!managed || managed.layout_text);
+  const onAi = kind === 'servicos' && slug === 'ia' &&
+    Boolean(managed?.layout_enabled ?? Object.keys(managed?.layout_text ?? {}).length);
   for (const [id, { root }] of Object.entries(layouts)) {
     root.querySelector('[data-managed-blocks]')?.remove();
     const content = publishedPages[id];
@@ -156,6 +160,23 @@ function render({ navigate = false } = {}) {
     window.scrollTo(0, 0);
   }
   if (onHome || onAi) return;
+  const solution = kind === 'servicos' && solutionCatalog.find(item => item.slug === slug);
+  if (solution && !managed) {
+    const mount = element('div', '', page);
+    mount.className = 'service-mount';
+    mount.dataset.service = solution.slug;
+    page.classList.add('service-page-shell');
+    import('/service-pages.js?v=43').then(({ renderService }) => {
+      if (mount.isConnected) renderService(mount, solution);
+    }).catch(() => {
+      if (!mount.isConnected) return;
+      element('h1', solution.title, mount);
+      element('p', solution.description, mount);
+      link('Vamos conversar', '/#vamos-conversar', mount);
+    });
+    return;
+  }
+  page.classList.remove('service-page-shell');
   const title = Object.hasOwn(titles, kind) ? titles[kind] : undefined;
   element('h1', managed?.title || title || (kind === 'servicos' && Object.hasOwn(services, slug) && services[slug][0]) || 'Página indisponível');
   if (managed) {
@@ -164,7 +185,7 @@ function render({ navigate = false } = {}) {
     if (kind === 'contato') renderContactLinks();
     if (kind === 'agendar' || kind === 'contato') inquiry(kind);
     if (kind === 'setores') link('Falar com a ASSETTO', '#contato');
-    if (kind === 'servicos' || kind === 'inicio') link('Solicitar orçamento', '#contato');
+    if (kind === 'servicos' || kind === 'inicio') link('Solicitar orçamento', '/#contato');
     return;
   }
   if (kind === 'sobre') {
@@ -260,5 +281,7 @@ request('cms/pages').then(data => {
     link(managed.title, '/#' + target, menuLinks);
   }
   menuLinks.hidden = !menuLinks.children.length;
+  const activeService = page.querySelector('.service-mount')?.dataset.service;
+  if (activeService && !Object.hasOwn(publishedPages, 'servico-' + activeService)) return;
   if (!page.querySelector('form')?.matches(':focus-within')) render();
 }).catch(() => {});

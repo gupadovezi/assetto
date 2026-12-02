@@ -1,7 +1,7 @@
 // Motion enhances content that is already visible and usable.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-for (const surface of document.querySelectorAll('[data-light]')) {
+function illuminate(surface) {
   let frame;
   let pointer;
   function reset() {
@@ -29,8 +29,9 @@ for (const surface of document.querySelectorAll('[data-light]')) {
     });
   }, { passive: true });
   surface.addEventListener('pointerleave', reset);
-  reducedMotion.addEventListener('change', reset);
 }
+
+document.querySelectorAll('[data-light]').forEach(illuminate);
 
 if (!reducedMotion.matches && 'IntersectionObserver' in window) {
   const reveal = new IntersectionObserver(entries => {
