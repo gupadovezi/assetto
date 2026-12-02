@@ -1,5 +1,5 @@
 import re
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -15,7 +15,7 @@ from app.models.case_study import CaseStudy
 from app.models.cms import ManagedPage, MediaImage
 from app.schemas.blog import BlogPostCreate
 from app.schemas.case_study import CaseStudyCreate
-from app.services.cms_content import HOME_PAGE, add_semantic_content, valid_field_value
+from app.services.cms_content import HOME_PAGE, SCHEMA, add_semantic_content, valid_field_value
 
 router = APIRouter(prefix="/api/cms", tags=["cms"])
 admin = [Depends(require_admin)]
@@ -116,6 +116,11 @@ def publish_article(
         db.rollback()
         raise HTTPException(409, "Já existe um conteúdo com esse endereço.") from error
     return {"id": str(article_id)}
+
+
+@router.get("/schema")
+def content_schema() -> dict[str, Any]:
+    return SCHEMA
 
 
 @router.get("/pages")

@@ -58,7 +58,8 @@ abra `/admin/#inicio`, entre com uma conta administrativa de teste e selecione
 **Banner principal** salva alterações como rascunho. Abra a home em outra aba
 para verificar que a mudança aparece somente após **Publicar página**.
 
-O [schema do banner](public/cms-content-schema.json) contém as chaves, os
+O [schema do banner](app/services/cms_content.py), servido por `GET /api/cms/schema`,
+contém as chaves, os
 limites, os destinos permitidos e os aliases legados conhecidos. A API valida
 e acrescenta `semantic_content` ao JSON existente da página `inicio`.
 Na leitura pública, valores semânticos publicados têm precedência sobre os

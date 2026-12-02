@@ -1,16 +1,127 @@
 """Content fields shared by the API and the administrative editor."""
 
-import json
 import re
-from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-SCHEMA = json.loads(
-    (Path(__file__).resolve().parents[2] / "public" / "cms-content-schema.json").read_text(
-        encoding="utf-8"
-    )
-)
+SCHEMA: dict[str, Any] = {
+    "page": "inicio",
+    "pageLabel": "Início",
+    "section": "hero",
+    "sectionLabel": "Banner principal",
+    "fields": [
+        {
+            "key": "home.hero.badge",
+            "label": "Slogan",
+            "type": "text",
+            "default": "WE BUILD INTELLIGENT SYSTEMS",
+            "help": "Texto exibido acima do título.",
+            "maxLength": 100,
+            "legacyKey": "114ofrq-1",
+        },
+        {
+            "key": "home.hero.title.first",
+            "label": "Título · primeira linha",
+            "type": "text",
+            "default": "Tecnologia que",
+            "help": "Trecho antes da primeira quebra de linha.",
+            "maxLength": 100,
+            "legacyKey": "vw4xgd-1",
+        },
+        {
+            "key": "home.hero.title.middle",
+            "label": "Título · segunda linha",
+            "type": "text",
+            "default": "trabalha",
+            "help": "Trecho que antecede a palavra em gradiente.",
+            "maxLength": 100,
+            "legacyKey": "1wbcw66-1",
+        },
+        {
+            "key": "home.hero.title.highlight",
+            "label": "Título · destaque",
+            "type": "text",
+            "default": "sozinha",
+            "help": "Trecho exibido em gradiente na segunda linha.",
+            "maxLength": 100,
+            "legacyKey": "j9u26f-1",
+        },
+        {
+            "key": "home.hero.title.last",
+            "label": "Título · última linha",
+            "type": "text",
+            "default": "pela sua empresa.",
+            "help": "Trecho depois da segunda quebra de linha.",
+            "maxLength": 100,
+            "legacyKey": "10f9v9d-1",
+        },
+        {
+            "key": "home.hero.description",
+            "label": "Descrição",
+            "type": "textarea",
+            "default": "Sistemas sob medida, automações e agentes de IA que eliminam "
+            "trabalho manual, integram o que você já usa e escalam com o seu "
+            "negócio.",
+            "help": "Parágrafo abaixo do título.",
+            "maxLength": 400,
+            "legacyKey": "11gcgfn-1",
+        },
+        {
+            "key": "home.hero.cta_primary.label",
+            "label": "Botão principal · texto",
+            "type": "text",
+            "default": "Solicitar orçamento",
+            "help": "Rótulo do botão principal.",
+            "maxLength": 80,
+            "legacyKey": "hfduhl-1",
+        },
+        {
+            "key": "home.hero.cta_primary.href",
+            "label": "Botão principal · destino",
+            "type": "url",
+            "default": "#contato",
+            "help": "Use #seção, caminho /interno, URL HTTPS ou mailto:.",
+            "maxLength": 500,
+            "allowedDestinations": ["fragment", "path", "https", "mailto"],
+        },
+        {
+            "key": "home.hero.cta_secondary.label",
+            "label": "Botão secundário · texto",
+            "type": "text",
+            "default": "Agendar uma conversa",
+            "help": "Rótulo do botão secundário.",
+            "maxLength": 80,
+            "legacyKey": "drxp99-1",
+        },
+        {
+            "key": "home.hero.cta_secondary.href",
+            "label": "Botão secundário · destino",
+            "type": "url",
+            "default": "#agendar",
+            "help": "Use #seção, caminho /interno, URL HTTPS ou mailto:.",
+            "maxLength": 500,
+            "allowedDestinations": ["fragment", "path", "https", "mailto"],
+        },
+        {
+            "key": "home.hero.visual.caption",
+            "label": "Ilustração · legenda",
+            "type": "text",
+            "default": "Sistemas conectados à sua operação",
+            "help": "Legenda da ilustração animada.",
+            "maxLength": 120,
+            "legacyKey": "gqf5tq-1",
+        },
+        {
+            "key": "home.hero.visual.status",
+            "label": "Ilustração · status",
+            "type": "text",
+            "default": "AGENTE · ONLINE",
+            "help": "Texto no cartão da ilustração animada.",
+            "maxLength": 80,
+            "legacyKey": "164hc5z-1",
+        },
+    ],
+}
 HOME_PAGE: str = SCHEMA["page"]
 FIELDS = {field["key"]: field for field in SCHEMA["fields"]}
 LEGACY_KEYS = [field["legacyKey"] for field in FIELDS.values() if "legacyKey" in field]
@@ -29,8 +140,12 @@ def valid_destination(value: str, allowed: list[str]) -> bool:
         url = urlsplit(value)
         if url.scheme == "https" and "https" in allowed:
             port = url.port
-            return bool(value.lower().startswith("https://") and url.hostname
-                        and url.username is None and port != 0)
+            return bool(
+                value.lower().startswith("https://")
+                and url.hostname
+                and url.username is None
+                and port != 0
+            )
     except ValueError:
         return False
     return (
@@ -46,7 +161,8 @@ def valid_destination(value: str, allowed: list[str]) -> bool:
 def valid_field_value(key: str, value: str) -> bool:
     field = FIELDS.get(key)
     return bool(
-        field and len(value) <= field["maxLength"]
+        field
+        and len(value) <= field["maxLength"]
         and (field["type"] != "url" or valid_destination(value, field["allowedDestinations"]))
     )
 

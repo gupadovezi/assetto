@@ -537,7 +537,7 @@ async function startWorkspace(email) {
       if (!response.ok) throw new Error('Layout indisponível.');
       return response.text();
     }),
-    fetch('/cms-content-schema.json').then(response => {
+    fetch(apiBase + '/api/cms/schema').then(response => {
       if (!response.ok) throw new Error('Schema do CMS indisponível.');
       return response.json();
     }),

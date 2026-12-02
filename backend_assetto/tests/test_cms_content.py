@@ -1,13 +1,29 @@
+from pathlib import Path
+
 import pytest
 from sqlalchemy.orm import Session
 
 from app.models.cms import ManagedPage
-from app.services.cms_content import FIELDS, add_semantic_content
+from app.services.cms_content import FIELDS, SCHEMA, add_semantic_content
 
 PRIMARY_LABEL = "home.hero.cta_primary.label"
 PRIMARY_HREF = "home.hero.cta_primary.href"
 PRIMARY_ALIAS = FIELDS[PRIMARY_LABEL]["legacyKey"]
 SECOND_OCCURRENCE = PRIMARY_ALIAS.rsplit("-", 1)[0] + "-2"
+
+
+def test_schema_endpoint_matches_banner_markup(client):
+    response = client.get("/api/cms/schema")
+    assert response.status_code == 200
+    assert response.json() == SCHEMA
+    public = Path(__file__).resolve().parents[1] / "public"
+    html = (public / "index.html").read_text(encoding="utf-8")
+    hero = html.split("<!-- HERO -->")[1].split("<!-- TRUST -->")[0]
+    for key, field in FIELDS.items():
+        if field["type"] == "url":
+            assert f'href="{field["default"]}" data-cms-href="{key}"' in hero
+        else:
+            assert f'<!--cms:{key}-->{field["default"]}' in hero
 
 
 def test_semantic_conversion_keeps_reviewed_values_and_legacy_occurrences():
