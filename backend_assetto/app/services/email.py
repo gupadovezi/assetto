@@ -1,7 +1,6 @@
 """Outbound notification email, abstracted behind a provider switch.
 
-- "console" (default): logs the email instead of sending — safe for local dev
-  and CI, no external dependency or network call.
+- "console" (default): logs a generic event without sending email.
 - "resend": sends via the Resend API (https://resend.com). Requires
   RESEND_API_KEY to be set.
 
@@ -19,7 +18,7 @@ logger = logging.getLogger("app.email")
 def send_notification_email(subject: str, body: str) -> bool:
     """Send an internal notification email to the team inbox.
 
-    Returns True if the send (or log, for console mode) succeeded.
+    Returns True only if the email provider accepted the notification.
     Never raises: a failed notification should not fail the API request that
     triggered it (e.g. a contact form submit) — the record is already saved
     in the DB regardless.
@@ -41,9 +40,9 @@ def send_notification_email(subject: str, body: str) -> bool:
             )
             return True
         except Exception:
-            logger.exception("Failed to send notification email via Resend")
+            logger.warning("Notification email rejected or unavailable")
             return False
 
     # Default / fallback: log only.
-    logger.info("NOTIFICATION EMAIL to=%s subject=%s\n%s", settings.notify_to_email, subject, body)
-    return True
+    logger.info("Notification email skipped in console mode")
+    return False

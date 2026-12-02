@@ -74,6 +74,13 @@
               <label><span id="page-title-label">Título</span> <input name="title" required maxlength="180"></label>
               <label id="menu-option"><input name="show_in_menu" type="checkbox"> Mostrar no menu adicional</label>
               <label id="layout-option" hidden><input type="checkbox" id="use-layout"> Usar o layout original do site</label>
+              <section id="hero-editor" aria-labelledby="hero-editor-title" hidden>
+                <p id="hero-editor-page"></p>
+                <h3 id="hero-editor-title"></h3>
+                <p id="hero-editor-help">O salvamento grava um rascunho. Use “Publicar página” para atualizar o site.</p>
+                <p id="hero-legacy-status" role="status" hidden></p>
+                <div id="hero-fields"></div>
+              </section>
               <details id="layout-editor" hidden><summary>Textos do layout</summary><div id="layout-fields"></div></details>
               <div id="blocks"></div>
               <button id="add-block" type="button">Adicionar bloco</button>

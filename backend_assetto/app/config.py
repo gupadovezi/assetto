@@ -1,6 +1,7 @@
 """Application settings, loaded from environment variables / .env."""
 
 from functools import lru_cache
+from urllib.parse import urlsplit
 
 from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -11,17 +12,17 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     app_name: str = "Assetto Backend"
-    environment: str = "development"
-    debug: bool = True
+    environment: str = "production"
+    vercel: bool = False
 
-    cors_origins: str = "http://localhost:3000"
+    cors_origins: str = ""
 
     database_url: str = Field(
         default="postgresql+psycopg://assetto:assetto@localhost:5432/assetto",
         validation_alias=AliasChoices("DATABASE_URL", "POSTGRES_URL"),
     )
 
-    admin_api_key: str = "change-me"
+    admin_api_key: str = Field(default="", repr=False)
     supabase_url: str = "https://lylghepdaxowlvwrkrtv.supabase.co"
     supabase_publishable_key: str = ""
     supabase_secret_key: str = ""
@@ -33,6 +34,30 @@ class Settings(BaseSettings):
     notify_from_email: str = "no-reply@assetto.com.br"
 
     booking_scheduling_link: str = ""
+
+    @property
+    def development_admin_auth_enabled(self) -> bool:
+        return (
+            self.environment == "development"
+            and not self.vercel
+            and len(self.admin_api_key.strip()) >= 32
+            and self.admin_api_key != "change-me-to-a-long-random-secret"
+        )
+
+    @field_validator("cors_origins")
+    @classmethod
+    def validate_cors_origins(cls, value: str) -> str:
+        for origin in filter(None, (item.strip() for item in value.split(","))):
+            url = urlsplit(origin)
+            if (
+                url.scheme not in ("http", "https")
+                or not url.hostname
+                or url.username is not None
+                or url.path
+                or any(char.isspace() or char in "*?#\\" for char in origin)
+            ):
+                raise ValueError("CORS_ORIGINS must contain explicit HTTP(S) origins.")
+        return value
 
     @field_validator("database_url")
     @classmethod

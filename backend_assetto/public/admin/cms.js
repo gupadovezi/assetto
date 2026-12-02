@@ -9,6 +9,9 @@ const mainPages = ['inicio', 'sobre', 'setores', 'cases', 'blog', 'contato', 'ag
 const sharedPages = ['cabecalho-site', 'rodape-site'];
 let entries = {};
 let originalLayouts = {};
+let contentSchema;
+let homeLegacy = {};
+let homeSemantic = {};
 let siteSettings;
 let storagePrefix;
 let pageSave;
@@ -198,13 +201,28 @@ function showImage(fieldset) {
 
 function snapshotPage() {
   const layout = document.querySelector('#layout-editor');
+  const isHome = editor.dataset.route === 'inicio';
+  const legacy = isHome ? { ...homeLegacy } : {};
+  if (!layout.hidden) {
+    for (const input of layout.querySelectorAll('textarea')) {
+      if (input.value !== input.defaultValue || Object.hasOwn(legacy, input.name)) {
+        legacy[input.name] = input.value;
+      }
+    }
+  }
+  const semantic = { ...homeSemantic };
+  if (isHome && !layout.hidden) {
+    for (const input of document.querySelectorAll('#hero-fields [data-cms-key]')) {
+      if (input.dataset.edited) semantic[input.dataset.cmsKey] = input.value;
+    }
+  }
   return {
     route: editor.dataset.route,
     slug: editor.elements.slug.value.trim(),
     title: editor.elements.title.value.trim(),
     show_in_menu: editor.elements.show_in_menu.checked,
-    layout_text: layout.hidden ? null : Object.fromEntries([...layout.querySelectorAll('textarea')]
-      .filter(input => input.value !== input.defaultValue).map(input => [input.name, input.value])),
+    layout_text: isHome || !layout.hidden ? legacy : null,
+    ...(isHome ? { layout_enabled: !layout.hidden, semantic_content: semantic } : {}),
     blocks: [...blocks.children].map(block => ({
       ...Object.fromEntries(['heading', 'text', 'alt'].map(name => [name, block.querySelector(`[name="${name}"]`).value.trim()])),
       image_id: block.dataset.image || null,
@@ -237,6 +255,47 @@ async function savePage(snapshot, publish = false) {
   return true;
 }
 
+function renderHeroFields(layoutFields) {
+  const container = document.querySelector('#hero-fields');
+  container.replaceChildren();
+  const mapped = new Set();
+  document.querySelector('#hero-editor-page').textContent = contentSchema.pageLabel;
+  document.querySelector('#hero-editor-title').textContent = contentSchema.sectionLabel;
+  for (const field of contentSchema.fields) {
+    const exact = layoutFields.find(item => item.key === field.legacyKey &&
+      item.semantic === field.key && item.original === field.default);
+    if (exact) mapped.add(exact.key);
+    const label = make('label', field.label, container);
+    const input = make(field.type === 'textarea' ? 'textarea' : 'input', '', label);
+    input.dataset.cmsKey = field.key;
+    input.id = 'cms-' + field.key;
+    input.maxLength = field.maxLength;
+    input.value = homeSemantic[field.key] ?? (exact && homeLegacy[exact.key]) ??
+      layoutFields.find(item => item.semantic === field.key)?.original ?? field.default;
+    if (input.tagName === 'TEXTAREA') input.rows = 3;
+    if (field.type === 'url') {
+      input.inputMode = 'url';
+      input.required = true;
+    }
+    const help = make('small', field.help, label);
+    help.id = input.id + '-help';
+    input.setAttribute('aria-describedby', help.id);
+    input.addEventListener('input', () => {
+      input.dataset.edited = 'true';
+      if (field.type === 'url') {
+        input.setCustomValidity(safeCmsDestination(input.value) ? '' : 'Informe um destino válido.');
+      }
+    });
+  }
+  const known = new Set(layoutFields.map(field => field.key));
+  const unresolved = Object.keys(homeLegacy).filter(key => !known.has(key)).length;
+  const warning = document.querySelector('#hero-legacy-status');
+  warning.hidden = !unresolved;
+  warning.textContent = unresolved
+    ? `${unresolved} valor(es) legado(s) sem campo correspondente foram preservados.` : '';
+  return mapped;
+}
+
 function openPage(route) {
   editor.dataset.route = route;
   const slug = route === 'nova-pagina' ? '' : route;
@@ -247,7 +306,8 @@ function openPage(route) {
     return;
   }
   const layoutFields = originalLayouts[slug] || [];
-  const draft = readLocal('page:' + route) || entry?.draft || {
+  const localDraft = readLocal('page:' + route);
+  const draft = localDraft || entry?.draft || {
     title: definition.title || '',
     layout_text: definition.layout ? {} : null,
     blocks: definition.text || slug === 'sobre' ? [{ text: definition.text || siteSettings?.about || '' }] : [],
@@ -269,10 +329,20 @@ function openPage(route) {
   const layoutContainer = document.querySelector('#layout-fields');
   layoutContainer.replaceChildren();
   const layoutToggle = document.querySelector('#use-layout');
+  const hero = document.querySelector('#hero-editor');
+  homeLegacy = route === 'inicio' ? { ...entry?.draft?.layout_text, ...draft.layout_text } : {};
+  homeSemantic = route === 'inicio'
+    ? { ...entry?.draft?.semantic_content, ...draft.semantic_content } : {};
+  const hasHero = route === contentSchema?.page;
+  const mappedHeroFields = hasHero ? renderHeroFields(layoutFields) : new Set();
   document.querySelector('#layout-option').hidden = !layoutFields.length || sharedPages.includes(slug);
-  layoutToggle.checked = Boolean(layoutFields.length && (draft.layout_text || sharedPages.includes(slug)));
+  layoutToggle.checked = Boolean(layoutFields.length && (
+    draft.layout_enabled ?? Boolean(draft.layout_text || sharedPages.includes(slug))
+  ));
   const updateLayout = () => {
     layout.hidden = !layoutToggle.checked;
+    hero.hidden = !hasHero || layout.hidden;
+    for (const input of hero.querySelectorAll('input, textarea')) input.disabled = hero.hidden;
     document.querySelector('#page-title-label').textContent = layoutToggle.checked ? 'Título no menu' : 'Título';
   };
   updateLayout();
@@ -280,12 +350,13 @@ function openPage(route) {
   layoutToggle.oninput = updateLayout;
   if (layoutFields.length) {
     for (const { key, original } of layoutFields) {
+      if (mappedHeroFields.has(key)) continue;
       const label = make('label', original.length > 110 ? original.slice(0, 107) + '…' : original, layoutContainer);
       const input = make('textarea', original, label);
       input.name = key;
       input.rows = original.length > 130 ? 3 : 1;
       input.maxLength = 4000;
-      input.value = draft.layout_text?.[key] ?? original;
+      input.value = (route === 'inicio' ? homeLegacy[key] : draft.layout_text?.[key]) ?? original;
     }
   }
   document.querySelector('#unpublish').disabled = !entry?.published;
@@ -293,7 +364,7 @@ function openPage(route) {
     ? 'Há uma versão publicada. As edições são salvas como rascunho.'
     : 'As edições são salvas como rascunho.';
   pageSave = autosave('page:' + route, pageStatus, snapshot => savePage(snapshot));
-  if (readLocal('page:' + route)) pageSave.stage(snapshotPage());
+  if (localDraft) pageSave.stage(snapshotPage());
 }
 
 function stagePage() {
@@ -466,6 +537,10 @@ async function startWorkspace(email) {
       if (!response.ok) throw new Error('Layout indisponível.');
       return response.text();
     }),
+    fetch('/cms-content-schema.json').then(response => {
+      if (!response.ok) throw new Error('Schema do CMS indisponível.');
+      return response.json();
+    }),
   ]);
   if (results[0].status === 'rejected') {
     authStatus.textContent = results[0].reason.message;
@@ -477,10 +552,11 @@ async function startWorkspace(email) {
     const source = new DOMParser().parseFromString(results[2].value, 'text/html');
     for (const [slug, item] of Object.entries(pageCatalog)) {
       const root = item.layout && source.querySelector(item.layout);
-      if (root) originalLayouts[slug] = getLayoutText(root);
+      if (root) originalLayouts[slug] = getLayoutBindings(root).fields;
     }
   }
-  if (!siteSettings || results[2].status === 'rejected') {
+  contentSchema = results[3].status === 'fulfilled' ? results[3].value : null;
+  if (!siteSettings || results[2].status === 'rejected' || !contentSchema) {
     authStatus.textContent = 'Parte do conteúdo está indisponível. Recarregue para tentar novamente.';
   }
   setupContact();

@@ -15,6 +15,7 @@ from app.models.case_study import CaseStudy
 from app.models.cms import ManagedPage, MediaImage
 from app.schemas.blog import BlogPostCreate
 from app.schemas.case_study import CaseStudyCreate
+from app.services.cms_content import HOME_PAGE, add_semantic_content, valid_field_value
 
 router = APIRouter(prefix="/api/cms", tags=["cms"])
 admin = [Depends(require_admin)]
@@ -37,6 +38,8 @@ class PageContent(BaseModel):
     layout_text: dict[str, Annotated[str, StringConstraints(max_length=4000)]] | None = Field(
         default=None, max_length=500
     )
+    semantic_content: dict[str, str] | None = Field(default=None, max_length=100)
+    layout_enabled: bool | None = None
 
 
 class PageUpdate(PageContent):
@@ -82,14 +85,21 @@ def save_article_draft(
 def publish_article(
     kind: ArticleKind, draft_id: ImageId, payload: ArticleDraft, db: Session = Depends(get_db)
 ) -> dict[str, str]:
-    model, schema = (BlogPost, BlogPostCreate) if kind == "blog" else (CaseStudy, CaseStudyCreate)
+    schema: type[BlogPostCreate] | type[CaseStudyCreate]
+    model: type[BlogPost | CaseStudy]
+    if kind == "blog":
+        model, schema = BlogPost, BlogPostCreate
+    else:
+        model, schema = CaseStudy, CaseStudyCreate
     values = {name: value.strip() for name, value in payload.fields.items()}
     try:
         fields = schema.model_validate({name: value for name, value in values.items() if value})
     except ValidationError as error:
         raise HTTPException(422, "Confira os campos obrigatórios e o endereço.") from error
     article_id = UUID(draft_id)
-    article = db.get(model, article_id)
+    article: BlogPost | CaseStudy | None = (
+        db.get(BlogPost, article_id) if model is BlogPost else db.get(CaseStudy, article_id)
+    )
     data = fields.model_dump(exclude={"published"})
     if article is None:
         article = model(id=article_id, **data, published=True)
@@ -111,7 +121,9 @@ def publish_article(
 @router.get("/pages")
 def public_pages(db: Session = Depends(get_db)) -> dict[str, PageContent]:
     return {
-        page.slug: PageContent.model_validate(page.published)
+        page.slug: PageContent.model_validate(
+            add_semantic_content(page.published) if page.slug == HOME_PAGE else page.published
+        )
         for page in db.scalars(
             select(ManagedPage).where(~ManagedPage.slug.startswith("article:")).order_by(ManagedPage.slug)
         )
@@ -122,7 +134,10 @@ def public_pages(db: Session = Depends(get_db)) -> dict[str, PageContent]:
 @router.get("/admin/pages", dependencies=admin)
 def admin_pages(db: Session = Depends(get_db)) -> dict[str, dict]:
     return {
-        page.slug: {"draft": page.draft, "published": page.published is not None}
+        page.slug: {
+            "draft": add_semantic_content(page.draft) if page.slug == HOME_PAGE else page.draft,
+            "published": page.published is not None,
+        }
         for page in db.scalars(
             select(ManagedPage).where(~ManagedPage.slug.startswith("article:")).order_by(ManagedPage.slug)
         )
@@ -131,11 +146,41 @@ def admin_pages(db: Session = Depends(get_db)) -> dict[str, dict]:
 
 @router.put("/admin/pages/{slug}", dependencies=admin)
 def save_page(slug: Slug, payload: PageUpdate, db: Session = Depends(get_db)) -> PageContent:
+    if slug != HOME_PAGE and (
+        payload.semantic_content is not None or payload.layout_enabled is not None
+    ):
+        raise HTTPException(422, "Os campos semânticos estão disponíveis apenas na página Início.")
+    for key, value in (payload.semantic_content or {}).items():
+        if not valid_field_value(key, value):
+            raise HTTPException(422, f"Valor inválido para o campo {key[:100]}.")
     for block in payload.blocks:
         if block.image_id and db.get(MediaImage, block.image_id) is None:
             raise HTTPException(422, "Imagem indisponível.")
     content = payload.model_dump(exclude={"publish"})
     page = db.get(ManagedPage, slug)
+    if slug == HOME_PAGE:
+        previous = page.draft if page is not None else {}
+        legacy = {**(previous.get("layout_text") or {}), **(payload.layout_text or {})}
+        if len(legacy) > 500:
+            raise HTTPException(422, "Limite de campos legados atingido.")
+        layout_enabled = payload.layout_enabled
+        if layout_enabled is None:
+            if "layout_text" in payload.model_fields_set:
+                layout_enabled = payload.layout_text is not None
+            else:
+                layout_enabled = previous.get("layout_enabled")
+                if layout_enabled is None:
+                    layout_enabled = previous.get("layout_text") is not None or page is None
+        content = add_semantic_content({
+            **content,
+            "layout_enabled": layout_enabled,
+            "layout_text": legacy,
+            "semantic_content": {
+                **(previous.get("semantic_content") or {}),
+                **(payload.semantic_content or {}),
+            },
+        })
+    saved = PageContent.model_validate(content)
     if page is None:
         page = ManagedPage(slug=slug)
         db.add(page)
@@ -149,7 +194,7 @@ def save_page(slug: Slug, payload: PageUpdate, db: Session = Depends(get_db)) ->
             ],
         }
     db.commit()
-    return payload
+    return saved
 
 
 @router.post("/admin/pages/{slug}/unpublish", dependencies=admin)

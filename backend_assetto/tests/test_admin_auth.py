@@ -1,6 +1,6 @@
 import pytest
 
-from app.config import get_settings
+from app.config import Settings, get_settings
 
 
 def test_admin_role_is_read_from_trusted_metadata(client, monkeypatch):
@@ -16,6 +16,52 @@ def test_admin_role_is_read_from_trusted_metadata(client, monkeypatch):
 def test_shared_key_is_rejected_in_production(client, admin_headers, monkeypatch):
     monkeypatch.setattr(get_settings(), "environment", "production")
     assert client.get("/api/cms/admin/pages", headers=admin_headers).status_code == 401
+
+
+def test_shared_key_is_rejected_on_vercel_even_in_development(client, admin_headers, monkeypatch):
+    monkeypatch.setattr(get_settings(), "vercel", True)
+    assert client.get("/api/cms/admin/pages", headers=admin_headers).status_code == 401
+
+
+def test_invalid_authorization_does_not_fall_back_to_shared_key(client, admin_headers):
+    response = client.get(
+        "/api/cms/admin/pages", headers={**admin_headers, "Authorization": "Basic invalid"}
+    )
+    assert response.status_code == 401
+
+
+@pytest.mark.parametrize("role", ["owner", "admin"])
+def test_supabase_roles_still_have_admin_access(client, monkeypatch, role):
+    monkeypatch.setattr(
+        "app.services.admin_auth.auth_request",
+        lambda *args, **kwargs: {"app_metadata": {"assetto_role": role}},
+    )
+    assert client.get(
+        "/api/cms/admin/pages", headers={"Authorization": "Bearer test"}
+    ).status_code == 200
+
+
+@pytest.mark.parametrize("key", ["", "change-me", "change-me-to-a-long-random-secret"])
+def test_no_default_or_placeholder_development_key(monkeypatch, key):
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    monkeypatch.delenv("ADMIN_API_KEY", raising=False)
+    settings = Settings(_env_file=None)
+    assert settings.environment == "production"
+    assert settings.admin_api_key == ""
+    assert not Settings(
+        _env_file=None, environment="development", admin_api_key=key
+    ).development_admin_auth_enabled
+
+
+@pytest.mark.parametrize("origin", ["*", "https://*.example.com", "https://example.com/path"])
+def test_cors_rejects_wildcards_and_paths(origin):
+    with pytest.raises(ValueError, match="CORS_ORIGINS"):
+        Settings(cors_origins=origin)
+
+
+def test_cors_accepts_explicit_origins():
+    settings = Settings(cors_origins="https://example.com, http://localhost:3000")
+    assert settings.cors_origin_list == ["https://example.com", "http://localhost:3000"]
 
 
 @pytest.mark.parametrize("role,expected", [("admin", 403), ("owner", 201)])

@@ -28,7 +28,50 @@ function getLayoutText(root) {
     for (const character of original) hash = Math.imul(hash ^ character.codePointAt(0), 16777619);
     const count = (occurrences.get(hash) || 0) + 1;
     occurrences.set(hash, count);
-    fields.push({ node, original, key: (hash >>> 0).toString(36) + '-' + count });
+    fields.push({ node, original, source: node.textContent, key: (hash >>> 0).toString(36) + '-' + count });
   }
   return fields;
+}
+
+function getLayoutBindings(root) {
+  const semantic = new Map();
+  const markers = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_COMMENT);
+  for (let marker = markers.nextNode(); marker; marker = markers.nextNode()) {
+    if (marker.data.startsWith('cms:') && marker.nextSibling?.nodeType === Node.TEXT_NODE) {
+      semantic.set(marker.nextSibling, marker.data.slice(4));
+    }
+  }
+  return {
+    fields: getLayoutText(root).map(field => ({ ...field, semantic: semantic.get(field.node) })),
+    links: [...root.querySelectorAll('[data-cms-href]')].map(anchor => ({
+      anchor, key: anchor.dataset.cmsHref, fallback: anchor.getAttribute('href'),
+    })),
+  };
+}
+
+function safeCmsDestination(value) {
+  if (typeof value !== 'string' || /[\s\\\x00-\x1f\x7f]/.test(value)) return false;
+  if (value.startsWith('#')) return value.length > 1;
+  if (value.startsWith('/')) return !value.startsWith('//');
+  if (!URL.canParse(value)) return false;
+  const url = new URL(value);
+  return (/^https:\/\//i.test(value) && !url.username && !url.password && url.port !== '0') ||
+    (url.protocol === 'mailto:' && !url.host && !url.hash && !/%0[ad]/i.test(url.search) &&
+      /^[^@/?#%]+@[^@/?#%]+\.[^@/?#%]+$/.test(url.pathname));
+}
+
+function applyLayoutContent(bindings, content) {
+  const legacy = content?.layout_enabled === false ? {} : content?.layout_text ?? {};
+  const semantic = content?.layout_enabled === false ? {} : content?.semantic_content ?? {};
+  for (const { node, key, semantic: semanticKey, original, source } of bindings.fields) {
+    const value = semanticKey && Object.hasOwn(semantic, semanticKey)
+      ? semantic[semanticKey] : Object.hasOwn(legacy, key) ? legacy[key] : undefined;
+    const text = typeof value === 'string' ? source.replace(original, () => value) : source;
+    if (node.textContent !== text) node.textContent = text;
+  }
+  for (const { anchor, key, fallback } of bindings.links) {
+    const value = semantic[key];
+    const href = safeCmsDestination(value) ? value : fallback;
+    if (anchor.getAttribute('href') !== href) anchor.setAttribute('href', href);
+  }
 }

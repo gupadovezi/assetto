@@ -120,6 +120,30 @@ summary { font-weight: 700; cursor: pointer; }
 #layout-fields { display: grid; gap: .85rem; padding-top: .8rem; }
 #layout-fields label { color: var(--muted); font-size: .85rem; }
 #layout-fields textarea { color: var(--ink); font-size: 1rem; }
+#hero-editor {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid #45617F;
+  border-radius: .9rem;
+  background: #354E6C;
+  color: #EAF1FA;
+}
+#hero-editor h3 { font-size: 1.3rem; margin: .25rem 0 .5rem; }
+#hero-editor-page, #hero-editor-help, #hero-editor small, #hero-legacy-status { color: #C6D6EA; }
+#hero-editor-page { font-size: .85rem; font-weight: 650; }
+#hero-legacy-status { margin-top: .85rem; }
+#hero-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem 1.25rem;
+  margin-top: 1.25rem;
+}
+#hero-fields label:has(textarea) { grid-column: 1 / -1; }
+#hero-fields input, #hero-fields textarea {
+  background: #253B58;
+  border-color: #8EA8CA;
+}
+#hero-fields small { display: block; margin-top: .35rem; font-weight: 400; }
+#hero-fields :focus-visible { outline-color: #60A5FA; }
 @media (max-width: 760px) {
   .admin-shell { display: block; }
   aside { padding: .5rem .8rem; border: 0; border-bottom: 1px solid var(--line); }

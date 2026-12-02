@@ -8,7 +8,10 @@ const services = Object.fromEntries(Object.entries(pageCatalog)
   .map(([key, item]) => [key.slice(8), [item.title, item.text]]));
 const titles = Object.fromEntries(Object.entries(pageCatalog).map(([key, item]) => [key, item.title]));
 const layouts = Object.fromEntries(Object.entries(pageCatalog).filter(([, item]) => item.layout)
-  .map(([key, item]) => [key, { root: document.querySelector(item.layout), fields: getLayoutText(document.querySelector(item.layout)) }]));
+  .map(([key, item]) => {
+    const root = document.querySelector(item.layout);
+    return [key, { root, bindings: getLayoutBindings(root) }];
+  }));
 const defaultAbout = 'A ASSETTO desenvolve soluções de tecnologia, automação e inteligência artificial para empresas.';
 const siteContent = request('site').catch(() => ({ email: 'contato@assetto.com.br', phone: '', about: defaultAbout }));
 let publishedPages = {};
@@ -121,16 +124,17 @@ function render() {
   const managed = !slug || kind === 'servicos' || kind === 'pagina'
     ? (Object.hasOwn(publishedPages, key) ? publishedPages[key] : null)
     : null;
-  const onHome = kind === 'inicio' && (!managed || managed.layout_text);
+  const onHome = kind === 'inicio' && (!managed || (managed.layout_enabled ?? Boolean(managed.layout_text)));
   const onAi = kind === 'servicos' && slug === 'ia' && (!managed || managed.layout_text);
   for (const [id, { root }] of Object.entries(layouts)) {
     root.querySelector('[data-managed-blocks]')?.remove();
-    if (!publishedPages[id]?.layout_text || !publishedPages[id].blocks.length) continue;
+    const content = publishedPages[id];
+    if (!(content?.layout_enabled ?? Boolean(content?.layout_text)) || !content.blocks.length) continue;
     if (id !== 'inicio' && id !== 'servico-ia') continue;
     const extra = element('div', '', root);
     extra.dataset.managedBlocks = '';
     extra.className = 'site-page';
-    renderBlocks(publishedPages[id], extra);
+    renderBlocks(content, extra);
   }
   home.hidden = !onHome;
   ai.hidden = !onAi;
@@ -238,12 +242,8 @@ siteContent.then(data => contactLinks(document.querySelector('footer'), data));
 render();
 request('cms/pages').then(data => {
   publishedPages = data;
-  for (const [slug, { fields }] of Object.entries(layouts)) {
-    const values = data[slug]?.layout_text;
-    if (!values) continue;
-    for (const { node, key, original } of fields) {
-      if (Object.hasOwn(values, key)) node.textContent = node.textContent.replace(original, () => values[key]);
-    }
+  for (const [slug, { bindings }] of Object.entries(layouts)) {
+    applyLayoutContent(bindings, data[slug]);
   }
   const menuLinks = document.querySelector('#managed-page-links');
   for (const [slug, managed] of Object.entries(data)) {
