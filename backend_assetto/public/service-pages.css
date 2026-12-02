@@ -56,7 +56,8 @@
 .service-demo .demo-label { margin: .35rem 0; color: var(--service-accent); font-size: .65rem; }
 .demo-stage { display: flex; align-items: center; justify-content: center; gap: .45rem; min-height: 12rem; padding-block: .9rem; perspective: 650px; }
 .demo-screen {
-  display: grid; gap: .35rem; width: 92%; min-width: 0; padding: .75rem;
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: .35rem; width: 92%; min-width: 0; padding: .75rem; overflow-wrap: anywhere;
   border: 1px solid #686395; border-radius: .65rem; background: #12162f;
   animation: service-enter .22s ease-out both;
 }
@@ -103,8 +104,7 @@
 }
 @keyframes service-enter { from { opacity: .65; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
 @media (max-width: 800px) {
-  .service-detail :is(.service-story,.service-approach) { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
-  .service-detail :is(.service-story,.service-approach) > * { grid-column: auto; grid-row: auto; }
+  .service-detail :is(.service-story,.service-approach) { display: flex; flex-direction: column; align-items: stretch; gap: 1.2rem; }
   .service-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 490px) {
