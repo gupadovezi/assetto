@@ -18,7 +18,7 @@ def test_schema_endpoint_matches_banner_markup(client):
     assert response.json() == SCHEMA
     public = Path(__file__).resolve().parents[1] / "public"
     html = (public / "index.html").read_text(encoding="utf-8")
-    hero = html.split("<!-- HERO -->")[1].split("<!-- TRUST -->")[0]
+    hero = html.split("<!-- HERO -->")[1].split("</section>")[0]
     for key, field in FIELDS.items():
         if field["type"] == "url":
             assert f'href="{field["default"]}" data-cms-href="{key}"' in hero

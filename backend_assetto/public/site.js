@@ -3,6 +3,7 @@ const ai = document.querySelector('#service-page');
 const page = document.querySelector('#content-page');
 const menu = document.querySelector('#services-menu');
 const menuToggle = document.querySelector('[data-action="toggleMenu"]');
+const homeSections = new Map([...home.querySelectorAll('section[id]')].map(section => [section.id, section]));
 const services = Object.fromEntries(Object.entries(pageCatalog)
   .filter(([key]) => key.startsWith('servico-'))
   .map(([key, item]) => [key.slice(8), [item.title, item.text]]));
@@ -100,7 +101,6 @@ async function collection(kind, slug) {
 }
 
 function setMenu(open) {
-  menu.hidden = !open;
   menuToggle.setAttribute('aria-expanded', String(open));
 }
 
@@ -118,13 +118,17 @@ function renderBlocks(managed, parent = page) {
   }
 }
 
-function render() {
-  const [kind, slug] = (location.hash.slice(1) || 'inicio').split('/');
+function render({ navigate = false } = {}) {
+  const fragment = location.hash.slice(1);
+  if (navigate && fragment === 'conteudo') return;
+  const section = homeSections.get(fragment);
+  const wasHome = !home.hidden;
+  const [kind, slug] = (section || fragment === 'conteudo' ? 'inicio' : fragment || 'inicio').split('/');
   const key = kind === 'servicos' ? 'servico-' + slug : kind === 'pagina' ? slug : kind;
   const managed = !slug || kind === 'servicos' || kind === 'pagina'
     ? (Object.hasOwn(publishedPages, key) ? publishedPages[key] : null)
     : null;
-  const onHome = kind === 'inicio' && (!managed || (managed.layout_enabled ?? Boolean(managed.layout_text)));
+  const onHome = Boolean(section) || (kind === 'inicio' && (!managed || (managed.layout_enabled ?? Boolean(managed.layout_text))));
   const onAi = kind === 'servicos' && slug === 'ia' && (!managed || managed.layout_text);
   for (const [id, { root }] of Object.entries(layouts)) {
     root.querySelector('[data-managed-blocks]')?.remove();
@@ -141,7 +145,15 @@ function render() {
   page.hidden = onHome || onAi;
   page.replaceChildren();
   setMenu(false);
-  window.scrollTo(0, 0);
+  for (const item of menu.querySelectorAll('a')) {
+    if (item.hash === location.hash) item.setAttribute('aria-current', section ? 'location' : 'page');
+    else item.removeAttribute('aria-current');
+  }
+  if (section) {
+    if (navigate || !wasHome) section.scrollIntoView();
+  } else if (fragment !== 'conteudo' && (navigate || wasHome !== onHome)) {
+    window.scrollTo(0, 0);
+  }
   if (onHome || onAi) return;
   const title = Object.hasOwn(titles, kind) ? titles[kind] : undefined;
   element('h1', managed?.title || title || (kind === 'servicos' && Object.hasOwn(services, slug) && services[slug][0]) || 'Página indisponível');
@@ -175,38 +187,21 @@ function render() {
   }
 }
 
-document.querySelectorAll('[data-action="goService"], [data-action="goHome"]').forEach(control => {
-  const anchor = document.createElement('a');
-  for (const { name, value } of control.attributes) {
-    if (!['data-action', 'role', 'tabindex'].includes(name)) anchor.setAttribute(name, value);
-  }
-  anchor.href = control.dataset.action === 'goHome' ? '#inicio' : '#servicos/ia';
-  anchor.append(...control.childNodes);
-  control.replaceWith(anchor);
-});
-for (const [slug, [title]] of Object.entries(services)) {
-  if (slug === 'ia') continue;
-  for (const label of document.querySelectorAll('div')) {
-    if (label.childElementCount || label.textContent.trim() !== title) continue;
-    const card = label.closest('div[style*="cursor:pointer"]');
-    if (card && (menu.contains(card) || home.contains(card))) {
-      card.style.cursor = '';
-      link('Ver serviço →', '#servicos/' + slug, card).className = 'service-link';
-    }
-  }
-}
-menuToggle.addEventListener('click', () => setMenu(menu.hidden));
-menuToggle.addEventListener('keydown', event => {
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault();
-    setMenu(menu.hidden);
-  }
+const menuOpen = () => menuToggle.getAttribute('aria-expanded') === 'true';
+menuToggle.addEventListener('click', () => setMenu(!menuOpen()));
+menu.addEventListener('click', event => {
+  if (!menuOpen()) return;
+  const anchor = event.target.closest('a');
+  if (!anchor) return;
+  setMenu(false);
+  // Keep keyboard focus on a visible control when the mobile disclosure closes.
+  menuToggle.focus({ preventScroll: true });
 });
 document.addEventListener('click', event => {
   if (!menu.contains(event.target) && !menuToggle.contains(event.target)) setMenu(false);
 });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !menu.hidden) {
+  if (event.key === 'Escape' && menuOpen()) {
     setMenu(false);
     menuToggle.focus();
   }
@@ -237,8 +232,19 @@ document.addEventListener('submit', async event => {
     button.disabled = false;
   }
 });
-window.addEventListener('hashchange', render);
-siteContent.then(data => contactLinks(document.querySelector('footer'), data));
+window.addEventListener('hashchange', () => render({ navigate: true }));
+siteContent.then(data => {
+  contactLinks(document.querySelector('footer'), data);
+  const email = document.querySelector('[data-mail-action]');
+  const whatsapp = document.querySelector('[data-whatsapp]');
+  email.href = 'mailto:' + data.email;
+  const destination = whatsappDestination(data.phone);
+  if (destination) {
+    whatsapp.href = destination;
+    whatsapp.hidden = false;
+    email.classList.replace('primary', 'secondary');
+  }
+});
 render();
 request('cms/pages').then(data => {
   publishedPages = data;

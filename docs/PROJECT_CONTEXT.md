@@ -1,6 +1,6 @@
 # Contexto da ASSETTO
 
-A ASSETTO é uma empresa de engenharia de software, IA e inovação fundada por Isabelle e Gustavo. Ambos atuam com engenharia de software, inteligência artificial e desenvolvimento mobile. **We build intelligent systems.**
+A ASSETTO é uma empresa de soluções tecnológicas, engenharia de software e inteligência artificial. Design e animação demonstram a qualidade da engenharia e o cuidado com a experiência. **We build intelligent systems.**
 
 A empresa está em desenvolvimento e testes antes do lançamento comercial. Atende pessoas físicas, pequenos negócios, startups e empresas de médio e grande porte. Os serviços incluem sites, landing pages, aplicativos, sistemas sob medida, agentes de IA, Machine Learning, automações, engenharia e análise de dados, APIs, integrações, cloud e consultoria tecnológica.
 
@@ -8,13 +8,15 @@ O site demonstra a qualidade do trabalho da empresa por meio de uma experiência
 
 ## Administração e publicação
 
-Usuários autorizados devem poder administrar conteúdo, configurações e operações pela interface. Proteja permissões e dados, favoreça componentes reutilizáveis e mantenha rascunhos e publicação explícita. Histórico e tratamento de edições concorrentes fazem parte da evolução planejada.
+Nos projetos para clientes, a autonomia administrativa é opcional e depende de escopo, objetivos e investimento. **A complexidade é uma escolha de projeto. A qualidade, não.** O painel da própria ASSETTO continua completo. Proteja permissões e dados, favoreça componentes reutilizáveis e mantenha rascunhos e publicação explícita.
 
 O banner principal utiliza 12 chaves `home.hero.*`. O contrato é servido por `GET /api/cms/schema` a partir do FastAPI. O conteúdo semântico e os hashes existentes convivem no JSON de páginas gerenciadas. Na leitura pública, aplica-se a precedência semântico publicado → legado publicado → HTML original.
 
+A homepage da Etapa 4 usa o HTML como fonte dos textos padrão. Os padrões do banner ficam espelhados no contrato do editor e são verificados por teste. As sete seções têm identificadores estáveis `data-cms-section`. Só o banner participa do editor de layout da homepage nesta etapa. Dados legados sem correspondência continuam armazenados. Se houver um banner publicado, seus valores continuam prevalecendo e devem ser revisados individualmente no painel antes de uma publicação explícita. Se a home publicada escolher blocos, `#inicio` conserva essa escolha e os links diretos para as seções continuam acessíveis.
+
 ## Identidade visual
 
-O site público usa azul quase preto, roxo, ciano, gradientes e animações. O painel utiliza Sora nos títulos, fonte de sistema nos demais textos e paleta própria de azul ardósia.
+O frontend original é referência criativa. O site público usa azul profundo, roxo, azul, ciano, Sora, IBM Plex Sans e JetBrains Mono. Interações leves e intencionais respeitam teclado, toque e preferência por movimento reduzido. O painel utiliza Sora nos títulos, fonte de sistema nos demais textos e paleta própria de azul ardósia.
 
 | Uso | Cor |
 | --- | --- |
@@ -27,8 +29,10 @@ O site público usa azul quase preto, roxo, ciano, gradientes e animações. O p
 | Texto secundário | `#C6D6EA` |
 | Seleção | `#405D80` |
 
-A futura prévia usará o renderizador real do site para reproduzir cores, tipografia, imagens e animações.
+A nova homepage vem antes do editor visual. A futura prévia usará o renderizador real do site nos modos desktop, tablet e celular, com edição por seção, controles de visibilidade, ordenação quando aplicável, histórico e prevenção de conflitos.
 
 ## Comunicação comercial
 
 Priorize WhatsApp, Instagram e e-mail comercial. LinkedIn pode complementar esses canais. Planeje administração de número, mensagens gerais e por serviço, perfis, destinos dos botões e ativação dos canais. Formulários são alternativas. Preserve os dados e fluxos existentes durante a revisão. CRM e chat interno ficam fora desta fase.
+
+A apresentação institucional usa a [copy aprovada](BRAND_AND_COPY.md). Preserve a privacidade dos fundadores e use apenas dados e resultados verificáveis.

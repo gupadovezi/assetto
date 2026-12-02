@@ -46,7 +46,17 @@ Atualização de 02/12/2026 — Etapa 3
 - O painel agora usa a identidade ardósia em todas as telas, com cabeçalho de conta, navegação adaptável, indicadores de páginas gerenciadas e atalhos. Início → Banner principal agrupa as 12 chaves em quatro seções. O CSS e os scripts administrativos têm versão na URL.
 - Ruff e mypy aprovados, 61 testes Python aprovados com 89% de cobertura e 3 testes JavaScript aprovados. O schema no FastAPI local respondeu com 12 campos.
 - Chrome em 1440×1050, 820×1180 e 390×844 com FastAPI, SQLite descartável e Supabase Auth simulado. Verificados login, menu, os quatro grupos do banner, salvamento automático, leitura pública após publicação explícita, Blog, Cases, Configurações e Minha conta.
-- Conferir a associação do commit da Etapa 3 ao domínio oficial e registrar o resultado abaixo. Validar a interface com uma conta autorizada, incluindo Início → Banner principal, Blog, Cases, Configurações do site e Minha conta.
+- Publicado: main e domínio oficial apontam para f22150d432bafb09a97a3f01162a500495663330, deployment dpl_8yco2amVavvE6EewE6My8KjaZrwz. A Vercel concluiu o build de produção e a promoção ao domínio foi feita explicitamente.
+- Produção: homepage, /health, /api/cms/schema, /api/cms/pages, /admin e os assets administrativos responderam 200. Verificados os marcadores da home, as 12 chaves do schema e a correspondência dos três assets administrativos com o commit. /api/admin-auth/me e /api/cms/admin/pages responderam 401 sem sessão. A consulta ao GitHub retornou status da Vercel com sucesso e nenhuma execução do workflow associada ao SHA. O resultado de CI remoto fica pendente.
+- Próxima tarefa: revisar com uma conta autorizada em https://assetto-three.vercel.app/admin. Conferir Visão geral, Início → Banner principal, Blog, Cases, Configurações do site e Minha conta. Se o objetivo for apenas conferir a interface, evite editar os campos porque o painel salva automaticamente.
 - Pendentes: autenticação real e fluxos de e-mail do Supabase, validação de RLS e grants e testes em PostgreSQL descartável. Após revisão visual e funcional, discutir a Etapa 4 no roadmap.
 
 Contexto permanente: AGENTS.md, docs/PROJECT_CONTEXT.md e docs/ROADMAP.md.
+
+Atualização de 02/12/2026 — Etapa 4
+
+- Base oficial anterior: f22150d432bafb09a97a3f01162a500495663330, referência para reversão dpl_8yco2amVavvE6EewE6My8KjaZrwz.
+- Homepage reformulada com sete seções, nove serviços e motion nativo. A copy aprovada está em docs/BRAND_AND_COPY.md. Aplicativos e Dados usam detalhes na própria seção. O e-mail comercial permanece como primeiro canal enquanto não houver número válido para WhatsApp. Instagram depende de um perfil institucional confirmado.
+- A API pública retornou zero páginas gerenciadas publicadas antes da publicação. A Etapa 4 mantém as 12 chaves semânticas e aliases do banner, os rascunhos, a publicação explícita e as rotas existentes. Nenhum dado persistido foi alterado. Se uma publicação antiga for ativada posteriormente, revise seus valores antes de publicar a nova versão.
+- Ruff e mypy aprovados, 61 testes Python aprovados com 89% de cobertura, 6 testes JavaScript aprovados e sintaxe JavaScript verificada. Chrome sem overflow na homepage em 1440, 1280, 768, 390 e 360 px. Verificados os sete serviços existentes, formulários de contato e agenda, toque, foco por teclado, movimento reduzido, rascunho privado e renderização após publicação em SQLite com autenticação simulada.
+- Após a confirmação do deploy, revisar a homepage e o motion. A futura etapa administrativa usa as sete seções como base para o editor e a prévia responsiva com o renderizador público.

@@ -6,8 +6,8 @@ const vm = require('node:vm');
 
 const publicDir = path.join(__dirname, '../public');
 const read = file => fs.readFileSync(path.join(publicDir, file), 'utf8');
-const { getLayoutText, applyLayoutContent } = vm.runInNewContext(
-  read('content.js') + '\n({ getLayoutText, applyLayoutContent })',
+const { getLayoutText, applyLayoutContent, whatsappDestination } = vm.runInNewContext(
+  read('content.js') + '\n({ getLayoutText, applyLayoutContent, whatsappDestination })',
   { NodeFilter: { SHOW_TEXT: 4 }, URL }
 );
 
@@ -19,6 +19,33 @@ test('legacy text keys distinguish repeated labels by occurrence', () => {
   const legacy = getLayoutText(root);
   assert.match(legacy[0].key, /-1$/);
   assert.equal(legacy[1].key, legacy[0].key.replace(/-1$/, '-2'));
+});
+
+test('WhatsApp is only offered for a configured national or international number', () => {
+  for (const phone of ['(11) 91234-5678', '+55 (11) 91234-5678', '55 11 91234-5678']) {
+    assert.equal(whatsappDestination(phone), 'https://wa.me/5511912345678');
+  }
+  for (const phone of ['', '1234', '(11) 1234-5678', '+00 1234-5678', 'https://example.com']) {
+    assert.equal(whatsappDestination(phone), null);
+  }
+});
+
+test('legacy title endings are separated from the new inline highlight', () => {
+  const node = { textContent: '.' };
+  const semantic = 'home.hero.title.last';
+  const bindings = { fields: [{ node, key: 'suffix-1', semantic, original: '.', source: '.' }], links: [] };
+  applyLayoutContent(bindings, { semantic_content: { [semantic]: 'pela sua empresa.' } });
+  assert.equal(node.textContent, ' pela sua empresa.');
+  applyLayoutContent(bindings);
+  assert.equal(node.textContent, '.');
+});
+
+test('homepage keeps seven stable sections and all nine service cards', () => {
+  const html = read('index.html');
+  assert.deepEqual([...html.matchAll(/data-cms-section="home\.([a-z]+)"/g)].map(m => m[1]),
+    ['hero', 'principles', 'services', 'autonomy', 'process', 'about', 'contact']);
+  assert.equal([...html.matchAll(/class="solution-card"/g)].length, 9);
+  assert.doesNotMatch(html, /projetos entregues|tempo em tarefas manuais|AGENTE · ONLINE/);
 });
 
 test('semantic, legacy and HTML apply in order while repeated text remains independent', () => {

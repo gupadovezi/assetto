@@ -347,9 +347,8 @@ function renderHeroFields(layoutFields) {
   document.querySelector('#hero-editor-title').textContent = contentSchema.sectionLabel;
   const groups = new Map();
   for (const field of contentSchema.fields) {
-    const exact = layoutFields.find(item => item.key === field.legacyKey &&
-      item.semantic === field.key && item.original === field.default);
-    if (exact) mapped.add(exact.key);
+    const binding = layoutFields.find(item => item.semantic === field.key);
+    if (binding) mapped.add(binding.key);
     const category = field.key.split('.')[2];
     const group = { title: 'Título', cta_primary: 'Botões de ação', cta_secondary: 'Botões de ação',
       visual: 'Ilustração animada' }[category] || 'Conteúdo principal';
@@ -363,8 +362,8 @@ function renderHeroFields(layoutFields) {
     input.dataset.cmsKey = field.key;
     input.id = 'cms-' + field.key;
     input.maxLength = field.maxLength;
-    input.value = homeSemantic[field.key] ?? (exact && homeLegacy[exact.key]) ??
-      layoutFields.find(item => item.semantic === field.key)?.original ?? field.default;
+    input.value = homeSemantic[field.key] ?? homeLegacy[field.legacyKey] ??
+      binding?.original ?? field.default;
     if (input.tagName === 'TEXTAREA') input.rows = 3;
     if (field.type === 'url') {
       input.inputMode = 'url';
@@ -380,7 +379,10 @@ function renderHeroFields(layoutFields) {
       }
     });
   }
-  const known = new Set(layoutFields.map(field => field.key));
+  const known = new Set([
+    ...layoutFields.map(field => field.key),
+    ...contentSchema.fields.map(field => field.legacyKey).filter(Boolean),
+  ]);
   const unresolved = Object.keys(homeLegacy).filter(key => !known.has(key)).length;
   const warning = document.querySelector('#hero-legacy-status');
   warning.hidden = !unresolved;
