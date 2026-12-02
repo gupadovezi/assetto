@@ -90,3 +90,10 @@ Etapa 4.1 — Refinamentos finais
 - Voltar, X e Escape nas rotas internas de contato e agendamento. Quando abertas por um link público, retornam à origem e recuperam rolagem e foco. Os formulários, seus dados de configuração e os fluxos do CMS foram preservados.
 - A primeira demonstração antecede os cards de possibilidades nas nove páginas. Argumentação, textos, cards, cores e demonstrações foram preservados. O editor administrativo visual fica para uma etapa posterior.
 - Ruff, mypy, 64 testes Python com 89% de cobertura e 7 testes JavaScript aprovados. Chrome local verificou as nove páginas em 1440, 1280, 768, 390 e 360 px, os dois pontos de contato, a sequência das seções, retorno, foco, rolagem e o comportamento em ambiente descartável com e sem WhatsApp.
+- Produção confirmada em 49da77a26b9b9e9e1652005e79a800ed49b95e02, deployment dpl_21gqxFQQNrnNbvSkSHEnCtgohTFQ. Chrome confirmou as nove páginas, retorno de contato e agendamento e ausência de overflow nas cinco larguras. Os arquivos correspondem ao commit, os retornos públicos do CMS e dos canais permaneceram idênticos e as rotas administrativas testadas retornaram 401 sem sessão.
+
+Etapa 4.1 — Demonstrativos e diálogos de contato
+
+- Referência de reversão: 49da77a26b9b9e9e1652005e79a800ed49b95e02, deployment dpl_21gqxFQQNrnNbvSkSHEnCtgohTFQ.
+- Controles específicos nas nove demonstrações e diálogos reutilizados na homepage, catálogo e serviços. O WhatsApp tem confirmação antes da saída. E-mail abre pelo link direto e Instagram aparece quando configurado. Voltar, X e Escape devolvem foco e rolagem. As rotas de formulários, CMS, copies e cards aprovados foram preservados.
+- Configuração: telefone comercial em Comunicação → Canais de atendimento no painel e URL HTTPS do perfil institucional na variável PUBLIC_INSTAGRAM_URL da Vercel. Sem os dois canais configurados, Outras opções de contato mantém o e-mail disponível. Nenhum número ou perfil foi adicionado à produção.

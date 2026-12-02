@@ -65,6 +65,25 @@ test('all catalog destinations have their own copy, demonstration and cards', as
   }
 });
 
+test('commercial destinations use configured channels and an editable service message', () => {
+  const destinations = vm.runInNewContext(
+    read('content.js') + '\n' + read('contact-dialog.js') + '\ncontactDestinations',
+    { URL },
+  );
+  const solution = { slug: 'aplicativos', title: 'Aplicativos' };
+  const emailOnly = destinations({ email: 'teste@example.com', phone: '' }, solution);
+  assert.equal(emailOnly.whatsapp, null);
+  assert.equal(emailOnly.instagram, null);
+  assert.match(emailOnly.email, /^mailto:teste@example\.com\?subject=Aplicativos&body=/);
+  const configured = destinations(
+    { phone: '+55 (11) 91234-5678', instagram: 'https://www.instagram.com/example/' }, solution,
+  );
+  const whatsapp = new URL(configured.whatsapp);
+  assert.equal(whatsapp.origin + whatsapp.pathname, 'https://wa.me/5511912345678');
+  assert.match(whatsapp.searchParams.get('text'), /desenvolvimento de um aplicativo/);
+  assert.equal(configured.instagram, 'https://www.instagram.com/example/');
+});
+
 test('semantic, legacy and HTML apply in order while repeated text remains independent', () => {
   const original = 'Solicitar orçamento';
   const source = ' ' + original + ' ';

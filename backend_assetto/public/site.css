@@ -68,6 +68,40 @@ form button:disabled { opacity: .65; cursor: wait; }
 .public-button { display: inline-flex; align-items: center; justify-content: center; gap: .7rem; min-height: 48px; padding: .75rem 1.1rem; border: 1px solid #403c65; border-radius: 9px; color: var(--public-ink); font-weight: 600; line-height: 1.3; transition: transform .18s, background-color .18s; }
 .public-button.primary { color: white; border-color: #6f68da; background: linear-gradient(115deg, #234cce, #6934c9); }
 .public-button.whatsapp-action { color: #f6fff9; border-color: #4f9b7d; background: linear-gradient(115deg, #245b49, #27765f); }
+button.public-button { font: inherit; font-weight: 600; cursor: pointer; }
+html:has(.commercial-dialog[open]) { overflow: hidden; }
+.commercial-dialog {
+  width: min(32rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem);
+  padding: clamp(1rem, 5vw, 2rem); color: var(--public-ink);
+  border: 1px solid #595485; border-radius: 17px;
+  background: radial-gradient(ellipse at top right, #272553, #111429 75%);
+  box-shadow: 0 20px 70px #040513cc;
+}
+.commercial-dialog::backdrop { background: #050615c9; }
+.commercial-dialog h2 { margin: .9rem 0 .5rem; font: 600 clamp(1.35rem, 4vw, 1.85rem)/1.2 var(--public-heading); }
+.commercial-dialog p { margin: 0; color: var(--public-copy); line-height: 1.55; }
+.dialog-navigation, .dialog-actions { display: flex; gap: .65rem; flex-wrap: wrap; }
+.dialog-navigation { justify-content: space-between; }
+.dialog-navigation button {
+  min-width: 44px; min-height: 44px; padding: .4rem .65rem;
+  border: 1px solid #595485; border-radius: 8px; color: var(--public-ink);
+  background: #191d38; font: inherit; cursor: pointer;
+}
+.dialog-navigation button:last-child { font-size: 1.4rem; }
+.dialog-navigation button:hover, .dialog-option:hover { border-color: #a5b6ff; }
+.dialog-actions { margin-top: 1.1rem; }
+.dialog-option {
+  display: flex; align-items: center; gap: .8rem; width: 100%; padding: .85rem;
+  border: 1px solid #514f7a; border-radius: 10px; background: #1b2040;
+  color: var(--public-ink);
+}
+.dialog-option:hover { color: white; text-decoration: none; }
+.dialog-option svg { width: 22px; height: 22px; flex: none; fill: none; stroke: #a5b6ff; stroke-width: 1.6; }
+.dialog-option small { display: block; color: var(--public-copy); }
+@media (prefers-reduced-motion: no-preference) {
+  .commercial-dialog[open] { animation: contact-appear .16s ease-out; }
+  @keyframes contact-appear { from { opacity: 0; transform: translateY(4px); } }
+}
 .contact-return { display: flex; justify-content: space-between; gap: 1rem; max-width: 640px; }
 .contact-return button {
   min-height: 44px; min-width: 44px; padding: .45rem .75rem;

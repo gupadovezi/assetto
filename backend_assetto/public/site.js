@@ -90,35 +90,18 @@ function contactControls() {
 }
 
 function updateCommercialChannels(parent, data, solution) {
-  const subject = solution?.title;
-  const context = solution?.slug === 'aplicativos' ? 'o desenvolvimento de um aplicativo'
-    : subject?.replace(/^[A-ZÀ-Ú](?=[a-zà-ú])/, letter => letter.toLowerCase());
-  const message = 'Olá! Conheci a ASSETTO pelo site e gostaria de conversar' +
-    (context ? ' sobre ' + context : ' sobre um projeto') + '.';
-  const target = whatsappDestination(data.phone);
+  const destinations = contactDestinations(data, solution);
   const whatsapp = parent.querySelector('[data-whatsapp]');
-  const email = parent.querySelector('[data-mail-action]');
-  const instagram = parent.querySelector('[data-instagram]');
-  if (whatsapp && target) {
-    whatsapp.href = target + '?text=' + encodeURIComponent(message);
-    whatsapp.target = '_blank';
-    whatsapp.rel = 'noopener';
+  const options = parent.querySelector('[data-contact-options]');
+  if (whatsapp && destinations.whatsapp) {
     whatsapp.hidden = false;
+    connectContactAction(whatsapp, destinations, 'whatsapp');
   }
-  if (email) {
-    email.hidden = !data.email;
-    if (data.email) {
-      email.href = 'mailto:' + data.email + (subject
-        ? '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(message) : '');
-      email.classList.toggle('primary', !target);
-      email.classList.toggle('secondary', Boolean(target));
-    }
-  }
-  if (instagram && data.instagram) {
-    instagram.href = data.instagram;
-    instagram.target = '_blank';
-    instagram.rel = 'noopener';
-    instagram.hidden = false;
+  if (options && (destinations.email || destinations.instagram)) {
+    options.hidden = false;
+    options.classList.toggle('primary', !destinations.whatsapp);
+    options.classList.toggle('secondary', Boolean(destinations.whatsapp));
+    connectContactAction(options, destinations, 'options');
   }
 }
 
@@ -141,18 +124,16 @@ function renderContactLinks() {
 }
 
 function commercialLinks(channels, solution) {
-  const whatsapp = element('a', 'Conversar pelo WhatsApp', channels);
+  const whatsapp = element('button', 'Conversar pelo WhatsApp', channels);
+  whatsapp.type = 'button';
   whatsapp.className = 'public-button primary whatsapp-action';
   whatsapp.dataset.whatsapp = '';
   whatsapp.hidden = true;
-  const email = element('a', 'Conversar por e-mail', channels);
-  email.className = 'public-button primary';
-  email.dataset.mailAction = '';
-  email.hidden = true;
-  const instagram = element('a', 'Instagram', channels);
-  instagram.className = 'public-button secondary';
-  instagram.dataset.instagram = '';
-  instagram.hidden = true;
+  const options = element('button', 'Outras opções de contato', channels);
+  options.type = 'button';
+  options.className = 'public-button secondary';
+  options.dataset.contactOptions = '';
+  options.hidden = true;
   siteContent.then(data => updateCommercialChannels(channels, data, solution));
 }
 
@@ -273,7 +254,7 @@ function render({ navigate = false } = {}) {
     mount.className = 'service-mount';
     mount.dataset.service = solution.slug;
     page.classList.add('service-page-shell');
-    import('/service-pages.js?v=45').then(({ renderService }) => {
+    import('/service-pages.js?v=46').then(({ renderService }) => {
       if (mount.isConnected) {
         renderService(mount, solution);
         restoreContactOrigin();
@@ -326,7 +307,7 @@ function render({ navigate = false } = {}) {
 const menuOpen = () => menuToggle.getAttribute('aria-expanded') === 'true';
 menuToggle.addEventListener('click', () => setMenu(!menuOpen()));
 menu.addEventListener('click', event => {
-  if (!menuOpen()) return;
+  if (!menuOpen() || event.defaultPrevented) return;
   const anchor = event.target.closest('a');
   if (!anchor) return;
   setMenu(false);
@@ -335,9 +316,11 @@ menu.addEventListener('click', event => {
 });
 document.addEventListener('click', event => {
   rememberContactOrigin(event);
+  if (event.target.closest('.commercial-dialog')) return;
   if (!menu.contains(event.target) && !menuToggle.contains(event.target)) setMenu(false);
 });
 document.addEventListener('keydown', event => {
+  if (document.querySelector('.commercial-dialog[open]')) return;
   if (event.key === 'Escape' && !event.defaultPrevented && menuOpen()) {
     setMenu(false);
     menuToggle.focus();
@@ -380,6 +363,16 @@ siteContent.then(data => {
   contactLinks(footer, data);
   updateCommercialChannels(footer, data);
   updateCommercialChannels(home, data);
+  const header = menu.querySelector('.nav-cta');
+  header?.setAttribute('aria-haspopup', 'dialog');
+  header?.addEventListener('click', event => {
+    const slug = location.pathname.match(/^\/solucoes\/([a-z-]+)\/?$/)?.[1] ||
+      location.hash.match(/^#servicos\/([a-z-]+)$/)?.[1];
+    const destinations = contactDestinations(data, solutionCatalog.find(item => item.slug === slug));
+    if (!Object.values(destinations).some(Boolean)) return;
+    event.preventDefault();
+    showCommercialDialog(destinations.whatsapp ? 'whatsapp' : 'options', destinations, header);
+  });
 });
 render();
 request('cms/pages').then(data => {
@@ -388,18 +381,20 @@ request('cms/pages').then(data => {
     applyLayoutContent(bindings, data[slug]);
   }
   siteContent.then(channels => {
-    const target = whatsappDestination(channels.phone);
+    const destinations = contactDestinations(channels);
     const key = 'home.hero.cta_primary';
     const cta = layouts.inicio.bindings.links.find(link => link.key === key + '.href')?.anchor;
     const text = layouts.inicio.bindings.fields.find(field => field.semantic === key + '.label');
     const semantic = data.inicio?.semantic_content ?? {};
-    if (target && cta?.getAttribute('href') === '#vamos-conversar' && text?.node.textContent === text.source &&
+    if (cta?.getAttribute('href') === '#vamos-conversar' && text?.node.textContent === text.source &&
       !Object.hasOwn(semantic, key + '.href') && !Object.hasOwn(semantic, key + '.label')) {
-      text.node.textContent = 'Conversar pelo WhatsApp';
-      cta.href = target + '?text=' + encodeURIComponent('Olá! Conheci a ASSETTO pelo site e gostaria de conversar sobre um projeto.');
-      cta.target = '_blank';
-      cta.rel = 'noopener';
-      cta.classList.add('whatsapp-action');
+      if (destinations.whatsapp) {
+        text.node.textContent = 'Conversar pelo WhatsApp';
+        cta.classList.add('whatsapp-action');
+      }
+      if (Object.values(destinations).some(Boolean)) {
+        connectContactAction(cta, destinations, destinations.whatsapp ? 'whatsapp' : 'options');
+      }
     }
   });
   const menuLinks = document.querySelector('#managed-page-links');

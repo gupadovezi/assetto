@@ -110,7 +110,7 @@ function getLayoutText(root) {
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const original = node.textContent.trim();
     if (!original || node.parentElement.closest(
-      'svg, script, style, [data-email], [data-phone], [data-whatsapp], [data-instagram], [role="status"], #solutions-menu, ' +
+      'svg, script, style, [data-email], [data-phone], [data-whatsapp], [data-contact-options], [role="status"], #solutions-menu, ' +
       '[data-cms-section]:not([data-cms-section="home.hero"])'
     )) continue;
     let hash = 2166136261;
