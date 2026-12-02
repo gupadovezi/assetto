@@ -1,0 +1,52 @@
+ASSETTO — Resumo para retomar o projeto
+
+Pasta de trabalho
+C:\Users\Isa Contieri\Projetos\assetto
+Abra essa pasta como projeto no Codex. A conversa anterior ainda está associada à pasta antiga. O repositório Git e as alterações locais foram verificados na pasta nova. Use a nova pasta como referência.
+
+Serviços
+GitHub: https://github.com/gupadovezi/assetto
+Vercel: https://vercel.com/gupadovezis-projects/assetto
+Site: https://assetto-three.vercel.app
+Painel: https://assetto-three.vercel.app/admin
+Supabase: https://supabase.com/dashboard/project/lylghepdaxowlvwrkrtv
+
+O projeto oficial na Vercel é assetto. O frontend, o painel e o FastAPI são publicados juntos a partir de backend_assetto. O banco PostgreSQL fica no Supabase e usa DATABASE_URL em Production na Vercel. O site e a API de conteúdo responderam com sucesso. O projeto assetto-api foi criado à parte por engano, estava vazio quando foi verificado e não faz parte da implantação. A exclusão dele precisa ser confirmada no painel da Vercel, caso ainda exista.
+
+Painel e conteúdo
+O CMS já suporta páginas em blocos, imagens, rascunhos, publicação, menu e dados de contato. A edição de cada elemento do layout original e a gestão de artigos e cases pelo painel ainda estão pendentes. O painel não aparece na navegação pública. O subdomínio administrativo fica para quando o domínio próprio estiver disponível.
+
+Autenticação
+O login com e-mail e senha via Supabase Auth foi publicado no commit 4950a07. Convites pelo administrador geral, recuperação de senha e alteração de e-mail estão no código e dependem da configuração de e-mail do Supabase. A senha nova exige no mínimo oito caracteres, com maiúscula, minúscula, número e caractere especial. Os 25 testes locais passaram. A primeira conta está confirmada no Supabase Auth e tem assetto_role=owner em app_metadata. O backend usa esse papel para liberar o acesso. A tela publicada foi verificada e a API rejeitou credenciais inválidas. Nunca compartilhe senhas ou chaves pelo chat.
+
+Próximos passos
+1. Autorizar https://assetto-three.vercel.app/admin nos URLs de redirecionamento do Supabase Auth e verificar o envio de e-mails para recuperação e alteração de endereço.
+2. Para convites pelo painel, registrar SUPABASE_SECRET_KEY somente em Production no projeto assetto e configurar SMTP no Supabase para destinatários externos, se necessário. SUPABASE_PUBLISHABLE_KEY já foi configurada.
+3. Testar o login com a conta real e validar edição, troca de e-mail, recuperação de senha e convites no ambiente online.
+Atualização de 01/12/2026
+
+O commit ee84f0f está na branch main do GitHub (gupadovezi/assetto). O painel atualizado foi publicado no projeto oficial da Vercel e está acessível em https://assetto-three.vercel.app/admin.
+
+O painel agora tem telas separadas para as páginas do site, os sete serviços, Blog, Cases, cabeçalho e rodapé. Páginas, artigos e cases têm salvamento automático como rascunho e publicação explícita. E-mail e telefone entram no site após o salvamento automático. Os campos de senha do login e da definição de nova senha têm um botão para mostrar ou ocultar a senha.
+
+Para retomar, revisar com a Isa quais partes do painel administrativo ela quer melhorar. A tela atualizada e as rotas públicas foram verificadas na Vercel. A suíte Python e o fluxo com uma conta real ficaram pendentes de validação.
+
+Retomada — deploy da Etapa 2
+
+- As Etapas 1 e 2 estão salvas na main do GitHub. O último commit é 1f9ad63 (Serve CMS schema from the FastAPI runtime), após 9a3db8a.
+- O primeiro deploy apresentou HTTP 500 em /health. O rollback foi confirmado e o domínio oficial voltou para ee84f0f (dpl_8G5MW9pVL7Dm8Bzr3KLCPw5YLtdS).
+- O build de produção corrigido de 1f9ad63 está READY (dpl_7TXq7ofM37sW9DEHnA3z2dr4JXRK). A promoção ao domínio oficial ainda está pendente. O schema do banner é servido por GET /api/cms/schema. O acesso automatizado ao build protegido foi recusado porque envolveria um link temporário de compartilhamento.
+- Checks locais do commit corrigido: Ruff e mypy aprovados, 61 testes Python e 3 testes JavaScript aprovados. A execução do GitHub Actions ainda não foi confirmada.
+- Supabase: revisão 0003_cms, sem migration necessária. RLS ativa nas oito tabelas consultadas e nenhuma política cadastrada. managed_pages, media_images e site_content ainda têm grants para anon e authenticated. Nenhuma configuração ou conteúdo foi alterado.
+- Próxima sessão: confirmar o estado do domínio, retomar a promoção autorizada e verificar /health, /api/cms/schema, /api/cms/pages, /admin e os arquivos do editor. Validar login com uma conta autorizada e revisar Início → Banner principal em desktop e celular. Preservar os conteúdos reais durante os checks automatizados.
+
+Atualização de 02/12/2026 — Etapa 3
+
+- Base da sessão: main local e GitHub em 1f9ad63e4663c5a22e1c0e027d46c087e7804a28. As Etapas 1 e 2 estavam no GitHub. O domínio oficial ainda apontava para ee84f0f, deployment dpl_8G5MW9pVL7Dm8Bzr3KLCPw5YLtdS, referência para reversão. /health respondeu 200 e /api/cms/schema respondeu 404, ambos com cache MISS. A versão antiga explica a aparência azul-clara.
+- O painel agora usa a identidade ardósia em todas as telas, com cabeçalho de conta, navegação adaptável, indicadores de páginas gerenciadas e atalhos. Início → Banner principal agrupa as 12 chaves em quatro seções. O CSS e os scripts administrativos têm versão na URL.
+- Ruff e mypy aprovados, 61 testes Python aprovados com 89% de cobertura e 3 testes JavaScript aprovados. O schema no FastAPI local respondeu com 12 campos.
+- Chrome em 1440×1050, 820×1180 e 390×844 com FastAPI, SQLite descartável e Supabase Auth simulado. Verificados login, menu, os quatro grupos do banner, salvamento automático, leitura pública após publicação explícita, Blog, Cases, Configurações e Minha conta.
+- Conferir a associação do commit da Etapa 3 ao domínio oficial e registrar o resultado abaixo. Validar a interface com uma conta autorizada, incluindo Início → Banner principal, Blog, Cases, Configurações do site e Minha conta.
+- Pendentes: autenticação real e fluxos de e-mail do Supabase, validação de RLS e grants e testes em PostgreSQL descartável. Após revisão visual e funcional, discutir a Etapa 4 no roadmap.
+
+Contexto permanente: AGENTS.md, docs/PROJECT_CONTEXT.md e docs/ROADMAP.md.

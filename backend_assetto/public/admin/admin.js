@@ -60,6 +60,7 @@ async function openWorkspace() {
   workspace.hidden = false;
   inviteForm.hidden = user.role !== 'owner';
   document.querySelector('#admin-account').textContent = user.email;
+  document.querySelector('#header-account').textContent = user.email;
   document.querySelector('#auth-panel').hidden = true;
   authStatus = document.querySelector('#workspace-status');
   await startWorkspace(user.email);

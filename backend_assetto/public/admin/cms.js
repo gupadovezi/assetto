@@ -1,10 +1,10 @@
-﻿const editor = document.querySelector('#page-editor');
+const editor = document.querySelector('#page-editor');
 const blocks = document.querySelector('#blocks');
 const pageStatus = document.querySelector('#page-status');
 const nav = document.querySelector('#admin-nav');
 const contactForm = document.querySelector('#site-settings');
 const collectionPanel = document.querySelector('#collection-panel');
-const headings = { painel: 'Painel', conta: 'Minha conta', 'nova-pagina': 'Nova página' };
+const headings = { painel: 'Visão geral', conta: 'Minha conta', 'site.configuracoes': 'Configurações do site', 'nova-pagina': 'Nova página' };
 const mainPages = ['inicio', 'sobre', 'setores', 'cases', 'blog', 'contato', 'agendar'];
 const sharedPages = ['cabecalho-site', 'rodape-site'];
 let entries = {};
@@ -22,6 +22,30 @@ const contactFields = ['email', 'phone'];
 let contactSave;
 let newPageSlug = '';
 let pendingScreen = false;
+const navigationToggle = document.querySelector('#navigation-toggle');
+navigationToggle.onclick = () => {
+  navigationToggle.setAttribute('aria-expanded', String(navigationToggle.getAttribute('aria-expanded') === 'false'));
+};
+
+const iconPaths = {
+  overview: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  page: 'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6',
+  service: 'M12 3l9 5-9 5-9-5z M3 12l9 5 9-5 M3 16l9 5 9-5',
+  layout: 'M3 4h18v16H3z M3 8h18 M3 16h18',
+  contact: 'M3 5h18v14H3z M3 6l9 7 9-7',
+  account: 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21v-2a8 5 0 0 1 16 0v2',
+  settings: 'M4 6h16 M4 12h16 M4 18h16 M8 4v4 M16 10v4 M10 16v4',
+};
+
+function addIcon(node, name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const path = document.createElementNS(svg.namespaceURI, 'path');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  path.setAttribute('d', iconPaths[name]);
+  svg.append(path);
+  node.prepend(svg);
+}
 
 async function flushWorkspace() {
   await Promise.all([pageSave?.flush(), collectionSave?.flush(), contactSave?.flush()]);
@@ -75,8 +99,11 @@ function autosave(key, status, save) {
   const storageKey = storagePrefix + key;
   const owner = Symbol();
   statusOwners.set(status, owner);
-  const report = message => {
-    if (statusOwners.get(status) === owner) status.textContent = message;
+  const report = (message, state = 'pending') => {
+    if (statusOwners.get(status) === owner) {
+      status.textContent = message;
+      status.dataset.state = state;
+    }
   };
 
   function flush() {
@@ -94,15 +121,15 @@ function autosave(key, status, save) {
           try {
             if (localStorage.getItem(storageKey) === JSON.stringify(snapshot)) localStorage.removeItem(storageKey);
           } catch {}
-          report('Salvo automaticamente.');
+          report('Salvo automaticamente.', 'success');
         } else {
-          report('Preencha os campos obrigatórios para sincronizar o rascunho.');
+          report('Preencha os campos obrigatórios para sincronizar o rascunho.', 'warning');
         }
         return saved;
       } catch (error) {
         if (latest === snapshot) {
           dirty = true;
-          report('Sincronização pendente. ' + error.message);
+          report('Sincronização pendente. ' + error.message, 'warning');
         }
         return false;
       }
@@ -132,37 +159,93 @@ function autosave(key, status, save) {
 }
 
 function renderNavigation() {
-  const groups = [
-    ['', ['painel']],
-    ['Páginas do site', mainPages],
-    ['Serviços', Object.keys(pageCatalog).filter(key => key.startsWith('servico-'))],
-    ['Elementos do site', sharedPages],
-    ['Páginas adicionais', [...Object.keys(entries).filter(key => !Object.hasOwn(pageCatalog, key)), 'nova-pagina']],
-    ['', ['conta']],
-  ];
+  const openGroups = new Set([...nav.querySelectorAll('details[open]')].map(group => group.dataset.group));
+  const isFirstRender = !nav.firstChild;
   nav.replaceChildren();
-  const dashboard = document.querySelector('#dashboard');
-  dashboard.replaceChildren();
-  for (const [label, keys] of groups) {
-    if (label) make('p', label, nav).className = 'nav-label';
-    const group = label ? make('div', '', dashboard) : null;
-    if (group) make('h2', label, group);
-    const grid = group && make('div', '', group);
-    if (grid) grid.className = 'dashboard-grid';
+
+  function group(label) {
+    const section = make('div', '', nav);
+    make('p', label, section).className = 'nav-label';
+    return section;
+  }
+
+  function link(parent, key, icon, label) {
+    const title = label || (Object.hasOwn(pageCatalog, key) ? pageCatalog[key].title : entries[key]?.draft?.title || headings[key]);
+    addIcon(navLink(title, '#' + key, parent), icon);
+  }
+
+  function subgroup(parent, title, icon, keys) {
+    const details = make('details', '', parent);
+    details.dataset.group = title;
+    details.open = openGroups.has(title) || (isFirstRender && title === 'Páginas');
+    addIcon(make('summary', title, details), icon);
+    const children = make('div', '', details);
+    children.className = 'nav-children';
     for (const key of keys) {
-      const title = Object.hasOwn(pageCatalog, key) ? pageCatalog[key].title : entries[key]?.draft?.title || headings[key];
-      navLink(title, '#' + key, nav);
-      if (grid) navLink(title, '#' + key, grid).className = 'dashboard-card';
+      link(children, key, icon);
     }
   }
+
+  link(group('Principal'), 'painel', 'overview');
+  const content = group('Gerenciamento de conteúdo');
+  subgroup(content, 'Páginas', 'page', [
+    ...mainPages.filter(key => key !== 'blog' && key !== 'cases'),
+    ...Object.keys(entries).filter(key => !Object.hasOwn(pageCatalog, key)), 'nova-pagina',
+  ]);
+  subgroup(content, 'Serviços', 'service', Object.keys(pageCatalog).filter(key => key.startsWith('servico-')));
+  link(content, 'blog', 'page');
+  link(content, 'cases', 'page');
+  subgroup(content, 'Cabeçalho e rodapé', 'layout', sharedPages);
+  link(group('Comunicação'), 'contato', 'contact', 'Canais de atendimento');
+  const administration = group('Administração');
+  link(administration, 'site.configuracoes', 'settings');
+  link(administration, 'conta', 'account');
   markActive();
 }
 
 function markActive() {
-  const active = location.hash || '#painel';
+  const active = location.hash.split('/')[0] || '#painel';
   for (const link of nav.querySelectorAll('a')) {
-    if (link.hash === active) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
+    if (link.hash === active) {
+      link.setAttribute('aria-current', 'page');
+      const group = link.closest('details');
+      if (group) group.open = true;
+    } else link.removeAttribute('aria-current');
+  }
+}
+
+function renderDashboard() {
+  const dashboard = document.querySelector('#dashboard');
+  dashboard.replaceChildren();
+  make('p', 'Acompanhe o conteúdo gerenciado e acesse as tarefas mais frequentes.', dashboard).className = 'muted';
+  const pages = Object.entries(entries).filter(([slug]) => !sharedPages.includes(slug));
+  const published = pages.filter(([, entry]) => entry.published);
+  const metrics = make('dl', '', dashboard);
+  metrics.className = 'dashboard-grid';
+  for (const [label, count] of [
+    ['Páginas publicadas no CMS', published.length],
+    ['Páginas só em rascunho', pages.length - published.length],
+    ['Páginas de serviços publicadas no CMS', published.filter(([slug]) => slug.startsWith('servico-') && Object.hasOwn(pageCatalog, slug)).length],
+  ]) {
+    const card = make('div', '', metrics);
+    card.className = 'metric-card';
+    make('dt', label, card);
+    make('dd', String(count), card);
+  }
+  if (!pages.length) make('p', 'Nenhuma página foi editada pelo CMS ainda.', dashboard).className = 'muted';
+  const tasks = make('section', '', dashboard);
+  tasks.className = 'surface';
+  make('h2', 'Atalhos', tasks);
+  const shortcuts = make('ul', '', tasks);
+  shortcuts.className = 'shortcuts';
+  for (const [label, route, icon] of [
+    ['Editar a página inicial', 'inicio', 'page'],
+    ['Criar página adicional', 'nova-pagina', 'layout'],
+    ['Gerenciar artigos', 'blog', 'page'],
+    ['Gerenciar cases', 'cases', 'page'],
+    ['Atualizar canais de atendimento', 'contato', 'contact'],
+  ]) {
+    addIcon(navLink(label, '#' + route, make('li', '', shortcuts)), icon);
   }
 }
 
@@ -246,6 +329,7 @@ async function savePage(snapshot, publish = false) {
   const isNew = !Object.hasOwn(entries, slug);
   entries[slug] = { draft, published: publish || entries[slug]?.published || false };
   if (isNew) renderNavigation();
+  if (!document.querySelector('#dashboard').hidden) renderDashboard();
   if (creatingFromIndex) {
     newPageSlug = slug;
     if (location.hash === '#nova-pagina' && editor.elements.slug.value.trim() === slug) {
@@ -261,11 +345,20 @@ function renderHeroFields(layoutFields) {
   const mapped = new Set();
   document.querySelector('#hero-editor-page').textContent = contentSchema.pageLabel;
   document.querySelector('#hero-editor-title').textContent = contentSchema.sectionLabel;
+  const groups = new Map();
   for (const field of contentSchema.fields) {
     const exact = layoutFields.find(item => item.key === field.legacyKey &&
       item.semantic === field.key && item.original === field.default);
     if (exact) mapped.add(exact.key);
-    const label = make('label', field.label, container);
+    const category = field.key.split('.')[2];
+    const group = { title: 'Título', cta_primary: 'Botões de ação', cta_secondary: 'Botões de ação',
+      visual: 'Ilustração animada' }[category] || 'Conteúdo principal';
+    if (!groups.has(group)) {
+      const fieldset = make('fieldset', '', container);
+      make('legend', group, fieldset);
+      groups.set(group, make('div', '', fieldset));
+    }
+    const label = make('label', field.label, groups.get(group));
     const input = make(field.type === 'textarea' ? 'textarea' : 'input', '', label);
     input.dataset.cmsKey = field.key;
     input.id = 'cms-' + field.key;
@@ -360,6 +453,7 @@ function openPage(route) {
     }
   }
   document.querySelector('#unpublish').disabled = !entry?.published;
+  delete pageStatus.dataset.state;
   pageStatus.textContent = entry?.published
     ? 'Há uma versão publicada. As edições são salvas como rascunho.'
     : 'As edições são salvas como rascunho.';
@@ -514,15 +608,18 @@ function showScreen() {
   const [rawRoute, itemId] = location.hash.slice(1).split('/');
   const route = rawRoute || 'painel';
   const isPage = Object.hasOwn(pageCatalog, route) || Object.hasOwn(entries, route) || route === 'nova-pagina';
-  document.querySelector('#dashboard').hidden = isPage || route === 'conta';
+  const showDashboard = !isPage && route !== 'conta' && route !== 'site.configuracoes';
+  document.querySelector('#dashboard').hidden = !showDashboard;
+  if (showDashboard) renderDashboard();
   document.querySelector('#account-panel').hidden = route !== 'conta';
-  document.querySelector('#contact-panel').hidden = route !== 'contato';
+  document.querySelector('#contact-panel').hidden = route !== 'contato' && route !== 'site.configuracoes';
   document.querySelector('#page-tools').hidden = !isPage;
   collectionPanel.hidden = route !== 'blog' && route !== 'cases';
   const title = document.querySelector('#screen-title');
   title.textContent = Object.hasOwn(headings, route) ? headings[route]
     : Object.hasOwn(pageCatalog, route) ? pageCatalog[route].title : entries[route]?.draft?.title || headings.painel;
   markActive();
+  navigationToggle.setAttribute('aria-expanded', 'false');
   if (isPage) openPage(route);
   if (!collectionPanel.hidden) loadCollection(route, itemId, collectionRevision);
   title.focus();
@@ -603,16 +700,20 @@ async function loadCollection(kind, itemId, revision) {
     ]);
     if (revision !== collectionRevision) return;
     feedback.textContent = '';
-    const list = make('div', '', collectionPanel);
+    const list = make('ul', '', collectionPanel);
     list.className = 'collection-list';
     const id = () => crypto.randomUUID().replaceAll('-', '');
-    navLink('Novo ' + noun, '#' + kind + '/' + id(), list);
+    navLink('Novo ' + noun, '#' + kind + '/' + id(), make('li', '', list)).className = 'collection-create';
     const records = new Map(items.map(item => [item.id.replaceAll('-', ''), item]));
     for (const key of new Set([...records.keys(), ...Object.keys(drafts), ...localArticleIds(kind)])) {
       const record = records.get(key);
       const title = readLocal(kind + ':' + key)?.title || drafts[key]?.fields.title
         || record?.title || 'Rascunho sem título';
-      navLink(title + (record?.published ? '' : ' · Rascunho'), '#' + kind + '/' + key, list);
+      const link = navLink(title, '#' + kind + '/' + key, make('li', '', list));
+      if (key === itemId) link.setAttribute('aria-current', 'page');
+      const draft = Boolean(drafts[key] || readLocal(kind + ':' + key));
+      make('span', record?.published ? (draft ? 'Publicado · com rascunho' : 'Publicado') : 'Rascunho', link)
+        .className = 'collection-state';
     }
     if (!/^[a-f0-9]{32}$/.test(itemId || '')) return;
     let record = records.get(itemId);
@@ -644,6 +745,7 @@ async function loadCollection(kind, itemId, revision) {
     withdraw.className = 'secondary';
     withdraw.hidden = !record?.published;
     const status = make('p', 'As edições são salvas como rascunho.', form);
+    status.className = 'editor-status';
     status.setAttribute('role', 'status');
     const endpoint = 'cms/admin/article-drafts/' + kind + '/' + itemId;
     const snapshot = () => Object.fromEntries(allowed.map(([name]) => [name, form.elements[name].value]));

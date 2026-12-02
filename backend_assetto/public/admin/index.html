@@ -6,10 +6,11 @@
   <meta name="robots" content="noindex">
   <meta name="assetto-api" content="">
   <title>Administração | ASSETTO</title>
-  <link rel="stylesheet" href="/admin/admin.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/admin/admin.css?v=3">
   <script src="/content.js" defer></script>
-  <script src="/admin/admin.js" defer></script>
-  <script src="/admin/cms.js" defer></script>
+  <script src="/admin/admin.js?v=3" defer></script>
+  <script src="/admin/cms.js?v=3" defer></script>
 </head>
 <body>
   <main>
@@ -34,22 +35,29 @@
     <div id="admin-workspace" hidden>
       <header class="admin-header">
         <a class="brand" href="#painel">ASSETTO <span>Administração</span></a>
-        <a href="/" target="_blank" rel="noopener">Abrir site ↗</a>
+        <div class="header-actions">
+          <a id="header-account" href="#conta">Minha conta</a>
+          <a class="site-link" href="/" target="_blank" rel="noopener">Abrir site ↗</a>
+        </div>
       </header>
       <div class="admin-shell">
-        <aside><nav id="admin-nav" aria-label="Painel administrativo"></nav></aside>
+        <aside class="sidebar">
+          <button id="navigation-toggle" type="button" class="secondary" aria-controls="admin-nav" aria-expanded="false">Menu administrativo</button>
+          <nav id="admin-nav" aria-label="Painel administrativo"></nav>
+        </aside>
         <div class="admin-content">
           <h1 id="screen-title" tabindex="-1"></h1>
           <p id="workspace-status" role="status"></p>
-          <section id="dashboard"></section>
-          <section id="account-panel" hidden>
+          <section id="dashboard" aria-label="Resumo administrativo" hidden></section>
+          <section id="account-panel" class="surface" hidden>
             <p id="admin-account"></p>
-            <button id="admin-logout" type="button">Sair</button>
+            <button id="admin-logout" type="button" class="secondary">Sair</button>
             <form id="admin-email">
               <label>Novo e-mail da sua conta <input name="email" type="email" autocomplete="email" required></label>
               <button>Solicitar alteração de e-mail</button>
             </form>
             <form id="admin-invite" hidden>
+              <h2>Convidar administrador</h2>
               <label>E-mail do novo administrador <input name="email" type="email" required></label>
               <button>Enviar convite</button>
             </form>
@@ -84,11 +92,11 @@
               <details id="layout-editor" hidden><summary>Textos do layout</summary><div id="layout-fields"></div></details>
               <div id="blocks"></div>
               <button id="add-block" type="button">Adicionar bloco</button>
-              <div class="editor-actions">
+              <div class="editor-actions publication-actions">
                 <button id="publish-page" type="button">Publicar página</button>
                 <button id="unpublish" class="secondary" type="button">Retirar publicação do CMS</button>
               </div>
-              <p id="page-status" role="status"></p>
+              <p id="page-status" class="editor-status" role="status"></p>
             </form>
           </section>
         </div>
