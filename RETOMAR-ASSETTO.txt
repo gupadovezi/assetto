@@ -106,3 +106,10 @@ Etapa 4.1 — CTA provisório e cenas dos serviços
 - Homepage, catálogo e serviços exibem o WhatsApp como ação principal e Outras opções de contato como alternativa. O número provisório fornecido pela equipe é usado no site público quando não houver telefone comercial válido cadastrado. O telefone do painel tem prioridade. O modal mantém confirmação e mensagens específicas. E-mail é direto e Instagram aparece apenas quando configurado.
 - Substituídos os nove demonstrativos com cenas específicas e controles nativos. Cards de possibilidades, texto comercial, rotas e CMS preservados. Chrome validou as nove cenas em 1440, 1280, 768, 390 e 360 px, estados por teclado, confirmação e cancelamento, foco, rolagem e movimento reduzido. Nenhuma mensagem enviada.
 - Ruff, mypy, 64 testes Python com 89% de cobertura, 8 testes JavaScript e sintaxe aprovados. Próxima tarefa: revisão final da equipe pelo site oficial.
+- Produção confirmada em bf608d43a9d086f9ad0e61892c4f13602ccd3d59, deployment dpl_6BA5p4TqYoo9SjXfjjKnS748Gh7M. O Chrome conferiu as nove cenas e o fluxo de contato em produção. O modal apontou para o número provisório sem abrir o aplicativo. E-mail disponível, Instagram ausente e os retornos públicos do CMS preservados.
+
+Etapa 4.1 — Remoção dos demonstrativos secundários genéricos
+
+- Referência de reversão: bf608d43a9d086f9ad0e61892c4f13602ccd3d59, deployment dpl_6BA5p4TqYoo9SjXfjjKnS748Gh7M.
+- As nove páginas removem a moldura compartilhada e o painel secundário de título e etapas repetidas. Automação executa a sequência e destaca o desvio de exceção. Sistemas apresenta uma central de operações para o mesmo pedido conceitual, com fila, triagem e controle de acesso. Cards e copy comercial conservam a ordem e o conteúdo.
+- Outras opções de contato mostra E-mail e Instagram. Sem perfil institucional configurado, Instagram fica visível como Em breve, sem destino externo. WhatsApp e formulários seguem com os fluxos existentes.

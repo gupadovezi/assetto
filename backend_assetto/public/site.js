@@ -254,7 +254,7 @@ function render({ navigate = false } = {}) {
     mount.className = 'service-mount';
     mount.dataset.service = solution.slug;
     page.classList.add('service-page-shell');
-    import('/service-pages.js?v=47').then(({ renderService }) => {
+    import('/service-pages.js?v=48').then(({ renderService }) => {
       if (mount.isConnected) {
         renderService(mount, solution);
         restoreContactOrigin();

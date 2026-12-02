@@ -98,6 +98,7 @@ html:has(.commercial-dialog[open]) { overflow: hidden; }
 .dialog-option:hover { color: white; text-decoration: none; }
 .dialog-option svg { width: 22px; height: 22px; flex: none; fill: none; stroke: #a5b6ff; stroke-width: 1.6; }
 .dialog-option small { display: block; color: var(--public-copy); }
+.dialog-option-unavailable, .dialog-option-unavailable:hover { border-style: dashed; border-color: #514f7a; color: var(--public-copy); background: #151932; }
 @media (prefers-reduced-motion: no-preference) {
   .commercial-dialog[open] { animation: contact-appear .16s ease-out; }
   @keyframes contact-appear { from { opacity: 0; transform: translateY(4px); } }

@@ -64,22 +64,33 @@ function studio(stage, controls) {
 
 function consoleDemo(stage, controls) {
   const consoleFrame = demoNode(stage, 'div', 'demo-console-frame');
+  const toolbar = demoNode(consoleFrame, 'div', 'operations-toolbar');
+  demoNode(toolbar, 'span', 'operations-mark', 'A');
+  demoNode(toolbar, 'strong', '', 'Central de operações');
+  demoNode(toolbar, 'small', '', 'Ambiente conceitual');
   const rail = demoNode(consoleFrame, 'div', 'demo-console-rail');
-  demoNode(rail, 'span', 'demo-chrome-label', 'OPERAÇÃO');
+  demoNode(rail, 'span', 'demo-chrome-label', 'ÁREA DE TRABALHO');
   rail.append(controls);
   const desk = demoNode(consoleFrame, 'div', 'operation-desk');
   desk.setAttribute('aria-hidden', 'true');
-  const header = demoNode(desk, 'div', 'operation-header');
-  demoNode(header, 'span', '', 'Central de operação');
-  const status = demoNode(header, 'strong', '');
+  const breadcrumb = demoNode(desk, 'span', 'operations-crumb');
+  const status = demoNode(desk, 'strong', 'operations-title');
   const rows = demoNode(desk, 'div', 'operation-rows');
+  const activity = demoNode(desk, 'div', 'operations-activity');
   const examples = [
-    [['Solicitação recebida', 'Nova'], ['Documentos', 'Anexados'], ['Responsável', 'A definir']],
-    [['Dados do pedido', 'Validados'], ['Equipe de análise', 'Em triagem'], ['Prazo interno', 'Em revisão']],
-    [['Operação', 'Pode editar'], ['Aprovação', 'Pode decidir'], ['Consulta', 'Somente leitura']],
+    [['Ordem de manutenção', 'Recebida'], ['Documento do pedido', 'Anexado'], ['Responsável', 'A definir']],
+    [['Dados do pedido', 'Conferidos'], ['Área responsável', 'Operações'], ['Próxima ação', 'Analisar']],
+    [['Operação', 'Pode editar'], ['Coordenação', 'Pode aprovar'], ['Consulta', 'Somente leitura']],
   ];
   return index => {
-    status.textContent = ['Entrada', 'Triagem', 'Acessos'][index];
+    desk.dataset.workspace = index;
+    breadcrumb.textContent = ['Fila de entrada / OS–014', 'Encaminhamento / OS–014', 'Controle de acesso / OS–014'][index];
+    status.textContent = ['Pedido recebido', 'Validação para análise', 'Quem pode atuar'][index];
+    activity.textContent = [
+      'Próximo passo · Identificar a área responsável',
+      'Registro · Regras verificadas e pedido encaminhado',
+      'Registro · Permissões vinculadas à função',
+    ][index];
     rows.replaceChildren();
     for (const [label, state] of examples[index]) {
       const row = demoNode(rows, 'div', 'operation-row');
@@ -169,10 +180,56 @@ function network(stage, controls) {
     ['Fontes autorizadas', 'Contexto sendo preparado', 'Revisão antes de agir']);
 }
 
-function flow(stage, controls) {
-  return connectedScene(stage, controls,
-    ['M50 44H265V103H55', 'M55 103H265'],
-    ['Fluxo iniciado', 'Conferência das regras', 'Ação encaminhada', 'Exceção sinalizada']);
+function runWorkflow(stage, output) {
+  const workflow = demoNode(stage, 'div', 'workflow-scene');
+  workflow.dataset.step = 'idle';
+  const canvas = demoNode(workflow, 'div', 'workflow-canvas');
+  sceneLines(canvas, ['M53 32H160', 'M160 32H267', 'M160 32V109'], '0 0 320 142');
+  const pipeline = demoNode(canvas, 'ol', 'workflow-pipeline');
+  const nodes = ['Evento', 'Validação', 'Execução', 'Exceção'].map((label, index) => {
+    const node = demoNode(pipeline, 'li', 'workflow-node');
+    demoIcon(node, iconSets.flow[index]);
+    demoNode(node, 'span', '', label);
+    return node;
+  });
+  const actions = demoNode(workflow, 'div', 'workflow-actions');
+  const run = demoNode(actions, 'button', 'workflow-run', 'Executar fluxo');
+  const fail = demoNode(actions, 'button', 'workflow-fail', 'Simular exceção');
+  run.type = fail.type = 'button';
+  let timer;
+  function mark(index, branch) {
+    workflow.dataset.step = index;
+    const route = branch ? [0, 1, 3] : [0, 1, 2];
+    nodes.forEach((node, i) => {
+      node.classList.toggle('workflow-current', i === index);
+      node.classList.toggle('workflow-done', route.includes(i) && route.indexOf(i) < route.indexOf(index));
+    });
+    output.textContent = [
+      'Uma solicitação iniciou o fluxo.',
+      'As regras conferem os dados recebidos.',
+      'Dados válidos. Solicitação encaminhada para execução.',
+      'Dados incompletos. A solicitação foi desviada para revisão humana.',
+    ][index];
+  }
+  function play(branch) {
+    clearTimeout(timer);
+    const target = branch ? 3 : 2;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      mark(target, branch);
+      return;
+    }
+    mark(0, branch);
+    timer = setTimeout(() => {
+      if (!stage.isConnected) return;
+      mark(1, branch);
+      timer = setTimeout(() => {
+        if (stage.isConnected) mark(target, branch);
+      }, 460);
+    }, 420);
+  }
+  run.onclick = () => play(false);
+  fail.onclick = () => play(true);
+  output.textContent = 'Execute um pedido para acompanhar o processamento ou simule o desvio para revisão.';
 }
 
 function cloud(stage, controls) {
@@ -200,23 +257,26 @@ function roadmap(stage, controls) {
 }
 
 const arrange = {
-  studio, console: consoleDemo, mobile: phone, network, flow,
+  studio, console: consoleDemo, mobile: phone, network,
   exchange, analytics, stack: cloud, roadmap,
 };
 
 export function demonstration(parent, data) {
-  const demo = demoNode(parent, 'figure', 'service-demo demo-' + data.layout);
+  const demo = demoNode(parent, 'figure', 'service-scene demo-' + data.layout);
   demo.dataset.contentField = 'demonstration';
-  illuminate(demo);
-  demoNode(demo, 'figcaption', '', data.demoTitle);
-  demoNode(demo, 'p', 'eyebrow demo-label',
-    data.layout === 'analytics' ? 'Dados demonstrativos' : 'Demonstração conceitual');
+  demo.setAttribute('aria-label', data.demoTitle);
   const stage = demoNode(demo, 'div', 'demo-stage');
+  const caption = demoNode(demo, 'figcaption', 'scene-caption');
+  demoNode(caption, 'span', 'eyebrow', data.layout === 'analytics' ? 'Dados demonstrativos' : 'Demonstração conceitual');
+  const output = demoNode(caption, 'span', 'demo-output');
+  output.setAttribute('aria-live', 'polite');
+  if (data.layout === 'flow') {
+    runWorkflow(stage, output);
+    return;
+  }
   const controls = demoNode(stage, 'div', 'demo-controls');
   controls.setAttribute('role', 'group');
   controls.setAttribute('aria-label', data.demoTitle);
-  const output = demoNode(demo, 'p', 'demo-output');
-  output.setAttribute('aria-live', 'polite');
   const buttons = data.states.map(([label], index) => {
     const button = demoNode(controls, 'button', 'demo-choice');
     button.type = 'button';
@@ -232,7 +292,6 @@ export function demonstration(parent, data) {
     update(index, data.states[index]);
     buttons.forEach((button, position) => {
       button.setAttribute('aria-pressed', String(position === index));
-      button.classList.toggle('demo-complete', data.layout === 'flow' && position < index);
     });
     output.textContent = data.states[index][1];
   }

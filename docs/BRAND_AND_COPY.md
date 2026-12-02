@@ -278,4 +278,6 @@ Os controles integram-se à ilustração de cada página, com seletores de dispo
 
 Os recortes do navegador, a fila operacional, os widgets de app, as conexões SVG, os pacotes de integração, os gráficos com estados de transformação, as camadas de Cloud e os caminhos de decisão substituem os painéis demonstrativos genéricos. Os cards de possibilidades e a copy comercial são independentes dessas cenas.
 
+Cada cena usa composição própria. A moldura comum e o painel secundário que repetia o título e as etapas foram removidos. Em Automação, o visitante executa um fluxo ou simula um desvio para revisão humana. Em Sistemas, a central de operações apresenta fila, triagem e permissões da mesma ordem conceitual. O Instagram permanece visível como **Em breve** no modal enquanto não houver perfil configurado.
+
 As páginas individuais apresentam contato no início e no encerramento. Os cards de possibilidades vêm logo depois da primeira demonstração. Os argumentos, os diferenciais e os demais elementos visuais completam a narrativa entre as possibilidades e o encerramento.

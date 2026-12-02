@@ -62,9 +62,13 @@ function getContactDialog() {
 }
 
 function contactOption(parent, href, label, description, icon) {
-  const action = document.createElement('a');
+  const action = document.createElement(href ? 'a' : 'div');
   action.className = 'dialog-option';
-  action.href = href;
+  if (href) action.href = href;
+  else {
+    action.classList.add('dialog-option-unavailable');
+    action.setAttribute('aria-disabled', 'true');
+  }
   action.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${contactIconPaths[icon]}"/></svg>`;
   const copy = document.createElement('span');
   const title = document.createElement('strong');
@@ -73,11 +77,11 @@ function contactOption(parent, href, label, description, icon) {
   help.textContent = description;
   copy.append(title, help);
   action.append(copy);
-  if (icon === 'instagram') {
+  if (icon === 'instagram' && href) {
     action.target = '_blank';
     action.rel = 'noopener';
   }
-  action.addEventListener('click', () => contactDialog.close());
+  if (href) action.addEventListener('click', () => contactDialog.close());
   parent.append(action);
 }
 
@@ -111,8 +115,8 @@ function showCommercialDialog(mode, destinations, opener) {
     description.textContent = 'Escolha o canal mais confortável para você.';
     if (destinations.email) contactOption(actions, destinations.email, 'E-mail',
       'Abre seu aplicativo de e-mail.', 'email');
-    if (destinations.instagram) contactOption(actions, destinations.instagram, 'Instagram',
-      'Abre o perfil institucional da ASSETTO.', 'instagram');
+    contactOption(actions, destinations.instagram, 'Instagram',
+      destinations.instagram ? 'Abre o perfil institucional da ASSETTO.' : 'Em breve', 'instagram');
   }
   dialog.showModal();
   title.focus({ preventScroll: true });

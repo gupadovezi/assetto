@@ -1,5 +1,5 @@
 import { serviceCopy } from './service-copy.js?v=43';
-import { demonstration } from './service-demos.js?v=47';
+import { demonstration } from './service-demos.js?v=48';
 
 function add(parent, tag, value, name, field) {
   const node = element(tag, value, parent);
@@ -48,10 +48,6 @@ export function renderService(mount, solution) {
 
   const earlyDemo = ['studio', 'mobile', 'network', 'exchange', 'stack'].includes(data.layout);
   demonstration(earlyDemo ? story : approach, data);
-  const cue = add(earlyDemo ? approach : story, 'figure', '', 'service-cue', 'illustration');
-  add(cue, 'figcaption', earlyDemo ? data.states.at(-1)[0] : data.demoTitle);
-  const trail = add(cue, 'ul', '', 'service-cue-trail');
-  for (const [state] of data.states) add(trail, 'li', state);
   if (!earlyDemo) {
     root.insertBefore(approach, story);
     root.insertBefore(examples, story);
