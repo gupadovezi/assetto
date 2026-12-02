@@ -15,3 +15,6 @@ def test_solutions_catalog_serves_public_shell(client):
     assert response.status_code == 200
     assert 'id="catalog-page"' in response.text
     assert 'aria-controls="solutions-menu"' in response.text
+    assert response.text.count('id="solutions-toggle"') == 1
+    assert response.text.count('id="solutions-menu"') == 1
+    assert 'id="catalog-index"' not in response.text

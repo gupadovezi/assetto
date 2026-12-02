@@ -27,7 +27,6 @@ function solutionArrow(parent) {
 const homeCards = document.querySelector('#home-solutions');
 const megaCards = document.querySelector('#mega-cards');
 const catalogCards = document.querySelector('#catalog-cards');
-const catalogIndex = document.querySelector('#catalog-index');
 
 for (const solution of solutionCatalog) {
   // Use catalog entries while the full service pages are under copy review.
@@ -55,7 +54,6 @@ for (const solution of solutionCatalog) {
   solutionArrow(item);
 
   if (!catalogRoute) continue;
-  link(solution.title, '#' + solution.slug, catalogIndex);
   const section = element('article', '', catalogCards);
   section.id = solution.slug;
   section.tabIndex = -1;

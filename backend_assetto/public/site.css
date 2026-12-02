@@ -189,12 +189,18 @@ form button:disabled { opacity: .65; cursor: wait; }
   .public-button:hover, .autonomy-card:hover .prototype-window { transform: none; }
 }
 #solutions-toggle {
+  display: inline-flex; align-items: center; gap: .35rem;
   border: 0; background: transparent; color: var(--public-copy); font: inherit;
   cursor: pointer; min-height: 44px; padding: .5rem 0;
 }
 #solutions-toggle:hover, #solutions-toggle[aria-expanded="true"] { color: #fff; }
-#solutions-toggle span { display: inline-block; transition: transform .18s; }
-#solutions-toggle[aria-expanded="true"] span { transform: rotate(180deg); }
+.solutions-chevron {
+  width: .95rem; height: .95rem; flex: none; color: var(--public-accent);
+  fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  transition: color .16s ease, transform .18s ease;
+}
+#solutions-toggle:is(:hover, :focus-visible) .solutions-chevron { color: #a5f3fc; }
+#solutions-toggle[aria-expanded="true"] .solutions-chevron { transform: rotate(180deg); }
 #solutions-menu {
   position: absolute; inset: calc(100% + 8px) 0 auto; margin-inline: auto;
   width: min(1080px, calc(100% - 2rem)); max-height: calc(100dvh - 105px);
@@ -238,9 +244,7 @@ form button:disabled { opacity: .65; cursor: wait; }
 .catalog-intro { max-width: 850px; }
 .catalog-intro h1 { font: 700 clamp(2.15rem, 5.6vw, 4.75rem)/1.05 var(--public-heading); letter-spacing: -.055em; margin: .9rem 0; }
 .catalog-intro > p:last-child, .catalog-contact p { max-width: 62ch; color: var(--public-copy); font-size: 1.12rem; line-height: 1.6; }
-.catalog-index { display: flex; flex-wrap: wrap; gap: .55rem; margin: 2.25rem 0 1rem; }
-.catalog-index a { padding: .55rem .75rem; border: 1px solid #4b4672; border-radius: 8px; color: #c7d5ff; }
-.catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
 .catalog-card {
   --catalog-glow: #252758;
   min-width: 0; scroll-margin-top: 5.5rem; padding: clamp(1rem, 2.7vw, 1.65rem);
@@ -275,6 +279,6 @@ form button:disabled { opacity: .65; cursor: wait; }
   .catalog-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
-  #solutions-menu, #solutions-toggle span, #solutions-menu *, .catalog-card { transition: none !important; }
+  #solutions-menu, .solutions-chevron, #solutions-menu *, .catalog-card { transition: none !important; }
   .public-nav .mega-card:hover, .mega-card:hover > span:last-child, #solutions-menu[inert] { transform: none; }
 }
