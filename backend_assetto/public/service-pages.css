@@ -26,9 +26,8 @@
 .service-approach { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); }
 .service-approach > div:first-child { grid-column: 2; }
 .service-approach > :is(.service-demo,.service-cue) { grid-column: 1; grid-row: 1 / span 2; }
-.service-note, .service-approach > .service-channels { grid-column: 2; }
+.service-note { grid-column: 2; }
 .service-note { margin: -.4rem 0 0; padding-left: 1rem; border-left: 2px solid var(--service-accent); }
-.service-approach > .service-channels { margin-top: 0; }
 .service-network .service-story, .service-stack .service-story { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); }
 .service-network .service-story > div, .service-stack .service-story > div { grid-column: 2; }
 .service-network .service-story > figure, .service-stack .service-story > figure { grid-column: 1; grid-row: 1; }

@@ -1,3 +1,6 @@
+from app.config import get_settings
+
+
 def test_admin_can_publish_site_settings(client, admin_headers):
     payload = {
         "email": "equipe@assetto.com.br",
@@ -8,6 +11,13 @@ def test_admin_can_publish_site_settings(client, admin_headers):
     assert client.put("/api/site", json=payload).status_code == 401
     assert client.put("/api/site", json=payload, headers=admin_headers).status_code == 200
     assert client.get("/api/site").json() == payload
+
+
+def test_public_instagram_only_when_configured_with_instagram_profile(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "public_instagram_url", "https://www.instagram.com/example/")
+    assert client.get("/api/site").json()["instagram"] == "https://www.instagram.com/example/"
+    monkeypatch.setattr(get_settings(), "public_instagram_url", "https://instagram.com.example.org/test")
+    assert "instagram" not in client.get("/api/site").json()
 
 
 def test_solutions_catalog_serves_public_shell(client):

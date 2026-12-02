@@ -74,19 +74,7 @@ for (const solution of solutionCatalog) {
   const channels = element('div', '', section);
   channels.className = 'public-actions';
   channels.dataset.contentId = section.dataset.contentId + '.contact';
-  const message = 'Olá! Conheci a ASSETTO pelo site e gostaria de conversar sobre ' + solution.title.toLowerCase() + '.';
-  const email = link('Conversar por e-mail', '#vamos-conversar', channels);
-  email.href = '/#vamos-conversar';
-  email.className = 'text-link';
-  siteContent.then(data => {
-    email.href = 'mailto:' + data.email + '?subject=' + encodeURIComponent(solution.title) + '&body=' + encodeURIComponent(message);
-    const destination = whatsappDestination(data.phone);
-    if (destination) {
-      const whatsapp = link('Conversar pelo WhatsApp', destination + '?text=' + encodeURIComponent(message), channels);
-      whatsapp.className = 'text-link';
-      channels.prepend(whatsapp);
-    }
-  });
+  commercialLinks(channels, solution);
 }
 
 solutionsToggle.addEventListener('click', () => setSolutionsOpen(solutionsMenu.inert));
@@ -128,6 +116,7 @@ if (catalogRoute) {
   catalogPage.hidden = false;
   document.title = 'Nossas soluções | ASSETTO';
   document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  restoreContactOrigin();
 }
 
 window.addEventListener('hashchange', () => setSolutionsOpen(false));

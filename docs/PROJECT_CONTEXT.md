@@ -33,7 +33,7 @@ A nova homepage vem antes do editor visual. A futura prévia usará o renderizad
 
 ## Comunicação comercial
 
-Priorize WhatsApp, Instagram e e-mail comercial. LinkedIn pode complementar esses canais. Planeje administração de número, mensagens gerais e por serviço, perfis, destinos dos botões e ativação dos canais. Formulários são alternativas. Preserve os dados e fluxos existentes durante a revisão. CRM e chat interno ficam fora desta fase.
+Priorize WhatsApp quando houver telefone comercial válido no painel. E-mail e Instagram são alternativas secundárias. Sem WhatsApp, o e-mail assume o botão principal. O Instagram aparece quando `PUBLIC_INSTAGRAM_URL` contém a URL HTTPS de um perfil institucional. Os formulários internos de contato e agendamento oferecem Voltar, Fechar e Escape, com restauração da origem, da rolagem e do foco quando abertos por um link do site. O e-mail usa `mailto:`, e WhatsApp e Instagram abrem em outra aba. CRM e chat interno ficam fora desta fase.
 
 A apresentação institucional usa a [copy aprovada](BRAND_AND_COPY.md). Preserve a privacidade dos fundadores e use apenas dados e resultados verificáveis.
 

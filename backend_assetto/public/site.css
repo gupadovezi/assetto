@@ -67,6 +67,15 @@ form button:disabled { opacity: .65; cursor: wait; }
 .public-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; margin-top: 1.9rem; }
 .public-button { display: inline-flex; align-items: center; justify-content: center; gap: .7rem; min-height: 48px; padding: .75rem 1.1rem; border: 1px solid #403c65; border-radius: 9px; color: var(--public-ink); font-weight: 600; line-height: 1.3; transition: transform .18s, background-color .18s; }
 .public-button.primary { color: white; border-color: #6f68da; background: linear-gradient(115deg, #234cce, #6934c9); }
+.public-button.whatsapp-action { color: #f6fff9; border-color: #4f9b7d; background: linear-gradient(115deg, #245b49, #27765f); }
+.contact-return { display: flex; justify-content: space-between; gap: 1rem; max-width: 640px; }
+.contact-return button {
+  min-height: 44px; min-width: 44px; padding: .45rem .75rem;
+  border: 1px solid #575984; border-radius: 8px; color: var(--public-ink);
+  background: #14172e; font: inherit; cursor: pointer;
+}
+.contact-return button:hover { border-color: #a5b6ff; background: #242747; }
+.contact-return button:last-child { font-size: 1.4rem; line-height: 1; }
 .public-button.secondary { background: #14172e; }
 .public-button:hover { color: white; text-decoration: none; transform: translateY(-2px); }
 .public-button.secondary:hover { background: #242747; }

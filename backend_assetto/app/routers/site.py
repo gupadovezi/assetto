@@ -1,5 +1,6 @@
 """Public site content and authenticated editing."""
 
+import re
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
@@ -7,6 +8,7 @@ from pydantic import BaseModel, EmailStr, Field, StringConstraints
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.database import get_db
 from app.dependencies import require_admin
 from app.models.site_content import SiteContentRecord
@@ -29,10 +31,17 @@ class SiteContent(BaseModel):
     )
 
 
-@router.get("", response_model=SiteContent)
-def read_site(db: Session = Depends(get_db)) -> SiteContent:
+class PublicSiteContent(SiteContent):
+    instagram: str | None = None
+
+
+@router.get("", response_model=PublicSiteContent, response_model_exclude_none=True)
+def read_site(db: Session = Depends(get_db)) -> PublicSiteContent:
     row = db.get(SiteContentRecord, 1)
-    return SiteContent.model_validate(row) if row else SiteContent()
+    content = SiteContent.model_validate(row) if row else SiteContent()
+    instagram = get_settings().public_instagram_url.strip()
+    valid = re.fullmatch(r"https://(?:www\.)?instagram\.com/[A-Za-z0-9_.]{1,30}/?", instagram)
+    return PublicSiteContent(**content.model_dump(), instagram=instagram if valid else None)
 
 
 @router.put("", response_model=SiteContent, dependencies=[Depends(require_admin)])

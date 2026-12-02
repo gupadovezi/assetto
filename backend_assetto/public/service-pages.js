@@ -9,27 +9,9 @@ function add(parent, tag, value, name, field) {
 
 function contact(parent, solution) {
   const channels = add(parent, 'div', '', 'public-actions service-channels', 'contact');
-  const fallback = link('Vamos conversar', '/#vamos-conversar', channels);
-  fallback.className = 'public-button primary';
-  const subject = solution.title;
-  const request = solution.slug === 'aplicativos' ? 'o desenvolvimento de um aplicativo'
-    : subject.replace(/^[A-ZÀ-Ú](?=[a-zà-ú])/, letter => letter.toLowerCase());
-  const message = encodeURIComponent('Olá! Conheci a ASSETTO pelo site e gostaria de conversar sobre ' + request + '.');
-  siteContent.then(data => {
-    const whatsapp = whatsappDestination(data.phone);
-    if (whatsapp) {
-      fallback.href = whatsapp + '?text=' + message;
-      fallback.textContent = 'Conversar pelo WhatsApp';
-    }
-    if (data.email) {
-      const email = whatsapp ? link('Conversar por e-mail', '/', channels) : fallback;
-      email.href = 'mailto:' + data.email + '?subject=' + encodeURIComponent(subject) + '&body=' + message;
-      email.className = 'public-button ' + (whatsapp ? 'secondary' : 'primary');
-      email.textContent = 'Conversar por e-mail';
-    }
-    const form = link('Outros canais', '/#vamos-conversar', channels);
-    form.className = 'text-link';
-  });
+  commercialLinks(channels, solution);
+  const form = link('Formulário de contato', '/#contato', channels);
+  form.className = 'text-link';
 }
 
 function screen(stage, state, index) {
@@ -153,9 +135,10 @@ export function renderService(mount, solution) {
   add(cue, 'figcaption', earlyDemo ? data.states.at(-1)[0] : data.demoTitle);
   const trail = add(cue, 'ul', '', 'service-cue-trail');
   for (const [state] of data.states) add(trail, 'li', state);
-  if (['console', 'flow', 'analytics'].includes(data.layout)) root.insertBefore(approach, examples);
-  if (data.layout === 'roadmap') root.insertBefore(story, examples);
-  contact(approach, solution);
+  if (!earlyDemo) {
+    root.insertBefore(approach, story);
+    root.insertBefore(examples, story);
+  }
 
   const footer = add(root, 'section', '', 'service-cta', 'closing');
   add(footer, 'p', data.phrases.at(-1), 'eyebrow', 'kicker');

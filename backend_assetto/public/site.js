@@ -16,6 +16,7 @@ const layouts = Object.fromEntries(Object.entries(pageCatalog).filter(([, item])
 const defaultAbout = 'A ASSETTO desenvolve soluções de tecnologia, automação e inteligência artificial para empresas.';
 const siteContent = request('site').catch(() => ({ email: 'contato@assetto.com.br', phone: '', about: defaultAbout }));
 let publishedPages = {};
+const contactTrailKey = 'assetto:contact-destination';
 
 function element(tag, value, parent = page) {
   const node = document.createElement(tag);
@@ -28,6 +29,97 @@ function link(label, href, parent = page) {
   const node = element('a', label, parent);
   node.href = href;
   return node;
+}
+
+function contactKind(url) {
+  return url.origin === location.origin && url.pathname === '/' &&
+    ['#contato', '#agendar'].includes(url.hash);
+}
+
+function rememberContactOrigin(event) {
+  const anchor = event.target.closest('a[href]');
+  if (!anchor || event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+    event.metaKey || event.shiftKey || event.altKey || anchor.target || anchor.hasAttribute('download')) return;
+  const destination = new URL(anchor.href);
+  if (!contactKind(destination) || contactKind(location)) return;
+  try {
+    const index = [...document.links].filter(item => item.href === anchor.href).indexOf(anchor);
+    history.replaceState({
+      ...history.state,
+      assettoContactOrigin: { x: scrollX, y: scrollY, link: anchor.href, index },
+    }, '');
+    sessionStorage.setItem(contactTrailKey, destination.href);
+  } catch {
+    // The form remains usable if browser storage is unavailable.
+  }
+}
+
+function restoreContactOrigin() {
+  const saved = history.state?.assettoContactOrigin;
+  if (!saved) return;
+  const { assettoContactOrigin, ...state } = history.state;
+  history.replaceState(state, '');
+  requestAnimationFrame(() => {
+    const match = [...document.links].filter(item => item.href === saved.link)[saved.index];
+    if (match?.getClientRects().length) match.focus({ preventScroll: true });
+    window.scrollTo(saved.x, saved.y);
+  });
+}
+
+function contactControls() {
+  let fromSite = Boolean(history.state?.assettoContactVisit);
+  try {
+    if (sessionStorage.getItem(contactTrailKey) === location.href) {
+      fromSite = true;
+      sessionStorage.removeItem(contactTrailKey);
+      history.replaceState({ ...history.state, assettoContactVisit: true }, '');
+    }
+  } catch {}
+  const controls = element('div', '');
+  controls.className = 'contact-return';
+  function leave() {
+    if (fromSite) history.back();
+    else location.replace('/#vamos-conversar');
+  }
+  const back = element('button', '← Voltar', controls);
+  const close = element('button', '×', controls);
+  back.type = close.type = 'button';
+  close.setAttribute('aria-label', 'Fechar formulário');
+  back.onclick = close.onclick = leave;
+  if (fromSite) back.focus({ preventScroll: true });
+}
+
+function updateCommercialChannels(parent, data, solution) {
+  const subject = solution?.title;
+  const context = solution?.slug === 'aplicativos' ? 'o desenvolvimento de um aplicativo'
+    : subject?.replace(/^[A-ZÀ-Ú](?=[a-zà-ú])/, letter => letter.toLowerCase());
+  const message = 'Olá! Conheci a ASSETTO pelo site e gostaria de conversar' +
+    (context ? ' sobre ' + context : ' sobre um projeto') + '.';
+  const target = whatsappDestination(data.phone);
+  const whatsapp = parent.querySelector('[data-whatsapp]');
+  const email = parent.querySelector('[data-mail-action]');
+  const instagram = parent.querySelector('[data-instagram]');
+  if (whatsapp && target) {
+    whatsapp.href = target + '?text=' + encodeURIComponent(message);
+    whatsapp.target = '_blank';
+    whatsapp.rel = 'noopener';
+    whatsapp.hidden = false;
+  }
+  if (email) {
+    email.hidden = !data.email;
+    if (data.email) {
+      email.href = 'mailto:' + data.email + (subject
+        ? '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(message) : '');
+      email.classList.toggle('primary', !target);
+      email.classList.toggle('secondary', Boolean(target));
+    }
+  }
+  if (instagram && data.instagram) {
+    instagram.href = data.instagram;
+    instagram.target = '_blank';
+    instagram.rel = 'noopener';
+    instagram.hidden = false;
+  }
 }
 
 function contactLinks(parent, data) {
@@ -43,13 +135,25 @@ function contactLinks(parent, data) {
 }
 
 function renderContactLinks() {
-  const channels = element('p', '');
-  link('contato@assetto.com.br', 'mailto:contato@assetto.com.br', channels).dataset.email = '';
-  channels.append(' ');
-  const phone = link('', '', channels);
-  phone.dataset.phone = '';
-  phone.hidden = true;
-  siteContent.then(data => contactLinks(channels, data));
+  const channels = element('div', '');
+  channels.className = 'public-actions';
+  commercialLinks(channels);
+}
+
+function commercialLinks(channels, solution) {
+  const whatsapp = element('a', 'Conversar pelo WhatsApp', channels);
+  whatsapp.className = 'public-button primary whatsapp-action';
+  whatsapp.dataset.whatsapp = '';
+  whatsapp.hidden = true;
+  const email = element('a', 'Conversar por e-mail', channels);
+  email.className = 'public-button primary';
+  email.dataset.mailAction = '';
+  email.hidden = true;
+  const instagram = element('a', 'Instagram', channels);
+  instagram.className = 'public-button secondary';
+  instagram.dataset.instagram = '';
+  instagram.hidden = true;
+  siteContent.then(data => updateCommercialChannels(channels, data, solution));
 }
 
 function inquiry(kind) {
@@ -159,25 +263,33 @@ function render({ navigate = false } = {}) {
   } else if (fragment !== 'conteudo' && (navigate || wasHome !== onHome)) {
     window.scrollTo(0, 0);
   }
-  if (onHome || onAi) return;
+  if (onHome || onAi) {
+    restoreContactOrigin();
+    return;
+  }
   const solution = kind === 'servicos' && solutionCatalog.find(item => item.slug === slug);
   if (solution && !managed) {
     const mount = element('div', '', page);
     mount.className = 'service-mount';
     mount.dataset.service = solution.slug;
     page.classList.add('service-page-shell');
-    import('/service-pages.js?v=43').then(({ renderService }) => {
-      if (mount.isConnected) renderService(mount, solution);
+    import('/service-pages.js?v=45').then(({ renderService }) => {
+      if (mount.isConnected) {
+        renderService(mount, solution);
+        restoreContactOrigin();
+      }
     }).catch(() => {
       if (!mount.isConnected) return;
       element('h1', solution.title, mount);
       element('p', solution.description, mount);
       link('Vamos conversar', '/#vamos-conversar', mount);
+      restoreContactOrigin();
     });
     return;
   }
   page.classList.remove('service-page-shell');
   const title = Object.hasOwn(titles, kind) ? titles[kind] : undefined;
+  if (kind === 'contato' || kind === 'agendar') contactControls();
   element('h1', managed?.title || title || (kind === 'servicos' && Object.hasOwn(services, slug) && services[slug][0]) || 'Página indisponível');
   if (managed) {
     renderBlocks(managed);
@@ -186,6 +298,7 @@ function render({ navigate = false } = {}) {
     if (kind === 'agendar' || kind === 'contato') inquiry(kind);
     if (kind === 'setores') link('Falar com a ASSETTO', '#contato');
     if (kind === 'servicos' || kind === 'inicio') link('Solicitar orçamento', '/#contato');
+    restoreContactOrigin();
     return;
   }
   if (kind === 'sobre') {
@@ -207,6 +320,7 @@ function render({ navigate = false } = {}) {
   } else {
     link('Voltar ao início', '#inicio');
   }
+  restoreContactOrigin();
 }
 
 const menuOpen = () => menuToggle.getAttribute('aria-expanded') === 'true';
@@ -220,12 +334,15 @@ menu.addEventListener('click', event => {
   menuToggle.focus({ preventScroll: true });
 });
 document.addEventListener('click', event => {
+  rememberContactOrigin(event);
   if (!menu.contains(event.target) && !menuToggle.contains(event.target)) setMenu(false);
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !event.defaultPrevented && menuOpen()) {
     setMenu(false);
     menuToggle.focus();
+  } else if (event.key === 'Escape' && !event.defaultPrevented && contactKind(location)) {
+    document.querySelector('.contact-return button')?.click();
   }
 });
 document.addEventListener('submit', async event => {
@@ -255,17 +372,14 @@ document.addEventListener('submit', async event => {
   }
 });
 window.addEventListener('hashchange', () => render({ navigate: true }));
+window.addEventListener('pageshow', event => {
+  if (event.persisted) restoreContactOrigin();
+});
 siteContent.then(data => {
-  contactLinks(document.querySelector('footer'), data);
-  const email = document.querySelector('[data-mail-action]');
-  const whatsapp = document.querySelector('[data-whatsapp]');
-  email.href = 'mailto:' + data.email;
-  const destination = whatsappDestination(data.phone);
-  if (destination) {
-    whatsapp.href = destination;
-    whatsapp.hidden = false;
-    email.classList.replace('primary', 'secondary');
-  }
+  const footer = document.querySelector('footer');
+  contactLinks(footer, data);
+  updateCommercialChannels(footer, data);
+  updateCommercialChannels(home, data);
 });
 render();
 request('cms/pages').then(data => {
@@ -273,6 +387,21 @@ request('cms/pages').then(data => {
   for (const [slug, { bindings }] of Object.entries(layouts)) {
     applyLayoutContent(bindings, data[slug]);
   }
+  siteContent.then(channels => {
+    const target = whatsappDestination(channels.phone);
+    const key = 'home.hero.cta_primary';
+    const cta = layouts.inicio.bindings.links.find(link => link.key === key + '.href')?.anchor;
+    const text = layouts.inicio.bindings.fields.find(field => field.semantic === key + '.label');
+    const semantic = data.inicio?.semantic_content ?? {};
+    if (target && cta?.getAttribute('href') === '#vamos-conversar' && text?.node.textContent === text.source &&
+      !Object.hasOwn(semantic, key + '.href') && !Object.hasOwn(semantic, key + '.label')) {
+      text.node.textContent = 'Conversar pelo WhatsApp';
+      cta.href = target + '?text=' + encodeURIComponent('Olá! Conheci a ASSETTO pelo site e gostaria de conversar sobre um projeto.');
+      cta.target = '_blank';
+      cta.rel = 'noopener';
+      cta.classList.add('whatsapp-action');
+    }
+  });
   const menuLinks = document.querySelector('#managed-page-links');
   for (const [slug, managed] of Object.entries(data)) {
     if (!managed.show_in_menu || ['cabecalho-site', 'rodape-site', 'blog'].includes(slug)) continue;

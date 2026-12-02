@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     notify_from_email: str = "no-reply@assetto.com.br"
 
     booking_scheduling_link: str = ""
+    public_instagram_url: str = ""
 
     @property
     def development_admin_auth_enabled(self) -> bool:
