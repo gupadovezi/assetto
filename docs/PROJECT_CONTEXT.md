@@ -36,3 +36,11 @@ A nova homepage vem antes do editor visual. A futura prévia usará o renderizad
 Priorize WhatsApp, Instagram e e-mail comercial. LinkedIn pode complementar esses canais. Planeje administração de número, mensagens gerais e por serviço, perfis, destinos dos botões e ativação dos canais. Formulários são alternativas. Preserve os dados e fluxos existentes durante a revisão. CRM e chat interno ficam fora desta fase.
 
 A apresentação institucional usa a [copy aprovada](BRAND_AND_COPY.md). Preserve a privacidade dos fundadores e use apenas dados e resultados verificáveis.
+
+## Navegação e catálogo
+
+A direção visual, comercial e narrativa da homepage da Etapa 4 foi aprovada. A Etapa 4.1 equilibra o tratamento dos quatro princípios e reúne as nove categorias no mega menu e em `/solucoes`. O cabeçalho permanece horizontal no desktop. O painel usa três colunas no desktop, duas no tablet e uma no celular, com rolagem natural quando necessário.
+
+O catálogo em `public/content.js` reúne os dados usados pela homepage, pelo menu, pelo catálogo geral e pela ordem dos serviços existentes no painel. As fichas usam identificadores baseados nos slugs e contato contextual com os canais configurados. As sete rotas antigas e o CMS continuam disponíveis. As nove páginas definitivas aguardam aprovação da copy e das composições. O rascunho de revisão fica no workspace local.
+
+Blog e newsletter ficam fora da navegação e das chamadas públicas durante a preparação comercial. Os registros e as APIs permanecem disponíveis para uso futuro.

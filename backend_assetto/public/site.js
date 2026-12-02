@@ -119,6 +119,7 @@ function renderBlocks(managed, parent = page) {
 }
 
 function render({ navigate = false } = {}) {
+  if (location.pathname.replace(/\/$/, '') === '/solucoes') return;
   const fragment = location.hash.slice(1);
   if (navigate && fragment === 'conteudo') return;
   const section = homeSections.get(fragment);
@@ -144,7 +145,7 @@ function render({ navigate = false } = {}) {
   ai.hidden = !onAi;
   page.hidden = onHome || onAi;
   page.replaceChildren();
-  setMenu(false);
+  if (navigate) setMenu(false);
   for (const item of menu.querySelectorAll('a')) {
     if (item.hash === location.hash) item.setAttribute('aria-current', section ? 'location' : 'page');
     else item.removeAttribute('aria-current');
@@ -201,7 +202,7 @@ document.addEventListener('click', event => {
   if (!menu.contains(event.target) && !menuToggle.contains(event.target)) setMenu(false);
 });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && menuOpen()) {
+  if (event.key === 'Escape' && !event.defaultPrevented && menuOpen()) {
     setMenu(false);
     menuToggle.focus();
   }
@@ -253,10 +254,10 @@ request('cms/pages').then(data => {
   }
   const menuLinks = document.querySelector('#managed-page-links');
   for (const [slug, managed] of Object.entries(data)) {
-    if (!managed.show_in_menu || ['cabecalho-site', 'rodape-site'].includes(slug)) continue;
+    if (!managed.show_in_menu || ['cabecalho-site', 'rodape-site', 'blog'].includes(slug)) continue;
     const target = slug.startsWith('servico-') && Object.hasOwn(services, slug.slice(8))
       ? 'servicos/' + slug.slice(8) : Object.hasOwn(titles, slug) || slug === 'inicio' ? slug : 'pagina/' + slug;
-    link(managed.title, '#' + target, menuLinks);
+    link(managed.title, '/#' + target, menuLinks);
   }
   menuLinks.hidden = !menuLinks.children.length;
   if (!page.querySelector('form')?.matches(':focus-within')) render();

@@ -6,8 +6,8 @@ const vm = require('node:vm');
 
 const publicDir = path.join(__dirname, '../public');
 const read = file => fs.readFileSync(path.join(publicDir, file), 'utf8');
-const { getLayoutText, applyLayoutContent, whatsappDestination } = vm.runInNewContext(
-  read('content.js') + '\n({ getLayoutText, applyLayoutContent, whatsappDestination })',
+const { getLayoutText, applyLayoutContent, whatsappDestination, solutionCatalog } = vm.runInNewContext(
+  read('content.js') + '\n({ getLayoutText, applyLayoutContent, whatsappDestination, solutionCatalog })',
   { NodeFilter: { SHOW_TEXT: 4 }, URL }
 );
 
@@ -44,7 +44,13 @@ test('homepage keeps seven stable sections and all nine service cards', () => {
   const html = read('index.html');
   assert.deepEqual([...html.matchAll(/data-cms-section="home\.([a-z]+)"/g)].map(m => m[1]),
     ['hero', 'principles', 'services', 'autonomy', 'process', 'about', 'contact']);
-  assert.equal([...html.matchAll(/class="solution-card"/g)].length, 9);
+  assert.equal(solutionCatalog.length, 9);
+  assert.equal(new Set(solutionCatalog.map(item => item.slug)).size, 9);
+  for (const item of solutionCatalog) assert.ok(item.home && item.summary && item.description && item.needs && item.icon);
+  assert.match(html, /id="home-solutions"/);
+  assert.match(html, /id="mega-cards"/);
+  assert.match(html, /id="catalog-cards"/);
+  assert.doesNotMatch(html, /href="#blog"|data-endpoint="newsletter/);
   assert.doesNotMatch(html, /projetos entregues|tempo em tarefas manuais|AGENTE · ONLINE/);
 });
 

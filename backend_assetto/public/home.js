@@ -1,8 +1,7 @@
 // Motion enhances content that is already visible and usable.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 
-for (const surface of document.querySelectorAll('#home-page [data-light]')) {
+for (const surface of document.querySelectorAll('[data-light]')) {
   let frame;
   let pointer;
   function reset() {
@@ -13,7 +12,7 @@ for (const surface of document.querySelectorAll('#home-page [data-light]')) {
     }
   }
   surface.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse' || reducedMotion.matches || !finePointer.matches) return;
+    if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
     pointer = event;
     if (frame !== undefined) return;
     frame = requestAnimationFrame(() => {

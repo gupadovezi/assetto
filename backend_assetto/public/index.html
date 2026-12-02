@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>ASSETTO | Engenharia de software, IA e automação</title><meta name="description" content="Projetamos e desenvolvemos tecnologia para o seu negócio, das primeiras experiências digitais aos sistemas que sustentam operações inteiras."><meta name="assetto-api" content="">
-<link rel="stylesheet" href="/site.css?v=4">
+<link rel="stylesheet" href="/site.css?v=41">
 </head>
 <body>
 
@@ -30,15 +30,21 @@
 <div style="min-height:100vh;background:#07091a;color:#e8eaf6">
 
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
-  <header class="public-header">
+  <header class="public-header" data-content-id="site.header">
     <div class="public-wrap header-row">
       <a class="public-brand" href="#inicio"><span class="brand-mark" aria-hidden="true"></span>ASSETTO</a>
       <button class="public-menu-toggle" type="button" data-action="toggleMenu" aria-expanded="false" aria-controls="services-menu">Menu <span aria-hidden="true">☰</span></button>
       <nav id="services-menu" class="public-nav" aria-label="Navegação principal">
-        <a href="#solucoes">Soluções</a>
+        <div class="solution-disclosure">
+  <button type="button" id="solutions-toggle" aria-expanded="false" aria-controls="solutions-menu">Soluções <span aria-hidden="true">⌄</span></button>
+  <div id="solutions-menu" aria-labelledby="solutions-menu-title" inert data-content-id="site.solutions">
+    <div class="mega-heading"><h2 id="solutions-menu-title">Explore nossas soluções</h2><p>Tecnologia sob medida para diferentes necessidades.</p></div>
+    <div id="mega-cards" class="mega-grid"></div>
+    <a class="text-link" href="/solucoes">Ver todas as soluções <span aria-hidden="true">↗</span></a>
+  </div>
+</div>
         <a href="#como-trabalhamos">Como trabalhamos</a>
         <a href="#quem-somos">Quem somos</a>
-        <a href="#blog">Blog</a>
         <a class="nav-cta" href="#vamos-conversar">Vamos conversar <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
@@ -98,15 +104,15 @@
             <span class="principle-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 9h18"/></svg></span>
             <div><h3>Identidade própria</h3><p>Seu negócio não precisa parecer uma cópia de outro.</p></div>
           </article>
-          <article class="principle-card" data-light >
+          <article class="principle-card" data-light data-tilt>
             <span class="principle-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8 12 4l8 4-8 4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg></span>
             <div><h3>Engenharia consciente</h3><p>Cada escolha técnica deve ter uma razão para existir.</p></div>
           </article>
-          <article class="principle-card"  >
+          <article class="principle-card" data-light data-tilt>
             <span class="principle-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7v10l-8 4-8-4V7zM12 3v18M4 7l16 10M20 7 4 17"/></svg></span>
             <div><h3>Experiência humana</h3><p>Tecnologia feita para pessoas, não apenas para máquinas.</p></div>
           </article>
-          <article class="principle-card"  >
+          <article class="principle-card" data-light data-tilt>
             <span class="principle-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 7-5 5 5 5m6-10 5 5-5 5m-2-13-2 16"/></svg></span>
             <div><h3>Liberdade para evoluir</h3><p>Projetos que consideram o presente sem esquecer o amanhã.</p></div>
           </article>
@@ -120,64 +126,7 @@
           <h2 id="solutions-title">Cada desafio pede uma solução diferente. <span class="gradient-text">É por isso que não trabalhamos com uma única resposta.</span></h2>
           <p>Escolha o que você precisa hoje. Podemos ajudar a construir o próximo passo.</p>
         </div>
-        <div class="solution-grid">
-        <article class="solution-card" data-light>
-          <span class="solution-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 9h18"/></svg></span>
-          <h3>Sites e experiências digitais</h3>
-          <p>Para marcas que querem ser lembradas, não apenas encontradas.</p>
-          <a class="text-link" href="#servicos/sites" aria-label="Explorar Sites e experiências digitais">Explorar serviço <span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="solution-card" data-light>
-          <span class="solution-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8 12 4l8 4-8 4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg></span>
-          <h3>Sistemas personalizados</h3>
-          <p>Quando adaptar o seu negócio a um software pronto deixa de fazer sentido.</p>
-          <a class="text-link" href="#servicos/sistemas" aria-label="Explorar Sistemas personalizados">Explorar serviço <span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="solution-card" data-light>
-          <span class="solution-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7zM10 17h4"/></svg></span>
-          <h3>Aplicativos</h3>
-          <p>Experiências que colocam seu serviço ao alcance das pessoas.</p>
-          <details><summary>Ver detalhes</summary><p>Aplicativos para levar serviços a novos usuários, simplificar fluxos e acompanhar a evolução do produto.</p><a class="text-link" href="#vamos-conversar">Conversar sobre o projeto <span aria-hidden="true">↗</span></a></details>
-        </article>
-        <article class="solution-card" data-light>
-          <span class="solution-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M7 7h10v10H7z"/></svg></span>
-          <h3>Inteligência artificial</h3>
-          <p>Inteligência aplicada onde ela realmente pode gerar valor.</p>
-          <a class="text-link" href="#servicos/ia" aria-label="Explorar Inteligência artificial">Explorar serviço <span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="solution-card" data-light>
-          <span class="solution-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v5h5M5 9a8 8 0 1 1 0 7"/></svg></span>
-          <h3>Automação de processos</h3>
-          <p>Para que o trabalho repetitivo não ocupe o lugar do trabalho importante.</p>
-          <a class="text-link" href="#servicos/automacao" aria-label="Explorar Automação de processos">Explorar serviço <span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="solution-card" data-light>
-          <span class="solution-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 7-5 5 5 5m6-10 5 5-5 5m-2-13-2 16"/></svg></span>
-          <h3>APIs e integrações</h3>
-          <p>Ferramentas que deixam de trabalhar isoladamente e passam a funcionar juntas.</p>
-          <a class="text-link" href="#servicos/integracoes" aria-label="Explorar APIs e integrações">Explorar serviço <span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="solution-card" data-light>
-          <span class="solution-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 16v-5m6 5V6m6 10v-8"/></svg></span>
-          <h3>Engenharia e análise de dados</h3>
-          <p>Transforme informações dispersas em conhecimento para decidir.</p>
-          <details><summary>Ver detalhes</summary><p>Organização de fontes, pipelines e análises para apoiar decisões com dados que você consegue interpretar.</p><a class="text-link" href="#vamos-conversar">Conversar sobre o projeto <span aria-hidden="true">↗</span></a></details>
-        </article>
-        <article class="solution-card" data-light>
-          <span class="solution-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18a4 4 0 1 1 1-8 5 5 0 0 1 10-1 5 5 0 0 1 0 9z"/></svg></span>
-          <h3>Cloud e infraestrutura</h3>
-          <p>Uma base tecnológica preparada para sustentar o que você constrói.</p>
-          <a class="text-link" href="#servicos/cloud" aria-label="Explorar Cloud e infraestrutura">Explorar serviço <span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="solution-card" data-light>
-          <span class="solution-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7v10l-8 4-8-4V7zM12 3v18M4 7l16 10M20 7 4 17"/></svg></span>
-          <h3>Consultoria tecnológica</h3>
-          <p>Para quem precisa encontrar a direção certa antes de investir em tecnologia.</p>
-          <a class="text-link" href="#servicos/consultoria" aria-label="Explorar Consultoria tecnológica">Explorar serviço <span aria-hidden="true">↗</span></a>
-        </article>
-        </div>
-      </div>
-    </section>
+        <div class="solution-grid" id="home-solutions"></div><a class="text-link all-solutions" href="/solucoes">Ver todas as soluções ↗</a></div></section>
     <section class="home-section autonomy-section" data-cms-section="home.autonomy" id="autonomia" aria-labelledby="autonomy-title">
       <div class="public-wrap">
         <div class="section-heading">
@@ -256,6 +205,22 @@
         </div>
       </div>
     </section>
+  </main>
+  <main id="catalog-page" hidden data-cms-section="solutions.catalog">
+    <div class="public-wrap">
+      <div class="catalog-intro">
+        <p class="eyebrow">NOSSAS SOLUÇÕES</p>
+        <h1>Da presença digital à inteligência que conecta toda a sua operação.</h1>
+        <p>Desenvolvemos sites, aplicativos, sistemas e soluções inteligentes para diferentes necessidades. Cada projeto parte do seu contexto, dos seus objetivos e das possibilidades que queremos construir juntos.</p>
+      </div>
+      <nav id="catalog-index" class="catalog-index" aria-label="Categorias do catálogo"></nav>
+      <div id="catalog-cards" class="catalog-grid"></div>
+      <section class="catalog-contact" aria-labelledby="catalog-contact-title">
+        <h2 id="catalog-contact-title">Ainda não sabe qual solução precisa?</h2>
+        <p>Conte o que você quer construir ou melhorar. Podemos ajudar a identificar o caminho mais adequado.</p>
+        <a class="public-button primary" href="/#vamos-conversar">Vamos conversar <span aria-hidden="true">↗</span></a>
+      </section>
+    </div>
   </main>
   <div id="service-page" hidden>
   <div>
@@ -367,7 +332,7 @@
 
   <!-- ============ FOOTER ============ -->
   <main id="content-page" class="site-page" hidden></main>
-  <footer class="public-footer">
+  <footer class="public-footer" data-content-id="site.footer">
     <div class="public-wrap">
       <div class="footer-grid">
         <div>
@@ -378,18 +343,21 @@
         </div>
         <div>
           <h2>Explore</h2>
-          <ul><li><a href="#solucoes">Soluções</a></li><li><a href="#quem-somos">Quem somos</a></li><li><a href="#setores">Setores atendidos</a></li><li><a href="#cases">Cases</a></li><li><a href="#blog">Blog</a></li><li><a href="#contato">Contato</a></li><li><a href="#agendar">Agendar conversa</a></li></ul>
+          <ul><li><div class="solution-disclosure">
+  <button type="button" id="solutions-toggle" aria-expanded="false" aria-controls="solutions-menu">Soluções <span aria-hidden="true">⌄</span></button>
+  <div id="solutions-menu" aria-labelledby="solutions-menu-title" inert data-content-id="site.solutions">
+    <div class="mega-heading"><h2 id="solutions-menu-title">Explore nossas soluções</h2><p>Tecnologia sob medida para diferentes necessidades.</p></div>
+    <div id="mega-cards" class="mega-grid"></div>
+    <a class="text-link" href="/solucoes">Ver todas as soluções <span aria-hidden="true">↗</span></a>
+  </div>
+</div></li><li><a href="#quem-somos">Quem somos</a></li><li><a href="#setores">Setores atendidos</a></li><li></li><li><a href="#contato">Contato</a></li><li><a href="#agendar">Agendar conversa</a></li></ul>
         </div>
-        <div>
-          <h2>Newsletter</h2>
-          <form data-endpoint="newsletter/subscribe"><label>E-mail<input name="email" type="email" autocomplete="email" required></label><button>Inscrever-se</button><p role="status"></p></form>
-        </div>
-      </div>
+</div>
       <p class="footer-legal">© 2026 ASSETTO — Todos os direitos reservados</p>
     </div>
   </footer>
 
 </div>
-<script src="/api.js" defer></script><script src="/content.js?v=4" defer></script><script src="/site.js?v=4" defer></script><script src="/home.js?v=4" defer></script></body>
+<script src="/api.js" defer></script><script src="/content.js?v=41" defer></script><script src="/site.js?v=41" defer></script><script src="/solutions.js?v=41" defer></script><script src="/home.js?v=41" defer></script></body>
 </html>
 

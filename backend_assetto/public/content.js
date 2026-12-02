@@ -1,4 +1,88 @@
-﻿const pageCatalog = {
+const solutionCatalog = [
+  {
+    "slug": "sites",
+    "title": "Sites e experiências digitais",
+    "home": "Para marcas que querem ser lembradas, não apenas encontradas.",
+    "summary": "Presença digital com identidade.",
+    "description": "Sites institucionais e landing pages com navegação clara, identidade própria e atenção ao desempenho.",
+    "needs": "Apresentar a marca, explicar serviços ou melhorar a experiência de quem chega pelo celular.",
+    "icon": "M3 5h18v14H3zM3 9h18"
+  },
+  {
+    "slug": "sistemas",
+    "title": "Sistemas personalizados",
+    "home": "Quando adaptar o seu negócio a um software pronto deixa de fazer sentido.",
+    "summary": "Software que se adapta ao seu negócio.",
+    "description": "Sistemas de gestão, portais e dashboards desenhados em torno das regras da operação.",
+    "needs": "Centralizar processos, conectar áreas ou evoluir um sistema que já faz parte do trabalho.",
+    "icon": "M4 8 12 4l8 4-8 4zM4 12l8 4 8-4M4 16l8 4 8-4"
+  },
+  {
+    "slug": "aplicativos",
+    "title": "Aplicativos",
+    "home": "Experiências que colocam seu serviço ao alcance das pessoas.",
+    "summary": "Seu serviço ao alcance das pessoas.",
+    "description": "Aplicativos personalizados para fluxos que precisam estar disponíveis no celular.",
+    "needs": "Levar serviços ao público, apoiar equipes em movimento ou integrar notificações ao processo.",
+    "icon": "M7 3h10v18H7zM10 17h4"
+  },
+  {
+    "slug": "ia",
+    "title": "Inteligência artificial",
+    "home": "Inteligência aplicada onde ela realmente pode gerar valor.",
+    "summary": "Inteligência aplicada a problemas reais.",
+    "description": "Agentes, assistentes, análise de documentos e aprendizado de máquina conectados ao trabalho de quem usa.",
+    "needs": "Buscar informações, organizar documentos ou encaminhar tarefas para revisão humana.",
+    "icon": "M12 2v5m0 10v5M2 12h5m10 0h5M7 7h10v10H7z"
+  },
+  {
+    "slug": "automacao",
+    "title": "Automação de processos",
+    "home": "Para que o trabalho repetitivo não ocupe o lugar do trabalho importante.",
+    "summary": "Mais espaço para o trabalho importante.",
+    "description": "Fluxos que conectam ferramentas, tratam tarefas recorrentes e sinalizam exceções.",
+    "needs": "Eliminar a redigitação de informações, acompanhar notificações ou organizar aprovações.",
+    "icon": "M5 4v5h5M5 9a8 8 0 1 1 0 7"
+  },
+  {
+    "slug": "integracoes",
+    "title": "APIs e integrações",
+    "home": "Ferramentas que deixam de trabalhar isoladamente e passam a funcionar juntas.",
+    "summary": "Ferramentas que trabalham juntas.",
+    "description": "APIs, webhooks e sincronizações para conectar serviços novos e sistemas legados.",
+    "needs": "Compartilhar dados de forma controlada, reduzir inconsistências e acompanhar falhas nas trocas.",
+    "icon": "m9 7-5 5 5 5m6-10 5 5-5 5m-2-13-2 16"
+  },
+  {
+    "slug": "dados",
+    "title": "Engenharia e análise de dados",
+    "home": "Transforme informações dispersas em conhecimento para decidir.",
+    "summary": "Informação que orienta decisões.",
+    "description": "Pipelines, verificações de qualidade e análises para tornar os dados rastreáveis e úteis.",
+    "needs": "Consolidar fontes, acompanhar indicadores e entender de onde vêm as diferenças.",
+    "icon": "M4 20h16M6 16v-5m6 5V6m6 10v-8"
+  },
+  {
+    "slug": "cloud",
+    "title": "Cloud e infraestrutura",
+    "home": "Uma base tecnológica preparada para sustentar o que você constrói.",
+    "summary": "Uma base preparada para evoluir.",
+    "description": "Infraestrutura de aplicação, observabilidade e recuperação planejadas para o contexto do projeto.",
+    "needs": "Preparar ambientes, acompanhar o comportamento da aplicação e rever backups e capacidade.",
+    "icon": "M6 18a4 4 0 1 1 1-8 5 5 0 0 1 10-1 5 5 0 0 1 0 9z"
+  },
+  {
+    "slug": "consultoria",
+    "title": "Consultoria tecnológica",
+    "home": "Para quem precisa encontrar a direção certa antes de investir em tecnologia.",
+    "summary": "Clareza antes de investir.",
+    "description": "Diagnóstico e planejamento para transformar dúvidas técnicas em escolhas que a equipe consegue avaliar.",
+    "needs": "Comparar alternativas, definir requisitos e organizar uma sequência de evolução.",
+    "icon": "M12 3 20 7v10l-8 4-8-4V7zM12 3v18M4 7l16 10M20 7 4 17"
+  }
+];
+
+const pageCatalog = {
   inicio: { title: 'Início', layout: '#home-page' },
   sobre: { title: 'Sobre nós' },
   setores: { title: 'Setores atendidos', text: 'Desenvolvemos soluções para equipes de atendimento, operações, comercial e tecnologia. Conte como seu negócio funciona para avaliarmos onde podemos ajudar.' },
@@ -24,7 +108,8 @@ function getLayoutText(root) {
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const original = node.textContent.trim();
     if (!original || node.parentElement.closest(
-      'svg, script, style, [data-email], [data-phone], [role="status"], [data-cms-section]:not([data-cms-section="home.hero"])'
+      'svg, script, style, [data-email], [data-phone], [role="status"], #solutions-menu, ' +
+      '[data-cms-section]:not([data-cms-section="home.hero"])'
     )) continue;
     let hash = 2166136261;
     for (const character of original) hash = Math.imul(hash ^ character.codePointAt(0), 16777619);

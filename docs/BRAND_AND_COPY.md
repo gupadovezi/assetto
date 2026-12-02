@@ -254,4 +254,6 @@ Conte o que você está imaginando, o que precisa melhorar ou o que ainda não c
 
 ## Canais
 
+A Etapa 4.1 apresenta o catálogo com o título **Da presença digital à inteligência que conecta toda a sua operação.** As fichas comerciais contextualizam os canais e respeitam a configuração disponível. A copy integral para as nove páginas e suas direções visuais estão em revisão local em `docs/SERVICE_COPY_REVIEW.md`. Registre aqui a aprovação antes de ativar os destinos definitivos.
+
 Usar WhatsApp quando houver número válido, e-mail comercial configurado e Instagram institucional quando houver perfil verificado. O formulário de contato permanece disponível. Respeitar privacidade e acessibilidade em todos os componentes.

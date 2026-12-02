@@ -192,7 +192,8 @@ function renderNavigation() {
     ...mainPages.filter(key => key !== 'blog' && key !== 'cases'),
     ...Object.keys(entries).filter(key => !Object.hasOwn(pageCatalog, key)), 'nova-pagina',
   ]);
-  subgroup(content, 'Serviços', 'service', Object.keys(pageCatalog).filter(key => key.startsWith('servico-')));
+  subgroup(content, 'Serviços', 'service', solutionCatalog.map(item => 'servico-' + item.slug)
+    .filter(key => Object.hasOwn(pageCatalog, key)));
   link(content, 'blog', 'page');
   link(content, 'cases', 'page');
   subgroup(content, 'Cabeçalho e rodapé', 'layout', sharedPages);

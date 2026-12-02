@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import OperationalError
 
@@ -67,4 +67,8 @@ app.include_router(admin_auth.router)
 backend_root = Path(__file__).resolve().parents[1]
 frontend = backend_root / "public"
 if (frontend / "index.html").is_file():
+    @app.get("/solucoes", include_in_schema=False)
+    def solutions_page() -> FileResponse:
+        return FileResponse(frontend / "index.html")
+
     app.mount("/", StaticFiles(directory=frontend, html=True), name="frontend")

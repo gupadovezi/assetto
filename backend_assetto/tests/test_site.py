@@ -8,3 +8,10 @@ def test_admin_can_publish_site_settings(client, admin_headers):
     assert client.put("/api/site", json=payload).status_code == 401
     assert client.put("/api/site", json=payload, headers=admin_headers).status_code == 200
     assert client.get("/api/site").json() == payload
+
+
+def test_solutions_catalog_serves_public_shell(client):
+    response = client.get("/solucoes")
+    assert response.status_code == 200
+    assert 'id="catalog-page"' in response.text
+    assert 'aria-controls="solutions-menu"' in response.text

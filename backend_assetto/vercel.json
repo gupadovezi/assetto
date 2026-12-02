@@ -3,6 +3,7 @@
   "framework": "fastapi",
   "rewrites": [
     { "source": "/", "destination": "/index.html" },
+    { "source": "/solucoes", "destination": "/index.html" },
     { "source": "/admin", "destination": "/admin/index.html" }
   ]
 }
