@@ -26,14 +26,19 @@ function demoIcon(parent, pathData) {
   parent.append(svg);
 }
 
-function screen(parent, brand = 'ASSETTO') {
-  const frame = demoNode(parent, 'div', 'demo-screen');
-  demoNode(frame, 'span', 'demo-screen-brand', brand);
-  const title = demoNode(frame, 'strong', 'demo-screen-title');
-  const copy = demoNode(frame, 'span', 'demo-screen-copy');
-  const panels = demoNode(frame, 'div', 'demo-screen-panels');
-  for (let i = 0; i < 3; i++) demoNode(panels, 'span', '');
-  return { frame, update([label, text]) { title.textContent = label; copy.textContent = text; } };
+function sceneLines(parent, paths, viewBox = '0 0 320 160') {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.classList.add('demo-scene-lines');
+  svg.setAttribute('viewBox', viewBox);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  for (const shape of paths) {
+    const path = document.createElementNS(svg.namespaceURI, 'path');
+    path.setAttribute('d', shape);
+    svg.append(path);
+  }
+  parent.prepend(svg);
+  return svg;
 }
 
 function studio(stage, controls) {
@@ -41,10 +46,19 @@ function studio(stage, controls) {
   stage.append(controls);
   const display = demoNode(stage, 'div', 'demo-device-bay');
   display.setAttribute('aria-hidden', 'true');
-  const preview = screen(display);
+  const windowFrame = demoNode(display, 'div', 'demo-screen demo-browser');
+  const chrome = demoNode(windowFrame, 'div', 'showcase-browser-bar');
+  demoNode(chrome, 'span', '', 'assetto / experiência');
+  const viewport = demoNode(windowFrame, 'div', 'showcase-viewport');
+  const copy = demoNode(viewport, 'div', 'showcase-copy');
+  demoNode(copy, 'small', '', 'EXPERIÊNCIA DIGITAL');
+  const title = demoNode(copy, 'strong', '');
+  demoNode(viewport, 'div', 'showcase-orbit');
+  const details = demoNode(windowFrame, 'div', 'showcase-detail');
+  for (const label of ['Descobrir', 'Comparar', 'Conversar']) demoNode(details, 'span', '', label);
   return (index, state) => {
     display.dataset.device = ['desktop', 'tablet', 'phone'][index];
-    preview.update(state);
+    title.textContent = state[1];
   };
 }
 
@@ -53,33 +67,72 @@ function consoleDemo(stage, controls) {
   const rail = demoNode(consoleFrame, 'div', 'demo-console-rail');
   demoNode(rail, 'span', 'demo-chrome-label', 'OPERAÇÃO');
   rail.append(controls);
-  const preview = screen(consoleFrame, 'FLUXO INTERNO');
-  preview.frame.setAttribute('aria-hidden', 'true');
-  return (_, state) => preview.update(state);
+  const desk = demoNode(consoleFrame, 'div', 'operation-desk');
+  desk.setAttribute('aria-hidden', 'true');
+  const header = demoNode(desk, 'div', 'operation-header');
+  demoNode(header, 'span', '', 'Central de operação');
+  const status = demoNode(header, 'strong', '');
+  const rows = demoNode(desk, 'div', 'operation-rows');
+  const examples = [
+    [['Solicitação recebida', 'Nova'], ['Documentos', 'Anexados'], ['Responsável', 'A definir']],
+    [['Dados do pedido', 'Validados'], ['Equipe de análise', 'Em triagem'], ['Prazo interno', 'Em revisão']],
+    [['Operação', 'Pode editar'], ['Aprovação', 'Pode decidir'], ['Consulta', 'Somente leitura']],
+  ];
+  return index => {
+    status.textContent = ['Entrada', 'Triagem', 'Acessos'][index];
+    rows.replaceChildren();
+    for (const [label, state] of examples[index]) {
+      const row = demoNode(rows, 'div', 'operation-row');
+      demoNode(row, 'span', '', label);
+      demoNode(row, 'strong', '', state);
+    }
+  };
 }
 
 function phone(stage, controls, data) {
   const phones = demoNode(stage, 'div', 'demo-phones');
-  const background = screen(phones, 'PRÓXIMA TELA');
-  background.frame.classList.add('demo-phone-shadow');
-  background.frame.setAttribute('aria-hidden', 'true');
-  const active = screen(phones, 'ASSETTO');
-  active.frame.classList.add('demo-phone-current');
-  active.frame.append(controls);
-  return (index, state) => {
-    active.update(state);
-    background.update(data.states[(index + 1) % data.states.length]);
+  const background = demoNode(phones, 'div', 'demo-screen demo-phone-shadow');
+  background.setAttribute('aria-hidden', 'true');
+  demoNode(background, 'span', 'phone-notch');
+  const next = demoNode(background, 'span', 'phone-next');
+  const active = demoNode(phones, 'div', 'demo-screen demo-phone-current');
+  demoNode(active, 'span', 'phone-notch');
+  const app = demoNode(active, 'div', 'phone-app');
+  app.setAttribute('aria-hidden', 'true');
+  const header = demoNode(app, 'strong', '');
+  const widget = demoNode(app, 'div', 'phone-widget');
+  const caption = demoNode(widget, 'span', '');
+  const description = demoNode(widget, 'small', '');
+  active.append(controls);
+  return (index, [label, text]) => {
+    active.dataset.screen = index;
+    header.textContent = label;
+    caption.textContent = ['Seus serviços', 'Pedido em análise', 'Atualização disponível'][index];
+    description.textContent = text;
+    next.textContent = data.states[(index + 1) % data.states.length][0];
   };
 }
 
 function exchange(stage, controls) {
   demoNode(stage, 'span', 'demo-endpoint', 'Portal');
   const bus = demoNode(stage, 'div', 'demo-bus');
-  const packet = demoNode(bus, 'span', 'demo-packet');
-  packet.setAttribute('aria-hidden', 'true');
+  const transmission = demoNode(bus, 'div', 'exchange-transmission');
+  transmission.setAttribute('aria-hidden', 'true');
+  const packet = demoNode(transmission, 'span', 'exchange-packet');
+  const status = demoNode(bus, 'span', 'exchange-status');
   bus.append(controls);
   demoNode(stage, 'span', 'demo-endpoint', 'Gestão');
-  return index => { packet.textContent = ['→', '←', '↻'][index]; };
+  let animation;
+  return index => {
+    packet.textContent = ['→', '←', '↻'][index];
+    status.textContent = ['Envio de pedido', 'Recebimento confirmado', 'Entrega interrompida'][index];
+    bus.dataset.packet = index;
+    animation?.cancel();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && typeof packet.animate === 'function') {
+      const offsets = [[0, 100], [100, 0], [0, 50]][index];
+      animation = packet.animate(offsets.map(left => ({ left: left + '%' })), { duration: 340 });
+    }
+  };
 }
 
 function analytics(stage, controls) {
@@ -88,20 +141,67 @@ function analytics(stage, controls) {
   const chart = demoNode(plot, 'div', 'demo-chart');
   chart.setAttribute('aria-hidden', 'true');
   const bars = Array.from({ length: 5 }, () => demoNode(chart, 'span', ''));
+  const axis = demoNode(plot, 'div', 'analytics-axis');
+  for (const label of ['Entradas', 'Tratamento', 'Saída']) demoNode(axis, 'span', '', label);
+  const stateLabel = demoNode(plot, 'span', 'analytics-state');
   return index => {
     const values = [[42, 76, 54, 86, 70], [35, 59, 50, 70, 58], [49, 55, 62, 68, 74]];
     bars.forEach((bar, i) => bar.style.setProperty('--bar', values[index][i] / 100));
+    stateLabel.textContent = ['Fontes reunidas', 'Registros revisados', 'Visão consolidada'][index];
+    plot.dataset.series = index;
   };
 }
 
-function topology(stage, controls) {
+function connectedScene(stage, controls, paths, captions) {
+  const diagram = demoNode(stage, 'div', 'connected-scene');
+  sceneLines(diagram, paths);
+  diagram.append(controls);
+  const status = demoNode(diagram, 'p', 'scene-status');
+  return index => {
+    stage.dataset.step = index;
+    status.textContent = captions[index];
+  };
+}
+
+function network(stage, controls) {
+  return connectedScene(stage, controls,
+    ['M35 81H92Q112 81 129 64L160 38', 'M160 38l31 26q17 17 37 17h57'],
+    ['Fontes autorizadas', 'Contexto sendo preparado', 'Revisão antes de agir']);
+}
+
+function flow(stage, controls) {
+  return connectedScene(stage, controls,
+    ['M50 44H265V103H55', 'M55 103H265'],
+    ['Fluxo iniciado', 'Conferência das regras', 'Ação encaminhada', 'Exceção sinalizada']);
+}
+
+function cloud(stage, controls) {
+  const tower = demoNode(stage, 'div', 'cloud-tower');
+  sceneLines(tower, ['M15 135l145 20 145-20M20 104l140 20 140-20M160 18v130']);
+  tower.append(controls);
+  const status = demoNode(tower, 'p', 'scene-status');
+  return index => {
+    tower.dataset.layer = index;
+    status.textContent = ['Entrada da aplicação', 'Integrações e tarefas', 'Persistência', 'Restauração'][index];
+  };
+}
+
+function roadmap(stage, controls) {
+  const track = demoNode(stage, 'div', 'strategy-track');
+  sceneLines(track, ['M38 130Q93 130 148 84T285 25', 'M147 85Q208 120 285 104']);
+  const note = demoNode(track, 'div', 'strategy-note');
+  demoNode(note, 'span', '', 'ROTEIRO DA DECISÃO');
+  const status = demoNode(note, 'strong', '');
   stage.append(controls);
-  return index => { stage.dataset.step = index; };
+  return index => {
+    track.dataset.milestone = index;
+    status.textContent = ['Entender o contexto', 'Comparar alternativas', 'Escolher um caminho'][index];
+  };
 }
 
 const arrange = {
-  studio, console: consoleDemo, mobile: phone, network: topology, flow: topology,
-  exchange, analytics, stack: topology, roadmap: topology,
+  studio, console: consoleDemo, mobile: phone, network, flow,
+  exchange, analytics, stack: cloud, roadmap,
 };
 
 export function demonstration(parent, data) {

@@ -254,7 +254,7 @@ function render({ navigate = false } = {}) {
     mount.className = 'service-mount';
     mount.dataset.service = solution.slug;
     page.classList.add('service-page-shell');
-    import('/service-pages.js?v=46').then(({ renderService }) => {
+    import('/service-pages.js?v=47').then(({ renderService }) => {
       if (mount.isConnected) {
         renderService(mount, solution);
         restoreContactOrigin();
@@ -362,7 +362,7 @@ siteContent.then(data => {
   const footer = document.querySelector('footer');
   contactLinks(footer, data);
   updateCommercialChannels(footer, data);
-  updateCommercialChannels(home, data);
+  updateCommercialChannels(home.querySelector('#vamos-conversar'), data);
   const header = menu.querySelector('.nav-cta');
   header?.setAttribute('aria-haspopup', 'dialog');
   header?.addEventListener('click', event => {
@@ -386,6 +386,11 @@ request('cms/pages').then(data => {
     const cta = layouts.inicio.bindings.links.find(link => link.key === key + '.href')?.anchor;
     const text = layouts.inicio.bindings.fields.find(field => field.semantic === key + '.label');
     const semantic = data.inicio?.semantic_content ?? {};
+    const options = document.querySelector('#hero-contact-options');
+    if (options && (destinations.email || destinations.instagram)) {
+      options.hidden = false;
+      connectContactAction(options, destinations, 'options');
+    }
     if (cta?.getAttribute('href') === '#vamos-conversar' && text?.node.textContent === text.source &&
       !Object.hasOwn(semantic, key + '.href') && !Object.hasOwn(semantic, key + '.label')) {
       if (destinations.whatsapp) {

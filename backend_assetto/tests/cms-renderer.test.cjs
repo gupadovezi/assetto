@@ -72,7 +72,7 @@ test('commercial destinations use configured channels and an editable service me
   );
   const solution = { slug: 'aplicativos', title: 'Aplicativos' };
   const emailOnly = destinations({ email: 'teste@example.com', phone: '' }, solution);
-  assert.equal(emailOnly.whatsapp, null);
+  assert.equal(new URL(emailOnly.whatsapp).pathname, '/5511972915771');
   assert.equal(emailOnly.instagram, null);
   assert.match(emailOnly.email, /^mailto:teste@example\.com\?subject=Aplicativos&body=/);
   const configured = destinations(
@@ -80,7 +80,7 @@ test('commercial destinations use configured channels and an editable service me
   );
   const whatsapp = new URL(configured.whatsapp);
   assert.equal(whatsapp.origin + whatsapp.pathname, 'https://wa.me/5511912345678');
-  assert.match(whatsapp.searchParams.get('text'), /desenvolvimento de um aplicativo/);
+  assert.match(whatsapp.searchParams.get('text'), /sobre um aplicativo/);
   assert.equal(configured.instagram, 'https://www.instagram.com/example/');
 });
 

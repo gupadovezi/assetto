@@ -33,7 +33,7 @@ A nova homepage vem antes do editor visual. A futura prévia usará o renderizad
 
 ## Comunicação comercial
 
-Priorize WhatsApp quando houver telefone comercial válido em **Comunicação → Canais de atendimento** no painel. A ação confirma a saída antes de abrir o WhatsApp em outra aba, com mensagem editável. **Outras opções de contato** reúne e-mail e Instagram, conforme a configuração, e é a ação principal quando o WhatsApp está indisponível. O e-mail abre diretamente com `mailto:`. O Instagram aparece quando `PUBLIC_INSTAGRAM_URL` na Vercel contém a URL HTTPS de um perfil institucional. Os modais e formulários internos oferecem Voltar, X e Escape com restauração de foco e rolagem. CRM e chat interno ficam fora desta fase.
+Use **Conversar pelo WhatsApp** como ação principal. O telefone comercial válido em **Comunicação → Canais de atendimento** no painel tem prioridade sobre o número provisório fornecido pela equipe. A confirmação antecede a abertura do WhatsApp em outra aba, com mensagem editável por serviço. **Outras opções de contato** é a ação secundária e reúne e-mail e Instagram conforme a configuração. O e-mail abre diretamente com `mailto:`. O Instagram aparece quando `PUBLIC_INSTAGRAM_URL` na Vercel contém a URL HTTPS de um perfil institucional. Os modais e formulários internos oferecem Voltar, X e Escape com restauração de foco e rolagem.
 
 A apresentação institucional usa a [copy aprovada](BRAND_AND_COPY.md). Preserve a privacidade dos fundadores e use apenas dados e resultados verificáveis.
 

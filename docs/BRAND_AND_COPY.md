@@ -256,7 +256,7 @@ Conte o que você está imaginando, o que precisa melhorar ou o que ainda não c
 
 A Etapa 4.1 apresenta o catálogo com o título **Da presença digital à inteligência que conecta toda a sua operação.** O catálogo e as páginas individuais contextualizam os canais conforme a configuração disponível. A [copy implementada](../backend_assetto/public/service-copy.js) é a fonte de publicação. As propostas iniciais de `docs/SERVICE_COPY_REVIEW.md` serviram de base editorial.
 
-Usar **Conversar pelo WhatsApp** como ação principal quando houver número comercial válido. A confirmação antecede a abertura do WhatsApp. **Outras opções de contato** reúne e-mail direto e Instagram institucional, conforme a configuração. Enquanto o WhatsApp está indisponível, o visitante pode usar o e-mail nesse mesmo modal. Os formulários permanecem disponíveis por suas rotas existentes.
+Exibir **Conversar pelo WhatsApp** como ação principal e **Outras opções de contato** como ação secundária na homepage, no catálogo e nas páginas individuais. A confirmação antecede a abertura do WhatsApp, com texto contextual por serviço. O número comercial configurado substitui automaticamente o provisório fornecido pela equipe. As outras opções reúnem e-mail direto e Instagram institucional, conforme a configuração. Os formulários permanecem disponíveis por suas rotas existentes.
 
 ## Páginas individuais e demonstrações
 
@@ -275,5 +275,7 @@ Usar **Conversar pelo WhatsApp** como ação principal quando houver número com
 As demonstrações são originais em HTML, CSS e JavaScript. Os estados são acionados pelo visitante e acompanhados por descrição textual. A revisão visual e comercial acontece após a publicação.
 
 Os controles integram-se à ilustração de cada página, com seletores de dispositivo, navegação lateral, controles de smartphone, nós de IA, etapas de fluxo, barramento de integração, seletores do gráfico, camadas de Cloud e marcos de consultoria. Respeitar a preferência de movimento reduzido.
+
+Os recortes do navegador, a fila operacional, os widgets de app, as conexões SVG, os pacotes de integração, os gráficos com estados de transformação, as camadas de Cloud e os caminhos de decisão substituem os painéis demonstrativos genéricos. Os cards de possibilidades e a copy comercial são independentes dessas cenas.
 
 As páginas individuais apresentam contato no início e no encerramento. Os cards de possibilidades vêm logo depois da primeira demonstração. Os argumentos, os diferenciais e os demais elementos visuais completam a narrativa entre as possibilidades e o encerramento.

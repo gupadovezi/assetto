@@ -111,6 +111,7 @@ if (catalogRoute || location.pathname.startsWith('/solucoes/')) {
 }
 
 if (catalogRoute) {
+  commercialLinks(document.querySelector('#catalog-contact-actions'));
   home.hidden = true;
   page.hidden = true;
   catalogPage.hidden = false;

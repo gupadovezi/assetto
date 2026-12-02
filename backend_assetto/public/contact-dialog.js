@@ -3,15 +3,28 @@ const contactIconPaths = {
   instagram: 'M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5z M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M17.5 6.5h.1',
 };
 
+const provisionalWhatsApp = 'https://wa.me/5511972915771';
+const serviceContactTopics = {
+  sites: 'um projeto de site ou experiência digital',
+  sistemas: 'um sistema personalizado',
+  aplicativos: 'um aplicativo',
+  ia: 'uma solução com inteligência artificial',
+  automacao: 'automação de processos',
+  integracoes: 'integrações e APIs',
+  dados: 'engenharia e análise de dados',
+  cloud: 'cloud e infraestrutura',
+  consultoria: 'consultoria tecnológica',
+};
+
 function contactDestinations(data, solution) {
   const subject = solution?.title;
-  const context = solution?.slug === 'aplicativos' ? 'o desenvolvimento de um aplicativo'
-    : subject?.replace(/^[A-ZÀ-Ú](?=[a-zà-ú])/, letter => letter.toLowerCase());
+  const context = Object.hasOwn(serviceContactTopics, solution?.slug)
+    ? serviceContactTopics[solution.slug] : 'um projeto';
   const message = encodeURIComponent('Olá! Conheci a ASSETTO pelo site e gostaria de conversar sobre ' +
-    (context || 'um projeto') + '.');
-  const whatsapp = whatsappDestination(data.phone);
+    context + '.');
+  const whatsapp = whatsappDestination(data.phone) || provisionalWhatsApp;
   return {
-    whatsapp: whatsapp ? whatsapp + '?text=' + message : null,
+    whatsapp: whatsapp + '?text=' + message,
     email: data.email ? 'mailto:' + data.email +
       (subject ? '?subject=' + encodeURIComponent(subject) + '&body=' + message : '') : null,
     instagram: data.instagram || null,
@@ -79,7 +92,7 @@ function showCommercialDialog(mode, destinations, opener) {
   actions.replaceChildren();
   if (mode === 'whatsapp' && destinations.whatsapp) {
     title.textContent = 'Vamos conversar pelo WhatsApp?';
-    description.textContent = 'Você será redirecionado ao WhatsApp da ASSETTO para iniciar uma conversa sobre seu projeto.';
+    description.textContent = 'Você será redirecionado ao WhatsApp para iniciar uma conversa sobre seu projeto.';
     const open = document.createElement('a');
     open.className = 'public-button primary whatsapp-action';
     open.href = destinations.whatsapp;

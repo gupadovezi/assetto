@@ -97,3 +97,12 @@ Etapa 4.1 — Demonstrativos e diálogos de contato
 - Referência de reversão: 49da77a26b9b9e9e1652005e79a800ed49b95e02, deployment dpl_21gqxFQQNrnNbvSkSHEnCtgohTFQ.
 - Controles específicos nas nove demonstrações e diálogos reutilizados na homepage, catálogo e serviços. O WhatsApp tem confirmação antes da saída. E-mail abre pelo link direto e Instagram aparece quando configurado. Voltar, X e Escape devolvem foco e rolagem. As rotas de formulários, CMS, copies e cards aprovados foram preservados.
 - Configuração: telefone comercial em Comunicação → Canais de atendimento no painel e URL HTTPS do perfil institucional na variável PUBLIC_INSTAGRAM_URL da Vercel. Sem os dois canais configurados, Outras opções de contato mantém o e-mail disponível. Nenhum número ou perfil foi adicionado à produção.
+- Produção confirmada em e7f24c13637a2e258137d8ed56fb09faf1fec550, deployment dpl_7x3nu9hELugnD74xm47WCatCDa46. Chrome conferiu os nove demonstrativos em 1440, 768, 390 e 360 px, com interação por teclado, toque e movimento reduzido. O modal de e-mail foi validado em produção. Confirmação, cancelamento, WhatsApp contextual e Instagram foram validados com configuração descartável, sem navegação externa ou envio de mensagens. Os retornos públicos do CMS e dos canais permaneceram idênticos e as rotas administrativas responderam 401 sem sessão.
+- Ruff, mypy, 64 testes Python (89% de cobertura), 8 testes JavaScript e sintaxe aprovados. A equipe vai revisar no domínio oficial antes de encerrar a Etapa 4.1.
+
+Etapa 4.1 — CTA provisório e cenas dos serviços
+
+- Base oficial para reversão: e7f24c13637a2e258137d8ed56fb09faf1fec550, deployment dpl_7x3nu9hELugnD74xm47WCatCDa46.
+- Homepage, catálogo e serviços exibem o WhatsApp como ação principal e Outras opções de contato como alternativa. O número provisório fornecido pela equipe é usado no site público quando não houver telefone comercial válido cadastrado. O telefone do painel tem prioridade. O modal mantém confirmação e mensagens específicas. E-mail é direto e Instagram aparece apenas quando configurado.
+- Substituídos os nove demonstrativos com cenas específicas e controles nativos. Cards de possibilidades, texto comercial, rotas e CMS preservados. Chrome validou as nove cenas em 1440, 1280, 768, 390 e 360 px, estados por teclado, confirmação e cancelamento, foco, rolagem e movimento reduzido. Nenhuma mensagem enviada.
+- Ruff, mypy, 64 testes Python com 89% de cobertura, 8 testes JavaScript e sintaxe aprovados. Próxima tarefa: revisão final da equipe pelo site oficial.

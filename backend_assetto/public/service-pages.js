@@ -1,5 +1,5 @@
 import { serviceCopy } from './service-copy.js?v=43';
-import { demonstration } from './service-demos.js?v=46';
+import { demonstration } from './service-demos.js?v=47';
 
 function add(parent, tag, value, name, field) {
   const node = element(tag, value, parent);
