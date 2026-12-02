@@ -147,6 +147,8 @@ form button:disabled { opacity: .65; cursor: wait; }
 .footer-grid ul { padding: 0; margin: 0; list-style: none; line-height: 1.8; }
 .footer-legal { margin: 1.5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--public-line); font-size: .88rem; }
 @media (max-width: 920px) {
+  .public-nav { gap: .9rem; }
+  .public-nav a { font-size: .9rem; white-space: nowrap; }
   .hero-layout { grid-template-columns: 1fr minmax(0, .83fr); min-height: 0; }
   .solution-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
