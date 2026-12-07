@@ -47,8 +47,11 @@ separadas por vírgulas e sem caminho ou barra final. Na mesma origem, deixe a l
 Na Vercel, use `backend_assetto` como diretório raiz do projeto FastAPI.
 O frontend pode encaminhar `/api/:path*` para a origem desse projeto.
 
-O e-mail exibido no site é editável no painel. O destinatário das notificações
-é definido por `NOTIFY_TO_EMAIL` no servidor.
+O e-mail e o telefone exibidos no site são editáveis no painel (`GET`/`PUT /api/site`).
+O destinatário das notificações é `NOTIFY_TO_EMAIL`. O Instagram público vem de
+`PUBLIC_INSTAGRAM_URL` (URL HTTPS de perfil institucional). A variável é lida em
+`app/config.py` e em `GET /api/site`, mas não está em `.env.example`.
+`DATABASE_URL` e `POSTGRES_URL` apontam para o mesmo campo.
 
 ### Piloto do CMS
 
@@ -114,7 +117,8 @@ make format
 ```
 
 O workflow na raiz, `.github/workflows/ci.yml`, roda os mesmos checks em push e
-pull request que alterem `backend_assetto/` ou o próprio workflow.
+pull request que alterem `backend_assetto/` ou o próprio workflow. Os testes
+JavaScript (`node --test tests/cms-renderer.test.cjs`) não entram nesse workflow.
 
 ## Endpoints principais
 
@@ -125,13 +129,39 @@ pull request que alterem `backend_assetto/` ou o próprio workflow.
 | Agendar conversa | `POST /api/booking` | pública |
 | Agendar conversa (listar) | `GET /api/booking` | admin |
 | Blog (público) | `GET /api/blog`, `GET /api/blog/{slug}` | pública |
-| Blog (CMS) | `POST/PATCH/DELETE /api/blog/admin/...` | admin |
+| Blog (CMS) | `GET /api/blog/admin/all`, `POST /api/blog/admin`, `PATCH/DELETE /api/blog/admin/{id}` | admin |
 | Cases (público) | `GET /api/cases`, `GET /api/cases/{slug}` | pública |
-| Cases (CMS) | `POST/PATCH/DELETE /api/cases/admin/...` | admin |
+| Cases (CMS) | `GET /api/cases/admin/all`, `POST /api/cases/admin`, `PATCH/DELETE /api/cases/admin/{id}` | admin |
+| CMS (leitura) | `GET /api/cms/schema`, `GET /api/cms/pages`, `GET /api/cms/images/{id}` | pública |
+| CMS (páginas) | `GET /api/cms/admin/pages`, `PUT /api/cms/admin/pages/{slug}`, `POST /api/cms/admin/pages/{slug}/unpublish` | admin |
+| CMS (imagens) | `POST /api/cms/admin/images` | admin |
+| CMS (artigos) | `GET/PUT /api/cms/admin/article-drafts/{kind}/...`, `PUT /api/cms/admin/article-publications/{kind}/{id}` | admin |
+| Site | `GET /api/site` | pública |
+| Site (editar) | `PUT /api/site` | admin |
+| Auth (entrada) | `POST /api/admin-auth/login`, `POST /api/admin-auth/recover` | pública |
+| Auth (sessão) | `GET /api/admin-auth/me`, `PUT /api/admin-auth/password`, `PUT /api/admin-auth/email` | Bearer |
+| Convite | `POST /api/admin-auth/invite` | Bearer, só `owner` |
 | Health | `GET /health` | pública |
 
-Em produção, endpoints administrativos exigem `Authorization: Bearer <token>`
-de uma conta Supabase com papel administrativo.
+`kind` nos rascunhos de artigo é `blog` ou `cases`. Em produção, rotas
+administrativas exigem `Authorization: Bearer <token>` de uma conta Supabase
+com `assetto_role` `owner` ou `admin`.
+
+### Problemas comuns
+
+- **503** `Banco de dados indisponível.`: o handler em `app/main.py` captura
+  `OperationalError`. `GET /health` não abre sessão no banco e pode responder
+  200 mesmo com Postgres fora. Confira `DATABASE_URL` / `POSTGRES_URL`.
+- **401** no painel ou nas rotas admin: falta Bearer de conta administrativa, ou
+  `X-Admin-Api-Key` fora das condições de desenvolvimento (`ENVIRONMENT=development`,
+  fora da Vercel, chave ≥ 32 caracteres e diferente do valor de exemplo antigo).
+- **403** em `POST /api/admin-auth/invite`: somente `owner` convida novas contas
+  (`Somente o administrador geral pode convidar.`). Conta autenticada sem
+  `assetto_role` também recebe 403.
+- **Upload de imagem**: `POST /api/cms/admin/images` aceita PNG, JPEG ou WebP
+  até 2 MB (`415` tipo inválido, `413` acima do limite).
+- **Campos semânticos**: `semantic_content` e `layout_enabled` só na página
+  `inicio`. Nas demais, `PUT /api/cms/admin/pages/{slug}` responde `422`.
 
 ## Decisões de escopo
 
