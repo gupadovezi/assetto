@@ -1,6 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "fastapi",
+  "functions": {
+    "app/server.py": {
+      "includeFiles": "public/{index.html,service-pages.js,service-copy.js,service-demos.js,service-illustrations.js}"
+    }
+  },
   "rewrites": [
     { "source": "/", "destination": "/index.html" },
     { "source": "/solucoes", "destination": "/index.html" },
