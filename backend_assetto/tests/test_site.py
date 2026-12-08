@@ -10,7 +10,10 @@ def test_admin_can_publish_site_settings(client, admin_headers):
     assert client.get("/api/site").json()["phone"] == ""
     assert client.put("/api/site", json=payload).status_code == 401
     assert client.put("/api/site", json=payload, headers=admin_headers).status_code == 200
-    assert client.get("/api/site").json() == payload
+    public = client.get("/api/site").json()
+    assert {key: public[key] for key in payload} == payload
+    assert public["channels"]["email"] == payload["email"]
+    assert public["channels"]["whatsapp_number"] == "912345678"
 
 
 def test_public_instagram_only_when_configured_with_instagram_profile(client, monkeypatch):

@@ -10,7 +10,8 @@
 | 4.1 · Navegação, catálogo e serviços | Aprovada visualmente | Site público congelado durante a etapa administrativa. |
 | 5.1 · Autenticação e organização administrativa | Publicada, login real confirmado pela equipe | Inventário em ordem de renderização, campos semânticos e legados, navegação por página e estados de rascunho e publicação. O diagnóstico está em `RETOMAR-ASSETTO.txt`. |
 | 5.2 · Prévia real e responsiva | Para revisão | Onze páginas com o renderizador público, modos desktop, tablet e celular, escala, expansão, navegação por seção e rascunho isolado. |
-| 5.3 · Edição visual integrada | Aguardando revisão da 5.2 | Seleção contextual na página e expansão incremental dos vínculos semânticos. |
+| 5.2.1 · Cobertura da prévia e canais comerciais | Para revisão | Componentes compartilhados, páginas existentes e administração dos quatro canais com rascunho e publicação. |
+| 5.3 · Edição visual integrada | Aguardando revisão da 5.2.1 | Seleção contextual na página e expansão incremental dos vínculos semânticos. |
 | Evolução do editor | Planejada | Seleção visual, visibilidade, ordenação permitida, histórico e proteção contra edições concorrentes. |
 | 6 · Biblioteca de mídia | Pendente | Catálogo, reutilização e privacidade de mídia. |
 | 7 · Canais de comunicação | Pendente | Administração de canais, destinos e mensagens. |

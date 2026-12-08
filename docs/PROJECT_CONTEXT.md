@@ -33,7 +33,7 @@ A nova homepage vem antes do editor visual. A futura prévia usará o renderizad
 
 ## Comunicação comercial
 
-Use **Conversar pelo WhatsApp** como ação principal. O telefone comercial válido em **Comunicação → Canais de atendimento** no painel tem prioridade sobre o número provisório fornecido pela equipe. A confirmação antecede a abertura do WhatsApp em outra aba, com mensagem editável por serviço. **Outras opções de contato** é a ação secundária e reúne e-mail e Instagram conforme a configuração. O e-mail abre diretamente com `mailto:`. O Instagram aparece quando `PUBLIC_INSTAGRAM_URL` na Vercel contém a URL HTTPS de um perfil institucional. Os modais e formulários internos oferecem Voltar, X e Escape com restauração de foco e rolagem.
+Use **Conversar pelo WhatsApp** como ação principal quando o canal estiver ativo. A confirmação antecede sua abertura em outra aba com mensagem contextual. **Outras opções de contato** reúne e-mail e Instagram conforme a publicação em **Comunicação → Canais de atendimento**. O e-mail abre diretamente com `mailto:`. O Instagram ativo sem perfil exibe **Em breve**. Os modais e formulários internos oferecem Voltar, X e Escape com restauração de foco e rolagem.
 
 A apresentação institucional usa a [copy aprovada](BRAND_AND_COPY.md). Preserve a privacidade dos fundadores e use apenas dados e resultados verificáveis.
 
@@ -59,4 +59,14 @@ A sessão administrativa usa token em memória, com validação pelo servidor e 
 
 O painel abre o mesmo documento e renderizadores públicos em um iframe com origem opaca. O documento da prévia contém somente os arquivos públicos e o adaptador do iframe. O adaptador abre um canal privado com a janela do painel, vinculado à instância do iframe. A política da prévia proíbe conexões diretas à API, envio de formulários e enquadramento por outra origem. O painel conserva o token e valida sessão e papel antes de transferir o rascunho selecionado. Imagens de rascunho são lidas pela API administrativa, enquanto o endpoint público exige referência em uma publicação vigente.
 
-As onze páginas têm modos de 1440, 768 e 390 px. A escala atua sobre a apresentação sem alterar a largura do iframe. O painel oferece expansão com saída por Escape e navegação por seção usando identificadores estáveis. Versões gerenciadas pelo CMS podem apresentar uma estrutura diferente da versão padrão. O painel informa se uma seção está ausente na versão escolhida. Rascunhos locais entram na prévia ao escolher Rascunho ou usar Atualizar prévia. A ação de publicar continua separada. A Etapa 5.3 depende de revisão desta entrega.
+As prévias têm modos de 1440, 768 e 390 px. A escala atua sobre a apresentação sem alterar a largura do iframe. O painel oferece expansão com saída por Escape e navegação por seção usando identificadores estáveis. Versões gerenciadas pelo CMS podem apresentar uma estrutura diferente da versão padrão. O painel informa se uma seção está ausente na versão escolhida. Rascunhos locais entram na prévia ao escolher Rascunho ou usar Atualizar prévia. A ação de publicar continua separada.
+
+A Etapa 5.2.1 acrescenta cabeçalho e mega menu, rodapé, Sobre nós, Setores, Contato, Agendamento, listagens de Blog e Cases, e páginas já salvas no CMS. O iframe usa os renderizadores existentes. Blog e newsletter continuam fora da navegação pública. As prévias de Blog e Cases mostram as listagens com itens publicados. Edição de artigo, inscrições de newsletter e uma página ainda sem endereço salvo ficam fora da cobertura atual.
+
+### Configuração dos canais comerciais
+
+O painel usa Comunicação → Canais de atendimento para WhatsApp, e-mail, Instagram e formulário. Os campos configuráveis e os estados de atividade são gravados separadamente como rascunho e publicação em um registro reservado de `managed_pages`. O registro fica fora das listagens do CMS e não exige migration. A API pública fornece somente a projeção publicada e exclui o destinatário interno de notificações.
+
+A publicação central tem precedência sobre e-mail e telefone legados, a variável de Instagram e os valores padrão. Antes da primeira publicação, esses valores existentes continuam vigentes, inclusive o WhatsApp provisório na ausência de cadastro. Uma desativação publicada prevalece sobre qualquer fallback. A nova configuração entra em uso nas novas leituras do site. A mensagem de WhatsApp usa o marcador literal `{servico}` para preservar o contexto. O encaminhamento de solicitações usa o provedor de notificações existente quando configurado.
+
+A prévia em modo Rascunho aplica os canais salvos após validar a sessão administrativa. Conferir destinos mostra URLs e estados, e os controles comerciais da prévia continuam dentro do iframe. A Etapa 5.3 depende de revisão desta entrega.

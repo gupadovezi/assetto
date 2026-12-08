@@ -36,12 +36,25 @@ function sectionsForPage(route, fields, schema) {
     return [['Apresentação', code, 'service.hero'], ...middle, ['Encerramento', code, 'service.closing']];
   }
   if (route === 'cabecalho-site') return [
-    ['Cabeçalho', fields.length ? legacy : code], ['Mega menu', component],
+    ['Cabeçalho', fields.length ? legacy : code, 'shared.header'], ['Mega menu', component, 'shared.mega'],
   ];
   if (route === 'rodape-site') return [
-    ['Rodapé', fields.length ? legacy : code],
-    ['Canais comerciais', 'E-mail e telefone em Canais de atendimento. Instagram na configuração do servidor.'],
+    ['Rodapé', fields.length ? legacy : code, 'shared.footer'],
+    ['Canais comerciais', 'Configuração em Comunicação → Canais de atendimento.', 'shared.channels'],
   ];
+  if (route === 'site.canais') return [
+    ['Cabeçalho', component, 'shared.header'], ['Rodapé', component, 'shared.footer'],
+  ];
+  if (['contato', 'agendar'].includes(route)) return [
+    ['Conteúdo', 'Conteúdo publicado ou página padrão.', 'page.content'],
+    ['Formulário', component, 'page.form'],
+  ];
+  if (['blog', 'cases'].includes(route)) {
+    return [['Listagem', 'Exibe os itens publicados da coleção.', 'page.content']];
+  }
+  if (['sobre', 'setores'].includes(route) || Object.hasOwn(entries, route)) {
+    return [['Conteúdo', 'Página padrão ou blocos do CMS.', 'page.content']];
+  }
   return [];
 }
 

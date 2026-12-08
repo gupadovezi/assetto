@@ -72,7 +72,7 @@ test('commercial destinations use configured channels and an editable service me
   );
   const solution = { slug: 'aplicativos', title: 'Aplicativos' };
   const emailOnly = destinations({ email: 'teste@example.com', phone: '' }, solution);
-  assert.equal(new URL(emailOnly.whatsapp).pathname, '/5511972915771');
+  assert.equal(emailOnly.whatsapp, null);
   assert.equal(emailOnly.instagram, null);
   assert.match(emailOnly.email, /^mailto:teste@example\.com\?subject=Aplicativos&body=/);
   const configured = destinations(
@@ -82,6 +82,19 @@ test('commercial destinations use configured channels and an editable service me
   assert.equal(whatsapp.origin + whatsapp.pathname, 'https://wa.me/5511912345678');
   assert.match(whatsapp.searchParams.get('text'), /sobre um aplicativo/);
   assert.equal(configured.instagram, 'https://www.instagram.com/example/');
+  const current = destinations({ phone: '+55 (11) 91234-5678', instagram: 'https://instagram.com/legacy',
+    channels: {
+      whatsapp_enabled: true, whatsapp_country: '55', whatsapp_area: '12', whatsapp_number: '912345678',
+      whatsapp_message: 'Quero saber sobre {servico}.', email_enabled: true, email: 'hello+site@example.com',
+      email_subject: 'Assunto padrão', instagram_enabled: false,
+    },
+  }, solution);
+  assert.equal(new URL(current.whatsapp).pathname, '/5512912345678');
+  assert.equal(new URL(current.whatsapp).searchParams.get('text'), 'Quero saber sobre um aplicativo.');
+  assert.match(current.email, /^mailto:hello%2Bsite@example\.com\?subject=Assunto%20padr%C3%A3o/);
+  assert.equal(current.instagram, null);
+  assert.equal(current.instagramEnabled, false);
+  assert.equal(destinations({ phone: '+55 (11) 91234-5678', channels: { whatsapp_enabled: false } }).whatsapp, null);
 });
 
 test('semantic, legacy and HTML apply in order while repeated text remains independent', () => {

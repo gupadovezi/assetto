@@ -3,7 +3,6 @@ const contactIconPaths = {
   instagram: 'M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5z M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M17.5 6.5h.1',
 };
 
-const provisionalWhatsApp = 'https://wa.me/5511972915771';
 const serviceContactTopics = {
   sites: 'um projeto de site ou experiência digital',
   sistemas: 'um sistema personalizado',
@@ -17,17 +16,26 @@ const serviceContactTopics = {
 };
 
 function contactDestinations(data, solution) {
-  const subject = solution?.title;
+  const channels = data.channels;
+  const subject = channels?.email_subject || solution?.title;
   const context = Object.hasOwn(serviceContactTopics, solution?.slug)
     ? serviceContactTopics[solution.slug] : 'um projeto';
-  const message = encodeURIComponent('Olá! Conheci a ASSETTO pelo site e gostaria de conversar sobre ' +
-    context + '.');
-  const whatsapp = whatsappDestination(data.phone) || provisionalWhatsApp;
+  const overrides = channels?.whatsapp_service_messages;
+  const serviceMessage = overrides && Object.hasOwn(overrides, solution?.slug) ? overrides[solution.slug] : null;
+  const message = encodeURIComponent((serviceMessage || channels?.whatsapp_message ||
+    'Olá! Conheci a ASSETTO pelo site e gostaria de conversar sobre {servico}.').replaceAll('{servico}', context));
+  const whatsapp = channels
+    ? (channels.whatsapp_enabled ? 'https://wa.me/' +
+      channels.whatsapp_country + channels.whatsapp_area + channels.whatsapp_number : null)
+    : whatsappDestination(data.phone);
+  const email = channels ? (channels.email_enabled ? channels.email : null) : data.email;
+  const instagramEnabled = channels?.instagram_enabled ?? true;
   return {
-    whatsapp: whatsapp + '?text=' + message,
-    email: data.email ? 'mailto:' + data.email +
-      (subject ? '?subject=' + encodeURIComponent(subject) + '&body=' + message : '') : null,
-    instagram: data.instagram || null,
+    whatsapp: whatsapp ? whatsapp + '?text=' + message : null,
+    email: email ? 'mailto:' + encodeURIComponent(email).replace('%40', '@') +
+      (subject ? '?subject=' + encodeURIComponent(subject) + (solution ? '&body=' + message : '') : '') : null,
+    instagram: instagramEnabled ? (channels ? channels.instagram_url : data.instagram) || null : null,
+    instagramEnabled,
   };
 }
 
@@ -115,8 +123,10 @@ function showCommercialDialog(mode, destinations, opener) {
     description.textContent = 'Escolha o canal mais confortável para você.';
     if (destinations.email) contactOption(actions, destinations.email, 'E-mail',
       'Abre seu aplicativo de e-mail.', 'email');
-    contactOption(actions, destinations.instagram, 'Instagram',
-      destinations.instagram ? 'Abre o perfil institucional da ASSETTO.' : 'Em breve', 'instagram');
+    if (destinations.instagramEnabled !== false) {
+      contactOption(actions, destinations.instagram, 'Instagram',
+        destinations.instagram ? 'Abre o perfil institucional da ASSETTO.' : 'Em breve', 'instagram');
+    }
   }
   dialog.showModal();
   title.focus({ preventScroll: true });

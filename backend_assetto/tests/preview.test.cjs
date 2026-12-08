@@ -10,16 +10,31 @@ const controls = { addEventListener() {} };
 const preview = vm.runInNewContext(
   read('content.js') + '\n' + read('admin/page-sections.js') + '\n' + read('admin/preview.js') +
   '\n({ pathForPreview, applyPreviewDraft, sectionsForPage })',
-  { document: { querySelector: () => controls, addEventListener() {} }, ResizeObserver: class { observe() {} } },
+  {
+    document: { querySelector: () => controls, addEventListener() {} },
+    ResizeObserver: class { observe() {} },
+    entries: { 'pagina-do-cms': {} },
+  },
 );
 
-test('only the eleven public routes are offered as previews', () => {
+test('the eleven original previews remain available alongside existing CMS routes', () => {
   const slugs = ['sites', 'sistemas', 'aplicativos', 'ia', 'automacao', 'integracoes', 'dados', 'cloud', 'consultoria'];
   const routes = ['inicio', 'site.catalogo', ...slugs.map(slug => 'servico-' + slug)];
   assert.deepEqual(routes.map(preview.pathForPreview), ['/', '/solucoes', ...slugs.map(slug => '/solucoes/' + slug)]);
-  for (const route of ['conta', 'contato', 'servico-unknown', '../admin', 'toString']) {
+  for (const route of ['conta', 'servico-unknown', '../admin', 'toString', 'pagina-inexistente']) {
     assert.equal(preview.pathForPreview(route), null);
   }
+  for (const route of ['sobre', 'setores', 'contato', 'agendar', 'blog', 'cases']) {
+    assert.equal(preview.pathForPreview(route), '/#' + route);
+  }
+  assert.equal(preview.pathForPreview('pagina-do-cms'), '/#pagina/pagina-do-cms');
+  assert.equal(preview.pathForPreview('rodape-site'), '/');
+  assert.equal(preview.pathForPreview('cabecalho-site'), '/');
+  assert.equal(preview.pathForPreview('site.canais'), '/');
+  assert.deepEqual(Array.from(preview.sectionsForPage('cabecalho-site', [], null), row => row[2]),
+    ['shared.header', 'shared.mega']);
+  assert.deepEqual(Array.from(preview.sectionsForPage('rodape-site', [], null), row => row[2]),
+    ['shared.footer', 'shared.channels']);
 });
 
 test('semantic and legacy draft values inherit unrelated published values', () => {

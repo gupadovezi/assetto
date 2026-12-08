@@ -18,10 +18,13 @@ let previewWidth = 1440;
 let previewInert = [];
 
 function pathForPreview(route) {
-  if (route === 'inicio') return '/';
+  if (['inicio', 'cabecalho-site', 'rodape-site', 'site.canais'].includes(route)) return '/';
   if (route === 'site.catalogo') return '/solucoes';
+  if (['sobre', 'setores', 'contato', 'agendar', 'blog', 'cases'].includes(route)) return '/#' + route;
   const service = solutionCatalog.find(item => route === 'servico-' + item.slug);
-  return service ? '/solucoes/' + service.slug : null;
+  if (service) return '/solucoes/' + service.slug;
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(route) && Object.hasOwn(entries, route)
+    ? '/#pagina/' + route : null;
 }
 
 function scalePreview() {
@@ -110,20 +113,28 @@ async function refreshPreview() {
     }
     if (revision !== previewRevision) return;
     const draft = usingDraft && previewDraftFor(route);
-    const [pages, site, images] = await Promise.all([
+    const collectionKey = ['blog', 'cases'].includes(route) ? route : null;
+    const channels = usingDraft && channelDraftForPreview();
+    const [pages, site, images, collection] = await Promise.all([
       readPreviewSource('cms/pages'),
       readPreviewSource('site'),
       Promise.all([...new Set((draft?.blocks || []).map(block => block.image_id).filter(Boolean))]
         .map(async id => [id, await privateImage(id)])),
+      collectionKey ? readPreviewSource(collectionKey) : null,
     ]);
     if (revision !== previewRevision) return;
     if (draft) pages[route] = applyPreviewDraft(pages[route], draft);
+    if (channels) {
+      site.channels = channels;
+      site.channels_published = true;
+    }
     const frame = document.createElement('iframe');
     frame.title = 'Pré-visualização do site · ' + versionName;
     frame.setAttribute('sandbox', 'allow-scripts');
     frame.referrerPolicy = 'no-referrer';
-    const data = { type: 'content', path, pages, site, images };
-    const message = usingDraft && !draft ? 'Sem rascunho nesta página. Exibindo a versão publicada.' : versionName;
+    const data = { type: 'content', path, pages, site, images, collection };
+    const message = usingDraft && !draft && !channels
+      ? 'Sem rascunho nesta página. Exibindo a versão publicada.' : versionName;
     previewFrame = frame;
     function teardown() {
       window.removeEventListener('message', connect);
@@ -142,8 +153,10 @@ async function refreshPreview() {
         if (result.type === 'blocked') previewStatus.textContent = message + ' · Ação externa ou envio bloqueado na prévia.';
         if (result.type === 'navigate') {
           const service = solutionCatalog.find(item => result.path === '/solucoes/' + item.slug);
-          const destination = result.path === '/' ? 'inicio'
-            : result.path === '/solucoes' ? 'site.catalogo' : service && 'servico-' + service.slug;
+          const hashRoute = typeof result.path === 'string'
+            ? result.path.match(/^\/#(?:pagina\/)?([a-z0-9-]+)$/)?.[1] : null;
+          const destination = result.path === '/' ? 'inicio' : result.path === '/solucoes' ? 'site.catalogo'
+            : service ? 'servico-' + service.slug : hashRoute && pathForPreview(hashRoute) ? hashRoute : null;
           if (destination && !previewPanel.classList.contains('preview-expanded')) location.hash = destination;
           else if (destination) previewStatus.textContent = message + ' · Saia do modo expandido para trocar de página.';
         }
@@ -176,6 +189,10 @@ function openPagePreview(route) {
   previewPath = pathForPreview(route);
   if (!previewPath && previewPanel.classList.contains('preview-expanded')) expandPreview(false);
   previewPanel.hidden = !previewPath;
+  if (!previewSelections.has(route)) {
+    if (route === 'cabecalho-site') previewSelections.set(route, 'shared.header');
+    if (route === 'rodape-site' || route === 'site.canais') previewSelections.set(route, 'shared.footer');
+  }
   refreshPreview();
 }
 

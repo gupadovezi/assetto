@@ -4,6 +4,12 @@ const previewRuntime = (() => {
   const channel = new MessageChannel();
   const imageUrls = new Map();
   const selectors = {
+    'shared.header': '.public-header',
+    'shared.mega': '#solutions-menu',
+    'shared.footer': '.public-footer',
+    'shared.channels': '.footer-channels',
+    'page.content': '#content-page',
+    'page.form': '#content-page form[data-endpoint]',
     'catalog.hero': '[data-preview-section="catalog.hero"]',
     'catalog.cards': '[data-preview-section="catalog.cards"]',
     'catalog.closing': '[data-preview-section="catalog.closing"]',
@@ -35,7 +41,21 @@ const previewRuntime = (() => {
       textMap(page.layout_text) && textMap(page.semantic_content);
   }
 
+  function validChannels(value) {
+    return value == null || (object(value) && !Object.hasOwn(value, 'form_recipient') &&
+      ['whatsapp_enabled', 'email_enabled', 'instagram_enabled', 'form_enabled']
+        .every(key => typeof value[key] === 'boolean') &&
+      ['whatsapp_country', 'whatsapp_area', 'whatsapp_number'].every(key =>
+        typeof value[key] === 'string' && /^[0-9]{1,13}$/.test(value[key])) &&
+      typeof value.email === 'string' && typeof value.email_subject === 'string' &&
+      typeof value.whatsapp_message === 'string' && typeof value.form_label === 'string' &&
+      typeof value.instagram_url === 'string' && (!value.instagram_url ||
+        /^https:\/\/(?:www\.)?instagram\.com\/[A-Za-z0-9_.]{1,30}\/?$/.test(value.instagram_url)) &&
+      ['/#contato', '/#agendar'].includes(value.form_destination));
+  }
+
   const validPage = path === '/' ||
+    /^\/#(?:sobre|setores|contato|agendar|blog|cases|pagina\/[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(path || '') ||
     /^\/solucoes(?:\/(sites|sistemas|aplicativos|ia|automacao|integracoes|dados|cloud|consultoria))?$/.test(path || '');
   let receiveContent;
   const content = new Promise(resolve => { receiveContent = resolve; });
@@ -60,6 +80,14 @@ const previewRuntime = (() => {
     selected?.removeAttribute('data-preview-selected');
     selected = null;
     if (key === null) return;
+    if (key === 'shared.mega') {
+      const mobileMenu = document.querySelector('[data-action="toggleMenu"]');
+      if (mobileMenu?.getClientRects().length && mobileMenu.getAttribute('aria-expanded') === 'false') {
+        mobileMenu.click();
+      }
+      const toggle = document.querySelector('#solutions-toggle');
+      if (toggle?.getAttribute('aria-expanded') === 'false') toggle.click();
+    }
     function reveal() {
       selected = [...document.querySelectorAll(selectors[key])].find(node => node.getClientRects().length > 0);
       if (!selected) return false;
@@ -85,8 +113,12 @@ const previewRuntime = (() => {
         object(data.pages) && Object.values(data.pages).every(pageContent) &&
         object(data.site) && typeof data.site.email === 'string' &&
         typeof data.site.phone === 'string' && typeof data.site.about === 'string' &&
+        validChannels(data.site.channels) &&
         (data.site.instagram == null || (typeof data.site.instagram === 'string' &&
           /^https:\/\/(?:www\.)?instagram\.com\/[A-Za-z0-9_.]{1,30}\/?$/.test(data.site.instagram))) &&
+        (data.collection == null || (['/#blog', '/#cases'].includes(path) &&
+          Array.isArray(data.collection) && data.collection.every(item => object(item) &&
+            typeof item.title === 'string' && typeof item.slug === 'string'))) &&
         Array.isArray(data.images) && data.images.every(entry => Array.isArray(entry) && entry.length === 2 &&
           typeof entry[0] === 'string' && /^[0-9a-f]{32}$/.test(entry[0]) && entry[1] instanceof Blob &&
           /^image\/(png|jpeg|webp)$/.test(entry[1].type) && entry[1].size <= 2 * 1024 * 1024)) {
@@ -106,11 +138,12 @@ const previewRuntime = (() => {
     if (!anchor || event.defaultPrevented) return;
     event.preventDefault();
     const target = URL.parse(anchor.getAttribute('href'), parentOrigin + path);
-    if (target?.origin === parentOrigin && target.pathname === path && target.hash) {
+    if (target?.origin === parentOrigin && target.pathname === path.split('#')[0] &&
+        target.hash && document.getElementById(target.hash.slice(1))) {
       scrollToPreviewNode(document.getElementById(target.hash.slice(1)));
-    } else if (target?.origin === parentOrigin && !target.hash && !target.search &&
+    } else if (target?.origin === parentOrigin && !target.search &&
                (target.pathname === '/' || /^\/solucoes(?:\/[a-z-]+)?$/.test(target.pathname))) {
-      channel.port1.postMessage({ type: 'navigate', path: target.pathname });
+      channel.port1.postMessage({ type: 'navigate', path: target.pathname + target.hash });
     } else {
       channel.port1.postMessage({ type: 'blocked' });
     }
@@ -135,13 +168,18 @@ const previewRuntime = (() => {
     window.parent.postMessage({ type: 'assetto-preview-ready', path }, parentOrigin, [channel.port2]);
   }
   return {
-    path: validPage ? path : '/',
+    path: validPage ? path.split('#')[0] : '/',
+    fragment: validPage ? (path.split('#')[1] || '') : '',
+    returnToHome: () => channel.port1.postMessage({ type: 'navigate', path: '/' }),
     image: id => imageUrls.get(id) || '/api/cms/images/' + encodeURIComponent(id),
     async request(endpoint, options) {
-      if ((options?.method && options.method !== 'GET') || !['site', 'cms/pages'].includes(endpoint)) {
+      const isCollection = (endpoint === 'blog' || endpoint === 'cases') && path === '/#' + endpoint;
+      if ((options?.method && options.method !== 'GET') ||
+          (!isCollection && !['site', 'cms/pages'].includes(endpoint))) {
         throw new Error('Ação indisponível na prévia.');
       }
       const resolved = await content;
+      if (isCollection) return resolved.collection || [];
       return endpoint === 'site' ? resolved.site : resolved.pages;
     },
   };

@@ -6,6 +6,7 @@ from app.dependencies import require_admin
 from app.models.booking import BookingRequest
 from app.schemas.booking import BookingRequestCreate, BookingRequestOut, BookingRequestResponse
 from app.services.booking import get_scheduling_link
+from app.services.commercial import published_channels
 from app.services.email import send_notification_email
 
 router = APIRouter(prefix="/api/booking", tags=["booking"])
@@ -21,6 +22,7 @@ def create_booking_request(
     db.refresh(booking)
 
     notified = send_notification_email(
+        recipient=published_channels(db).form_recipient,
         subject=f"Nova solicitação de conversa: {booking.name}",
         body=(
             f"Nome: {booking.name}\n"

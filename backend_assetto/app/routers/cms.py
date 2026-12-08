@@ -16,6 +16,7 @@ from app.models.cms import ManagedPage, MediaImage
 from app.schemas.blog import BlogPostCreate
 from app.schemas.case_study import CaseStudyCreate
 from app.services.cms_content import HOME_PAGE, SCHEMA, add_semantic_content, valid_field_value
+from app.services.commercial import COMMERCIAL_KEY
 
 router = APIRouter(prefix="/api/cms", tags=["cms"])
 admin = [Depends(require_admin)]
@@ -130,7 +131,9 @@ def public_pages(db: Session = Depends(get_db)) -> dict[str, PageContent]:
             add_semantic_content(page.published) if page.slug == HOME_PAGE else page.published
         )
         for page in db.scalars(
-            select(ManagedPage).where(~ManagedPage.slug.startswith("article:")).order_by(ManagedPage.slug)
+            select(ManagedPage).where(
+                ~ManagedPage.slug.startswith("article:"), ManagedPage.slug != COMMERCIAL_KEY,
+            ).order_by(ManagedPage.slug)
         )
         if page.published is not None
     }
@@ -145,7 +148,9 @@ def admin_pages(response: Response, db: Session = Depends(get_db)) -> dict[str, 
             "published": page.published is not None,
         }
         for page in db.scalars(
-            select(ManagedPage).where(~ManagedPage.slug.startswith("article:")).order_by(ManagedPage.slug)
+            select(ManagedPage).where(
+                ~ManagedPage.slug.startswith("article:"), ManagedPage.slug != COMMERCIAL_KEY,
+            ).order_by(ManagedPage.slug)
         )
     }
 

@@ -15,7 +15,7 @@ from app.config import get_settings
 logger = logging.getLogger("app.email")
 
 
-def send_notification_email(subject: str, body: str) -> bool:
+def send_notification_email(subject: str, body: str, *, recipient: str | None = None) -> bool:
     """Send an internal notification email to the team inbox.
 
     Returns True only if the email provider accepted the notification.
@@ -33,7 +33,7 @@ def send_notification_email(subject: str, body: str) -> bool:
             resend.Emails.send(
                 {
                     "from": settings.notify_from_email,
-                    "to": [settings.notify_to_email],
+                    "to": [recipient or settings.notify_to_email],
                     "subject": subject,
                     "text": body,
                 }

@@ -15,7 +15,11 @@ const layouts = Object.fromEntries(Object.entries(pageCatalog).filter(([, item])
     return [key, { root, bindings: getLayoutBindings(root) }];
   }));
 const defaultAbout = 'A ASSETTO desenvolve soluções de tecnologia, automação e inteligência artificial para empresas.';
-const siteContent = request('site').catch(() => ({ email: 'contato@assetto.com.br', phone: '', about: defaultAbout }));
+const siteContent = request('site').catch(() => ({
+  about: defaultAbout,
+  channels: { whatsapp_enabled: false, email_enabled: false, instagram_enabled: false, form_enabled: false },
+  channels_published: true,
+}));
 let publishedPages = {};
 const contactTrailKey = 'assetto:contact-destination';
 
@@ -79,6 +83,10 @@ function contactControls() {
   const controls = element('div', '');
   controls.className = 'contact-return';
   function leave() {
+    if (typeof previewRuntime !== 'undefined') {
+      previewRuntime.returnToHome();
+      return;
+    }
     if (fromSite) history.back();
     else location.replace('/#vamos-conversar');
   }
@@ -94,6 +102,7 @@ function updateCommercialChannels(parent, data, solution) {
   const destinations = contactDestinations(data, solution);
   const whatsapp = parent.querySelector('[data-whatsapp]');
   const options = parent.querySelector('[data-contact-options]');
+  if (whatsapp) whatsapp.hidden = !destinations.whatsapp;
   if (whatsapp && destinations.whatsapp) {
     whatsapp.hidden = false;
     connectContactAction(whatsapp, destinations, 'whatsapp');
@@ -103,6 +112,34 @@ function updateCommercialChannels(parent, data, solution) {
     options.classList.toggle('primary', !destinations.whatsapp);
     options.classList.toggle('secondary', Boolean(destinations.whatsapp));
     connectContactAction(options, destinations, 'options');
+  }
+}
+
+function updateContactFormLinks(root, data) {
+  const channels = data.channels;
+  if (!channels) return;
+  for (const anchor of root.querySelectorAll('a[href="#contato"], a[href="/#contato"]')) {
+    anchor.hidden = !channels.form_enabled;
+    if (channels.form_destination !== '/#contato') anchor.href = channels.form_destination;
+    if (anchor.hasAttribute('data-form-call')) anchor.textContent = channels.form_label;
+  }
+}
+
+function updateManagedCommercialLink(anchor, destinations) {
+  const url = URL.parse(anchor?.getAttribute('href') || '', location.href);
+  if (!anchor || !url) return;
+  if (url.protocol === 'mailto:') {
+    anchor.hidden = !destinations.email;
+    if (destinations.email) anchor.href = destinations.email;
+  } else if (url.protocol === 'https:' && ['wa.me', 'api.whatsapp.com'].includes(url.hostname)) {
+    anchor.hidden = !destinations.whatsapp;
+    if (destinations.whatsapp) {
+      anchor.href = destinations.whatsapp;
+      connectContactAction(anchor, destinations, 'whatsapp');
+    }
+  } else if (url.protocol === 'https:' && ['instagram.com', 'www.instagram.com'].includes(url.hostname)) {
+    anchor.hidden = !destinations.instagram;
+    if (destinations.instagram) anchor.href = destinations.instagram;
   }
 }
 
@@ -137,6 +174,7 @@ function inquiry(kind) {
     <label>Telefone <input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
     ${booking ? '<label>Dia ou horário de preferência <input name="preferred_datetime_text" maxlength="200"></label><label>Como podemos ajudar? <textarea name="notes" maxlength="2000"></textarea></label>' : '<label>Como podemos ajudar? <textarea name="message" required minlength="5" maxlength="5000"></textarea></label>'}
     <button>Enviar solicitação</button><p role="status"></p>`;
+  return form;
 }
 
 async function collection(kind, slug) {
@@ -198,7 +236,7 @@ function render({ navigate = false } = {}) {
   const pathname = publicPath.replace(/\/$/, '');
   if (pathname === '/solucoes') return;
   const directService = /^\/solucoes\/([a-z-]+)$/.exec(pathname)?.[1];
-  const fragment = location.hash.slice(1);
+  const fragment = typeof previewRuntime === 'undefined' ? location.hash.slice(1) : previewRuntime.fragment;
   if (navigate && fragment === 'conteudo') return;
   const section = homeSections.get(fragment);
   const wasHome = !home.hidden;
@@ -269,9 +307,10 @@ function render({ navigate = false } = {}) {
     renderBlocks(managed);
     if (kind === 'cases' || kind === 'blog') collection(kind);
     if (kind === 'contato') renderContactLinks();
-    if (kind === 'agendar' || kind === 'contato') inquiry(kind);
+    if (kind === 'agendar' || kind === 'contato') renderInquiry(kind);
     if (kind === 'setores') link('Falar com a ASSETTO', '#contato');
     if (kind === 'servicos' || kind === 'inicio') link('Solicitar orçamento', '/#contato');
+    siteContent.then(data => updateContactFormLinks(page, data));
     restoreContactOrigin();
     return;
   }
@@ -285,7 +324,7 @@ function render({ navigate = false } = {}) {
   } else if (kind === 'contato' || kind === 'agendar') {
     element('p', pageCatalog[kind].text);
     if (kind === 'contato') renderContactLinks();
-    inquiry(kind);
+    renderInquiry(kind);
   } else if (kind === 'cases' || kind === 'blog') {
     collection(kind, slug);
   } else if (kind === 'servicos' && Object.hasOwn(services, slug)) {
@@ -294,7 +333,20 @@ function render({ navigate = false } = {}) {
   } else {
     link('Voltar ao início', '#inicio');
   }
+  siteContent.then(data => updateContactFormLinks(page, data));
   restoreContactOrigin();
+}
+
+function renderInquiry(kind) {
+  const form = inquiry(kind);
+  if (kind === 'contato') {
+    siteContent.then(data => {
+      if (form.isConnected && data.channels?.form_enabled === false) {
+        form.hidden = true;
+        element('p', 'Formulário de contato indisponível.', form.parentElement);
+      }
+    });
+  }
 }
 
 const menuOpen = () => menuToggle.getAttribute('aria-expanded') === 'true';
@@ -353,10 +405,15 @@ window.addEventListener('pageshow', event => {
 });
 siteContent.then(data => {
   const footer = document.querySelector('footer');
-  footer.querySelector('[data-email]').href = 'mailto:' + data.email;
+  const destinations = contactDestinations(data);
+  const email = footer.querySelector('[data-email]');
+  email.closest('li').hidden = !destinations.email;
+  if (destinations.email) email.href = destinations.email;
+  footer.querySelector('[data-whatsapp]').closest('li').hidden = !destinations.whatsapp;
   const instagram = footer.querySelector('[data-footer-instagram]');
-  if (data.instagram) {
-    instagram.href = data.instagram;
+  instagram.closest('li').hidden = !destinations.instagramEnabled;
+  if (destinations.instagram) {
+    instagram.href = destinations.instagram;
     instagram.target = '_blank';
     instagram.rel = 'noopener';
     instagram.removeAttribute('aria-disabled');
@@ -364,16 +421,24 @@ siteContent.then(data => {
   }
   updateCommercialChannels(footer, data);
   updateCommercialChannels(home.querySelector('#vamos-conversar'), data);
+  updateContactFormLinks(document, data);
   const header = menu.querySelector('.nav-cta');
   header?.setAttribute('aria-haspopup', 'dialog');
   header?.addEventListener('click', event => {
     const slug = publicPath.match(/^\/solucoes\/([a-z-]+)\/?$/)?.[1] ||
       location.hash.match(/^#servicos\/([a-z-]+)$/)?.[1];
     const destinations = contactDestinations(data, solutionCatalog.find(item => item.slug === slug));
-    if (!Object.values(destinations).some(Boolean)) return;
+    if (!destinations.whatsapp && !destinations.email && !destinations.instagram) {
+      if (data.channels?.form_enabled === false) event.preventDefault();
+      return;
+    }
     event.preventDefault();
     showCommercialDialog(destinations.whatsapp ? 'whatsapp' : 'options', destinations, header);
   });
+  if (header && !destinations.whatsapp && !destinations.email && !destinations.instagram) {
+    header.removeAttribute('aria-haspopup');
+    header.hidden = data.channels?.form_enabled === false;
+  }
 });
 render();
 request('cms/pages').then(data => {
@@ -392,14 +457,22 @@ request('cms/pages').then(data => {
       options.hidden = false;
       connectContactAction(options, destinations, 'options');
     }
+    updateContactFormLinks(home, channels);
+    if (channels.channels_published && data.inicio?.layout_enabled !== false) {
+      for (const entry of layouts.inicio.bindings.links) {
+        if (Object.hasOwn(semantic, entry.key)) updateManagedCommercialLink(entry.anchor, destinations);
+      }
+    }
     if (cta?.getAttribute('href') === '#vamos-conversar' && text?.node.textContent === text.source &&
       !Object.hasOwn(semantic, key + '.href') && !Object.hasOwn(semantic, key + '.label')) {
       if (destinations.whatsapp) {
         text.node.textContent = 'Conversar pelo WhatsApp';
         cta.classList.add('whatsapp-action');
       }
-      if (Object.values(destinations).some(Boolean)) {
+      if (destinations.whatsapp || destinations.email || destinations.instagram) {
         connectContactAction(cta, destinations, destinations.whatsapp ? 'whatsapp' : 'options');
+      } else if (channels.channels?.form_enabled === false) {
+        cta.hidden = true;
       }
     }
   });

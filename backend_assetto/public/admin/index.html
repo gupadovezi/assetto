@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
@@ -7,12 +7,14 @@
   <meta name="assetto-api" content="">
   <title>Administração | ASSETTO</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/admin/admin.css?v=52">
+  <link rel="stylesheet" href="/admin/admin.css?v=521">
   <script src="/content.js?v=49" defer></script>
   <script src="/admin/admin.js?v=51" defer></script>
-  <script src="/admin/page-sections.js?v=52" defer></script>
-  <script src="/admin/preview.js?v=52" defer></script>
-  <script src="/admin/cms.js?v=52" defer></script>
+  <script src="/contact-dialog.js?v=521" defer></script>
+  <script src="/admin/page-sections.js?v=521" defer></script>
+  <script src="/admin/preview.js?v=521" defer></script>
+  <script src="/admin/channels.js?v=521" defer></script>
+  <script src="/admin/cms.js?v=521" defer></script>
 </head>
 <body>
   <main>
@@ -66,11 +68,16 @@
           </section>
           <section id="contact-panel" class="surface" hidden>
             <h2>Canais de contato</h2>
-            <p>Alterações no e-mail e telefone entram no site após o salvamento automático.</p>
+            <p>Salve um rascunho para conferir na prévia. Use Publicar canais para atualizar o site.</p>
             <form id="site-settings">
-              <label>E-mail de contato <input name="email" type="email" required></label>
-              <label>Telefone de contato <input name="phone" type="tel" maxlength="40" pattern="[0-9+\(\). \x2D]*"></label>
+              <div id="channel-fields" class="channel-grid"></div>
+              <div class="editor-actions">
+                <button type="submit">Salvar rascunho</button>
+                <button type="button" id="publish-channels">Publicar canais</button>
+                <button type="button" class="secondary" id="inspect-channels">Conferir destinos</button>
+              </div>
               <p role="status"></p>
+              <ul id="channel-destinations" hidden></ul>
             </form>
           </section>
           <section id="collection-panel" class="surface" hidden></section>

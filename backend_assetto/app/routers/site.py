@@ -1,9 +1,8 @@
 """Public site content and authenticated editing."""
 
-import re
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel, EmailStr, Field, StringConstraints
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -11,7 +10,13 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.database import get_db
 from app.dependencies import require_admin
+from app.models.cms import ManagedPage
 from app.models.site_content import SiteContentRecord
+from app.services.commercial import (
+    COMMERCIAL_KEY,
+    CommercialChannels,
+    published_channels,
+)
 
 router = APIRouter(prefix="/api/site", tags=["site"])
 
@@ -33,15 +38,64 @@ class SiteContent(BaseModel):
 
 class PublicSiteContent(SiteContent):
     instagram: str | None = None
+    channels: dict
+    channels_published: bool = False
+
+
+class CommercialUpdate(BaseModel):
+    settings: CommercialChannels
+    publish: bool = False
 
 
 @router.get("", response_model=PublicSiteContent, response_model_exclude_none=True)
 def read_site(db: Session = Depends(get_db)) -> PublicSiteContent:
     row = db.get(SiteContentRecord, 1)
     content = SiteContent.model_validate(row) if row else SiteContent()
-    instagram = get_settings().public_instagram_url.strip()
-    valid = re.fullmatch(r"https://(?:www\.)?instagram\.com/[A-Za-z0-9_.]{1,30}/?", instagram)
-    return PublicSiteContent(**content.model_dump(), instagram=instagram if valid else None)
+    channels = published_channels(db)
+    instagram = channels.instagram_url if channels.instagram_enabled else ""
+    values = content.model_dump()
+    record = db.get(ManagedPage, COMMERCIAL_KEY)
+    configured = bool(record and record.published)
+    if configured:
+        values["email"] = channels.email
+        values["phone"] = (
+            f"+{channels.whatsapp_country}{channels.whatsapp_area}{channels.whatsapp_number}"
+            if channels.whatsapp_enabled else ""
+        )
+    return PublicSiteContent(
+        **values, instagram=instagram or None, channels=channels.for_public(),
+        channels_published=configured,
+    )
+
+
+@router.get("/admin/channels", dependencies=[Depends(require_admin)])
+def read_channels(response: Response, db: Session = Depends(get_db)) -> dict:
+    response.headers["Cache-Control"] = "private, no-store"
+    row = db.get(ManagedPage, COMMERCIAL_KEY)
+    settings = get_settings()
+    return {
+        "published": published_channels(db),
+        "draft": row.draft if row and row.draft != row.published else None,
+        "notification_configured": (
+            settings.email_provider == "resend" and bool(settings.resend_api_key)
+        ),
+    }
+
+
+@router.put("/admin/channels", dependencies=[Depends(require_admin)])
+def write_channels(
+    payload: CommercialUpdate, response: Response, db: Session = Depends(get_db),
+) -> dict:
+    values = payload.settings.model_dump()
+    row = db.get(ManagedPage, COMMERCIAL_KEY)
+    if row is None:
+        row = ManagedPage(slug=COMMERCIAL_KEY, draft=values)
+        db.add(row)
+    row.draft = values
+    if payload.publish:
+        row.published = values
+    db.commit()
+    return read_channels(response, db)
 
 
 @router.put("", response_model=SiteContent, dependencies=[Depends(require_admin)])

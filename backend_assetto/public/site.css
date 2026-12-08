@@ -201,7 +201,7 @@ html:has(.commercial-dialog[open]) { overflow: hidden; }
 .footer-grid h2 { font: 600 1rem var(--public-heading); color: var(--public-ink); margin: 0 0 .7rem; }
 .footer-grid ul { padding: 0; margin: 0; list-style: none; line-height: 1.8; }
 .footer-grid .footer-channels { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .55rem; }
-.footer-channels li + li::before { content: "·"; margin-inline-end: .55rem; color: var(--public-copy); }
+.footer-channels li:not([hidden]) ~ li:not([hidden])::before { content: "·"; margin-inline-end: .55rem; color: var(--public-copy); }
 .footer-channels [aria-disabled="true"] { color: var(--public-copy); }
 .footer-channels [aria-disabled="true"]:hover { text-decoration: none; }
 .footer-channels small { font-size: .72em; margin-inline-start: .15rem; }

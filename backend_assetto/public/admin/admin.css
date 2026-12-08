@@ -48,6 +48,15 @@ body { margin: 0; background: var(--background); color: var(--ink); }
 #preview-viewport { height: clamp(24rem, 62vh, 50rem); overflow: auto; background: var(--sidebar); border: 1px solid var(--line); border-radius: .5rem; }
 #preview-stage { position: relative; overflow: hidden; margin-inline: auto; }
 #preview-stage iframe { position: absolute; inset: 0 auto auto 0; display: block; border: 0; transform-origin: top left; }
+.channel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; }
+.channel-grid fieldset { min-width: 0; }
+.channel-grid legend svg { width: 1rem; height: 1rem; margin-inline-end: .4rem; fill: none; stroke: currentColor; }
+.channel-grid [data-channel-state] { color: var(--link); font-size: .9rem; }
+.channel-grid .channel-toggle { display: flex; align-items: center; column-gap: .45rem; }
+#channel-destinations { overflow-wrap: anywhere; }
+@media (max-width: 620px) {
+  .channel-grid { grid-template-columns: 1fr; }
+}
 body.preview-open { overflow: hidden; }
 #preview-panel.preview-expanded {
   position: fixed; z-index: 10; inset: 0; margin: 0; padding: clamp(.5rem, 2vw, 1.6rem);

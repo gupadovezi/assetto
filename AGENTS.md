@@ -1,6 +1,7 @@
 # Desenvolvimento na ASSETTO
 
-- A Etapa 4.1 foi aprovada visualmente. Preserve o site público e use o próprio renderizador na prévia administrativa. Aguarde a revisão da Etapa 5.2 antes da edição visual integrada.
+- A Etapa 4.1 foi aprovada visualmente. Preserve o site público e use o próprio renderizador na prévia administrativa. Aguarde a revisão da Etapa 5.2.1 antes da edição visual integrada.
+- Mantenha os canais comerciais em Comunicação → Canais de atendimento. Publicação substitui os valores legados para os canais gerenciados. Alterações em rascunho e desativações explícitas não devem vazar por fallback.
 
 - Comece por `RETOMAR-ASSETTO.txt`, pelo README da área que será alterada e pelo estado do Git. Preserve mudanças locais e o histórico.
 - Use HTML, CSS e JavaScript no frontend, Python 3.12, FastAPI, SQLAlchemy e Alembic no backend, além de Supabase/PostgreSQL, Supabase Auth, GitHub e Vercel. O projeto oficial publica a partir de `backend_assetto`. O orçamento de infraestrutura é R$ 0.

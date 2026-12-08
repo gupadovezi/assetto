@@ -24,8 +24,6 @@ let editedPage = false;
 let collectionRevision = 0;
 const writes = new Map();
 const statusOwners = new WeakMap();
-const contactFields = ['email', 'phone'];
-let contactSave;
 let newPageSlug = '';
 let pendingScreen = false;
 const navigationToggle = document.querySelector('#navigation-toggle');
@@ -54,7 +52,7 @@ function addIcon(node, name) {
 }
 
 async function flushWorkspace() {
-  await Promise.all([pageSave?.flush(), collectionSave?.flush(), contactSave?.flush()]);
+  await Promise.all([pageSave?.flush(), collectionSave?.flush()]);
 }
 
 function make(tag, label, parent) {
@@ -78,6 +76,10 @@ async function adminRequest(endpoint, method = 'GET', body, type = 'application/
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
     if (response.status === 401) throw new Error('Sessão expirada. Entre novamente.');
+    if (endpoint === 'site/admin/channels' && Array.isArray(error.detail)) {
+      const messages = error.detail.map(item => item.msg?.replace(/^Value error, /, '')).filter(Boolean);
+      if (messages.length) throw new Error(messages.join(' '));
+    }
     throw new Error(typeof error.detail === 'string' ? error.detail : 'Confira os campos e tente novamente.');
   }
   return response.json();
@@ -209,7 +211,6 @@ function renderNavigation() {
   link(communication, 'contato', 'contact');
   link(communication, 'agendar', 'contact');
   const administration = group('Configurações');
-  link(administration, 'site.configuracoes', 'settings');
   link(administration, 'conta', 'account');
   markActive();
 }
@@ -445,10 +446,16 @@ function openPage(route) {
   const publication = document.querySelector('#publication-summary');
   const scope = document.querySelector('#cms-editor-scope');
   const isCatalog = route === 'site.catalogo';
+  const isChannels = route === 'site.canais';
   const service = solutionCatalog.find(item => slug === 'servico-' + item.slug);
   const layoutFields = originalLayouts[slug] || [];
   renderPageSections(route, layoutFields);
-  editor.hidden = isCatalog;
+  editor.hidden = isCatalog || isChannels;
+  if (isChannels) {
+    view.hidden = true;
+    publication.textContent = 'A prévia usa os canais publicados ou o rascunho salvo.';
+    return;
+  }
   if (isCatalog) {
     view.hidden = false;
     view.href = '/solucoes';
@@ -539,7 +546,7 @@ function stagePage() {
 }
 
 function previewDraftFor(route) {
-  if (route === 'site.catalogo') return null;
+  if (route === 'site.catalogo' || route === 'site.canais') return null;
   if (editor.dataset.route === route && !editor.hidden && (editedPage || readLocal('page:' + route))) {
     const { route: _route, slug: _slug, ...draft } = snapshotPage();
     return draft;
@@ -653,33 +660,6 @@ document.querySelector('#unpublish').onclick = async event => {
   }
 };
 
-function setupContact() {
-  if (!siteSettings) {
-    contactForm.hidden = true;
-    return;
-  }
-  const status = contactForm.querySelector('[role="status"]');
-  contactSave = autosave('contact', status, async data => {
-    const email = document.createElement('input');
-    email.type = 'email';
-    email.required = true;
-    email.value = data.email;
-    if (!email.checkValidity() || !/^[0-9+(). -]{0,40}$/.test(data.phone)) return false;
-    siteSettings = await adminRequest('site', 'PUT', { ...siteSettings, ...data });
-    return true;
-  });
-  const saved = readLocal('contact');
-  for (const field of contactFields) contactForm.elements[field].value = (saved || siteSettings)[field];
-  if (saved) contactSave.stage(saved);
-  contactForm.addEventListener('input', () => contactSave.stage(
-    Object.fromEntries(contactFields.map(field => [field, contactForm.elements[field].value.trim()]))
-  ));
-  contactForm.addEventListener('submit', event => {
-    event.preventDefault();
-    contactSave.flush();
-  });
-}
-
 function showScreen() {
   if (imageUploads) {
     pendingScreen = true;
@@ -700,8 +680,8 @@ function showScreen() {
   document.querySelector('#dashboard').hidden = !showDashboard;
   if (showDashboard) renderDashboard();
   document.querySelector('#account-panel').hidden = route !== 'conta';
-  document.querySelector('#contact-panel').hidden = !['contato', 'site.canais', 'site.configuracoes'].includes(route);
-  document.querySelector('#page-tools').hidden = !isPage;
+  document.querySelector('#contact-panel').hidden = !['site.canais', 'site.configuracoes'].includes(route);
+  document.querySelector('#page-tools').hidden = !isPage && route !== 'site.canais';
   collectionPanel.hidden = route !== 'blog' && route !== 'cases';
   const title = document.querySelector('#screen-title');
   title.textContent = Object.hasOwn(headings, route) ? headings[route]
@@ -709,7 +689,7 @@ function showScreen() {
       (Object.hasOwn(pageCatalog, route) ? pageCatalog[route].title : entries[route]?.draft?.title || headings.painel);
   markActive();
   navigationToggle.setAttribute('aria-expanded', 'false');
-  if (isPage) openPage(route);
+  if (isPage || route === 'site.canais') openPage(route);
   openPagePreview(route);
   if (!collectionPanel.hidden) loadCollection(route, itemId, collectionRevision);
   title.focus();
@@ -746,7 +726,7 @@ async function startWorkspace(email) {
   if (!siteSettings || results[2].status === 'rejected' || !contentSchema) {
     authStatus.textContent = 'Parte do conteúdo está indisponível. Recarregue para tentar novamente.';
   }
-  setupContact();
+  await setupChannels();
   renderNavigation();
   showScreen();
   window.addEventListener('hashchange', showScreen);
