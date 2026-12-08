@@ -7,12 +7,14 @@
 | 2 · Fundação do CMS | Implementada na `main` | Schema semântico, legado preservado, rascunhos e publicação. O build corrigido de `1f9ad63` ficou pronto na Vercel. |
 | 3 · Design administrativo | Implementada | Identidade ardósia, navegação responsiva, visão geral com dados do CMS e organização dos campos do banner. A situação do domínio oficial está registrada em `RETOMAR-ASSETTO.txt`. |
 | 4 · Experiência pública e homepage | Publicada e aprovada | Posicionamento, sete seções, nove serviços, motion leve e compatibilidade com o CMS. |
-| 4.1 · Navegação e catálogo | Implementada | Mega menu responsivo, quatro cards de princípios equilibrados e catálogo geral. Consulte `RETOMAR-ASSETTO.txt` para o estado da publicação. |
-| 4.1 · Nove páginas individuais | Publicadas, refinamentos em revisão final | Destinos individuais, demos conceituais e contato contextual. Refinamentos incluem dois pontos de contato por página, retorno dos formulários e cards após a primeira demonstração. Consulte `RETOMAR-ASSETTO.txt` para o SHA publicado e a validação. |
-| Editor por seção e prévia responsiva | Planejado | Prévia com o renderizador público, edição e seleção visual por seção, modos desktop/tablet/celular, visibilidade, ordenação, histórico e proteção contra edições concorrentes. |
-| 5 · Páginas e serviços | Pendente | Expandir a edição estruturada para outras páginas e serviços. |
+| 4.1 · Navegação, catálogo e serviços | Aprovada visualmente | Site público congelado durante a etapa administrativa. |
+| 5.1 · Autenticação e organização administrativa | Organização para revisão, login real pendente | Inventário em ordem de renderização, campos semânticos e legados, navegação por página e estados de rascunho e publicação. O diagnóstico está em `RETOMAR-ASSETTO.txt`. |
+| 5.2 · Prévia real e responsiva | Aguardando revisão da 5.1 | Prévia com o renderizador público e modos desktop, tablet e celular. Expansão incremental da edição semântica. |
+| Evolução do editor | Planejada | Seleção visual, visibilidade, ordenação permitida, histórico e proteção contra edições concorrentes. |
 | 6 · Biblioteca de mídia | Pendente | Catálogo, reutilização e privacidade de mídia. |
 | 7 · Canais de comunicação | Pendente | Administração de canais, destinos e mensagens. |
 | 8 · Blog, Cases e SEO | Pendente | Evoluir as telas de Blog e Cases existentes e editar metadados de SEO. |
 | 9 · Validação final | Pendente | Confirmar RLS e grants, executar testes em PostgreSQL descartável, validar Supabase Auth real e CI remoto. |
 | 10 · Evolução das páginas internas | Pendente | Evolução visual e de conteúdo após revisão da homepage e das interações. |
+
+Pendências técnicas: login real no Supabase, cinco erros de tipagem em arquivos de teste em `mypy .`, revisão de RLS e grants, testes com PostgreSQL descartável, auditoria completa de acessibilidade, Core Web Vitals e configuração definitiva dos canais comerciais. A CI mantém `mypy app`.

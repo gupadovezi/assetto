@@ -43,6 +43,14 @@ A direção visual, comercial e narrativa da homepage da Etapa 4 foi aprovada. A
 
 O catálogo em `public/content.js` reúne os dados usados pela homepage, pelo menu, pelo catálogo geral e pela ordem dos serviços no painel. Os destinos individuais seguem `/solucoes/{slug}`. Os endereços anteriores `/#servicos/{slug}` usam o mesmo roteamento. As páginas carregam a copy e as demonstrações do serviço sob demanda, com identificadores baseados nos slugs e contato contextual por e-mail e WhatsApp configurado. O site mantém as publicações do CMS como prioridade, inclusive o layout legado de IA. Os rascunhos continuam privados.
 
-As nove páginas individuais foram autorizadas para publicação e revisão no site oficial. O histórico da copy, os demos conceituais e os destinos estão em [marca e copy](BRAND_AND_COPY.md). A publicação e a aprovação visual são marcos distintos.
+As nove páginas individuais e os refinamentos da Etapa 4.1 foram aprovados visualmente pela equipe. Homepage, navegação, catálogo, serviços e contatos públicos ficam congelados durante a organização do painel. O histórico da copy, os demos conceituais e os destinos estão em [marca e copy](BRAND_AND_COPY.md).
 
 Blog e newsletter ficam fora da navegação e das chamadas públicas durante a preparação comercial. Os registros e as APIs permanecem disponíveis para uso futuro.
+
+## Organização do editor administrativo
+
+O menu reúne Dashboard, Site e conteúdo, Comunicação e Configurações. Página inicial, catálogo, nove serviços e componentes compartilhados têm inventários por seção. O inventário dos serviços segue as duas sequências do renderizador público. Publicar um registro do CMS para um serviço continua substituindo a versão padrão desse serviço.
+
+O editor mantém as 12 chaves semânticas do banner, os textos vinculados por hashes legados e os blocos já disponíveis. O catálogo e a maior parte das seções da homepage e dos serviços são mantidos no código. Cabeçalho, rodapé e layout histórico de IA conservam os campos legados já disponíveis. Os canais comerciais usam a fonte de configuração existente. Blog, Cases e as APIs de newsletter e agendamento foram preservados.
+
+A sessão administrativa usa token em memória, com validação pelo servidor e nova entrada após expiração ou recarga. O serviço valida os papéis em `app_metadata`. O convite é exclusivo de `owner`. A Etapa 5.2 usará o renderizador público para a prévia real e ampliará a cobertura semântica progressivamente.

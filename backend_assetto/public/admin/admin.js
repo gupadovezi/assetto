@@ -48,8 +48,13 @@ async function auth(endpoint, method = 'GET', body) {
     body: body ? JSON.stringify(body) : undefined,
     cache: 'no-store',
   });
-  const result = await response.json();
-  if (!response.ok) throw new Error(typeof result.detail === 'string' ? result.detail : 'Confira os dados informados.');
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result) {
+    const fallback = response.status >= 500 || response.ok
+      ? 'O serviço de autenticação não respondeu normalmente. Tente novamente mais tarde.'
+      : 'Confira os dados informados.';
+    throw new Error(typeof result?.detail === 'string' ? result.detail : fallback);
+  }
   return result;
 }
 

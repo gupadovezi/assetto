@@ -1,5 +1,7 @@
 # Desenvolvimento na ASSETTO
 
+- A Etapa 4.1 foi aprovada visualmente. Preserve o site público durante a Etapa 5.1 e aguarde a revisão do painel para iniciar a prévia real da Etapa 5.2.
+
 - Comece por `RETOMAR-ASSETTO.txt`, pelo README da área que será alterada e pelo estado do Git. Preserve mudanças locais e o histórico.
 - Use HTML, CSS e JavaScript no frontend, Python 3.12, FastAPI, SQLAlchemy e Alembic no backend, além de Supabase/PostgreSQL, Supabase Auth, GitHub e Vercel. O projeto oficial publica a partir de `backend_assetto`. O orçamento de infraestrutura é R$ 0.
 - Mantenha completo o painel da ASSETTO, com controles adequados a cada papel e sem execução arbitrária de código. Para clientes, autonomia administrativa é opcional e depende de necessidade, escopo e orçamento.

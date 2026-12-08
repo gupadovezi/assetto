@@ -4,7 +4,11 @@ const pageStatus = document.querySelector('#page-status');
 const nav = document.querySelector('#admin-nav');
 const contactForm = document.querySelector('#site-settings');
 const collectionPanel = document.querySelector('#collection-panel');
-const headings = { painel: 'Visão geral', conta: 'Minha conta', 'site.configuracoes': 'Configurações do site', 'nova-pagina': 'Nova página' };
+const headings = {
+  painel: 'Dashboard', conta: 'Minha conta', 'site.configuracoes': 'Configurações do site',
+  'nova-pagina': 'Nova página', 'site.catalogo': 'Catálogo de soluções',
+  'site.canais': 'Canais de atendimento',
+};
 const mainPages = ['inicio', 'sobre', 'setores', 'cases', 'blog', 'contato', 'agendar'];
 const sharedPages = ['cabecalho-site', 'rodape-site'];
 let entries = {};
@@ -12,6 +16,7 @@ let originalLayouts = {};
 let contentSchema;
 let homeLegacy = {};
 let homeSemantic = {};
+let pageLegacy = {};
 let siteSettings;
 let storagePrefix;
 let pageSave;
@@ -177,28 +182,32 @@ function renderNavigation() {
   function subgroup(parent, title, icon, keys) {
     const details = make('details', '', parent);
     details.dataset.group = title;
-    details.open = openGroups.has(title) || (isFirstRender && title === 'Páginas');
+    details.open = openGroups.has(title) || (isFirstRender && title === 'Demais páginas');
     addIcon(make('summary', title, details), icon);
     const children = make('div', '', details);
     children.className = 'nav-children';
     for (const key of keys) {
-      link(children, key, icon);
+      const service = solutionCatalog.find(item => key === 'servico-' + item.slug);
+      link(children, key, icon, service?.title);
     }
   }
 
-  link(group('Principal'), 'painel', 'overview');
-  const content = group('Gerenciamento de conteúdo');
-  subgroup(content, 'Páginas', 'page', [
-    ...mainPages.filter(key => key !== 'blog' && key !== 'cases'),
+  link(group('Visão geral'), 'painel', 'overview');
+  const content = group('Site e conteúdo');
+  link(content, 'inicio', 'page', 'Página inicial');
+  link(content, 'site.catalogo', 'page');
+  subgroup(content, 'Páginas de serviços', 'service', solutionCatalog.map(item => 'servico-' + item.slug)
+    .filter(key => Object.hasOwn(pageCatalog, key)));
+  subgroup(content, 'Cabeçalho e rodapé', 'layout', sharedPages);
+  subgroup(content, 'Demais páginas', 'page', [
+    'sobre', 'setores', 'blog', 'cases',
     ...Object.keys(entries).filter(key => !Object.hasOwn(pageCatalog, key)), 'nova-pagina',
   ]);
-  subgroup(content, 'Serviços', 'service', solutionCatalog.map(item => 'servico-' + item.slug)
-    .filter(key => Object.hasOwn(pageCatalog, key)));
-  link(content, 'blog', 'page');
-  link(content, 'cases', 'page');
-  subgroup(content, 'Cabeçalho e rodapé', 'layout', sharedPages);
-  link(group('Comunicação'), 'contato', 'contact', 'Canais de atendimento');
-  const administration = group('Administração');
+  const communication = group('Comunicação');
+  link(communication, 'site.canais', 'contact');
+  link(communication, 'contato', 'contact');
+  link(communication, 'agendar', 'contact');
+  const administration = group('Configurações');
   link(administration, 'site.configuracoes', 'settings');
   link(administration, 'conta', 'account');
   markActive();
@@ -244,7 +253,7 @@ function renderDashboard() {
     ['Criar página adicional', 'nova-pagina', 'layout'],
     ['Gerenciar artigos', 'blog', 'page'],
     ['Gerenciar cases', 'cases', 'page'],
-    ['Atualizar canais de atendimento', 'contato', 'contact'],
+    ['Atualizar canais de atendimento', 'site.canais', 'contact'],
   ]) {
     addIcon(navLink(label, '#' + route, make('li', '', shortcuts)), icon);
   }
@@ -286,7 +295,7 @@ function showImage(fieldset) {
 function snapshotPage() {
   const layout = document.querySelector('#layout-editor');
   const isHome = editor.dataset.route === 'inicio';
-  const legacy = isHome ? { ...homeLegacy } : {};
+  const legacy = { ...pageLegacy };
   if (!layout.hidden) {
     for (const input of layout.querySelectorAll('textarea')) {
       if (input.value !== input.defaultValue || Object.hasOwn(legacy, input.name)) {
@@ -329,6 +338,9 @@ async function savePage(snapshot, publish = false) {
   const draft = await adminRequest('cms/admin/pages/' + slug, 'PUT', { ...content, publish });
   const isNew = !Object.hasOwn(entries, slug);
   entries[slug] = { draft, published: publish || entries[slug]?.published || false };
+  if (editor.dataset.route === route && editor.elements.slug.value.trim() === slug) {
+    reportPublication(entries[slug]);
+  }
   if (isNew) renderNavigation();
   if (!document.querySelector('#dashboard').hidden) renderDashboard();
   if (creatingFromIndex) {
@@ -370,7 +382,10 @@ function renderHeroFields(layoutFields) {
       input.inputMode = 'url';
       input.required = true;
     }
-    const help = make('small', field.help, label);
+    const source = Object.hasOwn(homeSemantic, field.key) ? 'Valor semântico do rascunho.'
+      : Object.hasOwn(homeLegacy, field.legacyKey) ? 'Valor legado do rascunho.'
+      : 'Valor padrão.';
+    const help = make('small', source + ' ' + field.help, label);
     help.id = input.id + '-help';
     input.setAttribute('aria-describedby', help.id);
     input.addEventListener('input', () => {
@@ -392,16 +407,39 @@ function renderHeroFields(layoutFields) {
   return mapped;
 }
 
+function reportPublication(entry, localDraft) {
+  document.querySelector('#publication-summary').textContent = [
+    entry?.published ? 'Versão do CMS publicada.' : 'Sem publicação do CMS.',
+    localDraft ? 'Rascunho recuperado deste navegador.'
+      : entry?.draft ? 'Rascunho disponível no servidor.' : 'Sem rascunho salvo.',
+  ].join(' ');
+}
+
 function openPage(route) {
   editor.dataset.route = route;
   const slug = route === 'nova-pagina' ? '' : route;
   const definition = Object.hasOwn(pageCatalog, slug) ? pageCatalog[slug] : {};
   const entry = entries[slug];
-  if (definition.layout && !originalLayouts[slug]) {
-    document.querySelector('#page-tools').hidden = true;
+  const view = document.querySelector('#public-page-link');
+  const publication = document.querySelector('#publication-summary');
+  const scope = document.querySelector('#cms-editor-scope');
+  const isCatalog = route === 'site.catalogo';
+  const service = solutionCatalog.find(item => slug === 'servico-' + item.slug);
+  const layoutFields = originalLayouts[slug] || [];
+  renderPageSections(route, layoutFields);
+  editor.hidden = isCatalog;
+  if (isCatalog) {
+    view.hidden = false;
+    view.href = '/solucoes';
+    publication.textContent = 'Catálogo servido pelo site. Os textos e cards são mantidos no código.';
     return;
   }
-  const layoutFields = originalLayouts[slug] || [];
+  if (definition.layout && !originalLayouts[slug]) {
+    editor.hidden = true;
+    view.hidden = true;
+    publication.textContent = 'Campos do layout indisponíveis. Recarregue para tentar novamente.';
+    return;
+  }
   const localDraft = readLocal('page:' + route);
   const draft = localDraft || entry?.draft || {
     title: definition.title || '',
@@ -411,9 +449,14 @@ function openPage(route) {
   editor.elements.slug.value = draft.slug || slug;
   editor.elements.slug.readOnly = Boolean(slug);
   if (!slug) newPageSlug = '';
-  const view = document.querySelector('#public-page-link');
   view.hidden = !slug || sharedPages.includes(slug);
-  view.href = '/#' + publicRoute(slug);
+  view.href = service ? '/solucoes/' + service.slug : '/#' + publicRoute(slug);
+  document.querySelector('#cms-editor-title').textContent = service ? 'Conteúdo gerenciado no CMS' : 'Editor de conteúdo';
+  scope.hidden = !service;
+  scope.textContent = service
+    ? 'Os campos abaixo pertencem à versão gerenciada pelo CMS. Publicá-la substitui a página padrão por essa versão.'
+    : '';
+  reportPublication(entry, localDraft);
   editor.elements.title.value = draft.title;
   editor.elements.title.closest('label').hidden = sharedPages.includes(slug);
   document.querySelector('#menu-option').hidden = sharedPages.includes(slug);
@@ -427,6 +470,7 @@ function openPage(route) {
   const layoutToggle = document.querySelector('#use-layout');
   const hero = document.querySelector('#hero-editor');
   homeLegacy = route === 'inicio' ? { ...entry?.draft?.layout_text, ...draft.layout_text } : {};
+  pageLegacy = route === 'inicio' ? homeLegacy : { ...entry?.draft?.layout_text, ...draft.layout_text };
   homeSemantic = route === 'inicio'
     ? { ...entry?.draft?.semantic_content, ...draft.semantic_content } : {};
   const hasHero = route === contentSchema?.page;
@@ -452,7 +496,8 @@ function openPage(route) {
       input.name = key;
       input.rows = original.length > 130 ? 3 : 1;
       input.maxLength = 4000;
-      input.value = (route === 'inicio' ? homeLegacy[key] : draft.layout_text?.[key]) ?? original;
+      input.value = pageLegacy[key] ?? original;
+      make('small', Object.hasOwn(pageLegacy, key) ? 'Valor legado do rascunho.' : 'Valor padrão.', label);
     }
   }
   document.querySelector('#unpublish').disabled = !entry?.published;
@@ -558,7 +603,10 @@ document.querySelector('#unpublish').onclick = async event => {
     await active.flush();
     await adminRequest('cms/admin/pages/' + slug + '/unpublish', 'POST');
     entries[slug].published = false;
-    if (pageSave === active) pageStatus.textContent = 'Publicação retirada.';
+    if (pageSave === active) {
+      reportPublication(entries[slug]);
+      pageStatus.textContent = 'Publicação retirada.';
+    }
   } catch (error) {
     if (pageSave === active) {
       button.disabled = false;
@@ -610,17 +658,19 @@ function showScreen() {
   collectionRevision++;
   const [rawRoute, itemId] = location.hash.slice(1).split('/');
   const route = rawRoute || 'painel';
-  const isPage = Object.hasOwn(pageCatalog, route) || Object.hasOwn(entries, route) || route === 'nova-pagina';
-  const showDashboard = !isPage && route !== 'conta' && route !== 'site.configuracoes';
+  const isPage = Object.hasOwn(pageCatalog, route) || Object.hasOwn(entries, route) ||
+    route === 'nova-pagina' || route === 'site.catalogo';
+  const showDashboard = !isPage && !['conta', 'site.configuracoes', 'site.canais'].includes(route);
   document.querySelector('#dashboard').hidden = !showDashboard;
   if (showDashboard) renderDashboard();
   document.querySelector('#account-panel').hidden = route !== 'conta';
-  document.querySelector('#contact-panel').hidden = route !== 'contato' && route !== 'site.configuracoes';
+  document.querySelector('#contact-panel').hidden = !['contato', 'site.canais', 'site.configuracoes'].includes(route);
   document.querySelector('#page-tools').hidden = !isPage;
   collectionPanel.hidden = route !== 'blog' && route !== 'cases';
   const title = document.querySelector('#screen-title');
   title.textContent = Object.hasOwn(headings, route) ? headings[route]
-    : Object.hasOwn(pageCatalog, route) ? pageCatalog[route].title : entries[route]?.draft?.title || headings.painel;
+    : solutionCatalog.find(item => route === 'servico-' + item.slug)?.title ||
+      (Object.hasOwn(pageCatalog, route) ? pageCatalog[route].title : entries[route]?.draft?.title || headings.painel);
   markActive();
   navigationToggle.setAttribute('aria-expanded', 'false');
   if (isPage) openPage(route);

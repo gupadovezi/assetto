@@ -19,6 +19,12 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--ink); }
 [hidden] { display: none !important; }
+#section-inventory { margin-block: 1rem 1.5rem; }
+#section-inventory ol { display: grid; gap: .15rem; padding-inline-start: 1.6rem; }
+#section-inventory li { border-bottom: 1px solid var(--line); padding: .55rem .35rem; }
+#section-inventory li::marker { color: var(--muted); }
+#section-inventory li span { display: block; color: var(--muted); font-size: .9rem; }
+#publication-summary, #cms-editor-scope { color: var(--muted); margin-block: .6rem 1rem; }
 a { color: var(--link); text-underline-offset: .22em; }
 a:hover { color: var(--ink); }
 h1, h2, h3, p { margin: 0; }
