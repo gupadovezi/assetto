@@ -95,6 +95,11 @@ test('commercial destinations use configured channels and an editable service me
   assert.equal(current.instagram, null);
   assert.equal(current.instagramEnabled, false);
   assert.equal(destinations({ phone: '+55 (11) 91234-5678', channels: { whatsapp_enabled: false } }).whatsapp, null);
+  const byService = destinations({ channels: {
+    whatsapp_enabled: true, whatsapp_country: '55', whatsapp_area: '12', whatsapp_number: '912345678',
+    whatsapp_message: 'Mensagem padrão.', whatsapp_service_messages: { aplicativos: 'Mensagem de aplicativos.' },
+  } }, solution);
+  assert.equal(new URL(byService.whatsapp).searchParams.get('text'), 'Mensagem de aplicativos.');
 });
 
 test('semantic, legacy and HTML apply in order while repeated text remains independent', () => {

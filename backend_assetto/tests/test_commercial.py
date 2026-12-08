@@ -17,6 +17,7 @@ def test_channels_are_private_until_explicit_publication(client, admin_headers, 
         "whatsapp_country": "+55",
         "whatsapp_area": "(12)",
         "whatsapp_number": "91234-5678",
+        "whatsapp_service_messages": {"sites": "Quero conversar sobre um site."},
         "email": "alternate@example.com",
         "email_subject": "Projeto",
         "instagram_enabled": False,
@@ -42,6 +43,9 @@ def test_channels_are_private_until_explicit_publication(client, admin_headers, 
     public = client.get("/api/site").json()
     assert public["channels"]["email"] == "alternate@example.com"
     assert public["channels"]["whatsapp_enabled"] is False
+    assert public["channels"]["whatsapp_service_messages"] == {
+        "sites": "Quero conversar sobre um site.",
+    }
     assert public["channels"]["instagram_enabled"] is False
     assert "instagram" not in public
     assert "form_recipient" not in public["channels"]
@@ -56,6 +60,7 @@ def test_channels_are_private_until_explicit_publication(client, admin_headers, 
     ("whatsapp_country", "1234"),
     ("whatsapp_number", "abc"),
     ("whatsapp_number", "123456789"),
+    ("whatsapp_service_messages", {"other": "Mensagem"}),
     ("email", "not-an-email"),
     ("email_subject", "subject\nCc: another@example.com"),
     ("form_recipient", "bad-address"),

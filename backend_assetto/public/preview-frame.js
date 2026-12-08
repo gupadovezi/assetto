@@ -49,6 +49,7 @@ const previewRuntime = (() => {
         typeof value[key] === 'string' && /^[0-9]{1,13}$/.test(value[key])) &&
       typeof value.email === 'string' && typeof value.email_subject === 'string' &&
       typeof value.whatsapp_message === 'string' && typeof value.form_label === 'string' &&
+      textMap(value.whatsapp_service_messages) &&
       typeof value.instagram_url === 'string' && (!value.instagram_url ||
         /^https:\/\/(?:www\.)?instagram\.com\/[A-Za-z0-9_.]{1,30}\/?$/.test(value.instagram_url)) &&
       ['/#contato', '/#agendar'].includes(value.form_destination));

@@ -21,9 +21,12 @@ function contactDestinations(data, solution) {
   const context = Object.hasOwn(serviceContactTopics, solution?.slug)
     ? serviceContactTopics[solution.slug] : 'um projeto';
   const overrides = channels?.whatsapp_service_messages;
-  const serviceMessage = overrides && Object.hasOwn(overrides, solution?.slug) ? overrides[solution.slug] : null;
+  const serviceMessage = solution && overrides && Object.hasOwn(overrides, solution.slug)
+    ? overrides[solution.slug] : null;
+  const defaultMessage = 'Olá! Conheci a ASSETTO pelo site e gostaria de conversar sobre {servico}.';
   const message = encodeURIComponent((serviceMessage || channels?.whatsapp_message ||
-    'Olá! Conheci a ASSETTO pelo site e gostaria de conversar sobre {servico}.').replaceAll('{servico}', context));
+    defaultMessage).replaceAll('{servico}', context));
+  const emailBody = encodeURIComponent(defaultMessage.replaceAll('{servico}', context));
   const whatsapp = channels
     ? (channels.whatsapp_enabled ? 'https://wa.me/' +
       channels.whatsapp_country + channels.whatsapp_area + channels.whatsapp_number : null)
@@ -33,7 +36,7 @@ function contactDestinations(data, solution) {
   return {
     whatsapp: whatsapp ? whatsapp + '?text=' + message : null,
     email: email ? 'mailto:' + encodeURIComponent(email).replace('%40', '@') +
-      (subject ? '?subject=' + encodeURIComponent(subject) + (solution ? '&body=' + message : '') : '') : null,
+      (subject ? '?subject=' + encodeURIComponent(subject) + (solution ? '&body=' + emailBody : '') : '') : null,
     instagram: instagramEnabled ? (channels ? channels.instagram_url : data.instagram) || null : null,
     instagramEnabled,
   };

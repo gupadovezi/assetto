@@ -480,10 +480,10 @@ function openPage(route) {
   view.hidden = !slug || sharedPages.includes(slug);
   view.href = service ? '/solucoes/' + service.slug : '/#' + publicRoute(slug);
   document.querySelector('#cms-editor-title').textContent = service ? 'Conteúdo gerenciado no CMS' : 'Editor de conteúdo';
-  scope.hidden = !service;
+  scope.hidden = !service && route !== 'nova-pagina';
   scope.textContent = service
     ? 'Os campos abaixo pertencem à versão gerenciada pelo CMS. Publicá-la substitui a página padrão por essa versão.'
-    : '';
+    : 'Salve a nova página e selecione seu endereço no menu para abrir a prévia.';
   reportPublication(entry, localDraft);
   editor.elements.title.value = draft.title;
   editor.elements.title.closest('label').hidden = sharedPages.includes(slug);

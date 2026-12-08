@@ -72,7 +72,7 @@ if (frontend / "index.html").is_file():
         source = (frontend / "index.html").read_bytes().decode("utf-8")
         source = source.replace(
             '<script src="/api.js?v=521" defer>',
-            '<script src="/preview-frame.js?v=521" defer></script>'
+            '<script src="/preview-frame.js?v=5211" defer></script>'
             '<script src="/api.js?v=521" defer>',
             1,
         )

@@ -159,6 +159,7 @@ async function refreshPreview() {
             : service ? 'servico-' + service.slug : hashRoute && pathForPreview(hashRoute) ? hashRoute : null;
           if (destination && !previewPanel.classList.contains('preview-expanded')) location.hash = destination;
           else if (destination) previewStatus.textContent = message + ' · Saia do modo expandido para trocar de página.';
+          else previewStatus.textContent = message + ' · Destino fora das páginas disponíveis na prévia.';
         }
         if (result.type === 'escape' && previewPanel.classList.contains('preview-expanded')) expandPreview(false);
         const selected = previewSelections.get(route);
