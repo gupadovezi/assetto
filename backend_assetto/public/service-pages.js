@@ -1,5 +1,6 @@
 import { serviceCopy } from './service-copy.js?v=43';
 import { demonstration } from './service-demos.js?v=48';
+import { serviceIllustration } from './service-illustrations.js?v=49';
 
 function add(parent, tag, value, name, field) {
   const node = element(tag, value, parent);
@@ -48,6 +49,7 @@ export function renderService(mount, solution) {
 
   const earlyDemo = ['studio', 'mobile', 'network', 'exchange', 'stack'].includes(data.layout);
   demonstration(earlyDemo ? story : approach, data);
+  serviceIllustration(earlyDemo ? approach : story, solution.slug);
   if (!earlyDemo) {
     root.insertBefore(approach, story);
     root.insertBefore(examples, story);

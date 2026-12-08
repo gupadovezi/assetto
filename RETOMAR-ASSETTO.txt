@@ -113,3 +113,10 @@ Etapa 4.1 — Remoção dos demonstrativos secundários genéricos
 - Referência de reversão: bf608d43a9d086f9ad0e61892c4f13602ccd3d59, deployment dpl_6BA5p4TqYoo9SjXfjjKnS748Gh7M.
 - As nove páginas removem a moldura compartilhada e o painel secundário de título e etapas repetidas. Automação executa a sequência e destaca o desvio de exceção. Sistemas apresenta uma central de operações para o mesmo pedido conceitual, com fila, triagem e controle de acesso. Cards e copy comercial conservam a ordem e o conteúdo.
 - Outras opções de contato mostra E-mail e Instagram. Sem perfil institucional configurado, Instagram fica visível como Em breve, sem destino externo. WhatsApp e formulários seguem com os fluxos existentes.
+- Produção confirmada em 760cc9e9ef1e24cb3af97f8207b87d4e2dd256cd, deployment dpl_CGr7xc53JQaKSs1Jnpf9e1UCVoke. As nove páginas foram conferidas no Chrome em 1440, 1280, 768, 390 e 360 px. Verificados fluxo normal e exceção de Automação, painel de triagem de Sistemas, foco, rolagem e Instagram Em breve. Ruff, mypy, 64 testes Python e 8 JavaScript aprovados. Próxima etapa: revisão visual da equipe.
+
+Etapa 4.1 — Ilustrações secundárias e contatos no rodapé
+
+- Referência de reversão: 760cc9e9ef1e24cb3af97f8207b87d4e2dd256cd, deployment dpl_CGr7xc53JQaKSs1Jnpf9e1UCVoke.
+- Nove composições decorativas nos espaços laterais, com movimento reduzido respeitado. Cenas principais, cards e copy preservados.
+- Rodapé inclui WhatsApp com confirmação, E-mail direto e Instagram com indicação Em breve enquanto o perfil estiver indisponível.

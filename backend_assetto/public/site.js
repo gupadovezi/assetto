@@ -105,18 +105,6 @@ function updateCommercialChannels(parent, data, solution) {
   }
 }
 
-function contactLinks(parent, data) {
-  for (const email of parent.querySelectorAll('[data-email]')) {
-    email.textContent = data.email;
-    email.href = 'mailto:' + data.email;
-  }
-  for (const phone of parent.querySelectorAll('[data-phone]')) {
-    phone.textContent = data.phone;
-    phone.href = 'tel:' + data.phone.replace(/[^0-9+]/g, '');
-    phone.hidden = !data.phone;
-  }
-}
-
 function renderContactLinks() {
   const channels = element('div', '');
   channels.className = 'public-actions';
@@ -254,7 +242,7 @@ function render({ navigate = false } = {}) {
     mount.className = 'service-mount';
     mount.dataset.service = solution.slug;
     page.classList.add('service-page-shell');
-    import('/service-pages.js?v=48').then(({ renderService }) => {
+    import('/service-pages.js?v=49').then(({ renderService }) => {
       if (mount.isConnected) {
         renderService(mount, solution);
         restoreContactOrigin();
@@ -360,7 +348,15 @@ window.addEventListener('pageshow', event => {
 });
 siteContent.then(data => {
   const footer = document.querySelector('footer');
-  contactLinks(footer, data);
+  footer.querySelector('[data-email]').href = 'mailto:' + data.email;
+  const instagram = footer.querySelector('[data-footer-instagram]');
+  if (data.instagram) {
+    instagram.href = data.instagram;
+    instagram.target = '_blank';
+    instagram.rel = 'noopener';
+    instagram.removeAttribute('aria-disabled');
+    instagram.querySelector('small').hidden = true;
+  }
   updateCommercialChannels(footer, data);
   updateCommercialChannels(home.querySelector('#vamos-conversar'), data);
   const header = menu.querySelector('.nav-cta');
