@@ -15,7 +15,7 @@ SECOND_OCCURRENCE = PRIMARY_ALIAS.rsplit("-", 1)[0] + "-2"
 def test_schema_endpoint_matches_banner_markup(client):
     response = client.get("/api/cms/schema")
     assert response.status_code == 200
-    assert response.json() == SCHEMA
+    assert {key: response.json()[key] for key in SCHEMA} == SCHEMA
     public = Path(__file__).resolve().parents[1] / "public"
     html = (public / "index.html").read_text(encoding="utf-8")
     hero = html.split("<!-- HERO -->")[1].split("</section>")[0]

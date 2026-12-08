@@ -1,4 +1,4 @@
-import { serviceCopy } from './service-copy.js?v=43';
+import { serviceCopy } from './service-copy.js?v=531';
 import { demonstration } from './service-demos.js?v=48';
 import { serviceIllustration } from './service-illustrations.js?v=49';
 
@@ -16,36 +16,38 @@ function contact(parent, solution) {
 
 export function renderService(mount, solution) {
   const data = serviceCopy[solution.slug];
+  const route = 'servico-' + solution.slug;
+  const property = (key, node) => bindVisual(route, key, node);
   document.title = solution.title + ' | ASSETTO';
   const root = add(mount, 'article', '', 'service-detail service-' + data.layout);
   root.dataset.contentId = 'solutions.' + solution.slug;
   const hero = add(root, 'header', '', 'service-hero', 'hero');
   const back = link('← Todas as soluções', '/solucoes', hero);
   back.className = 'text-link';
-  add(hero, 'p', data.label, 'eyebrow', 'label');
-  add(hero, 'h1', data.title, '', 'title');
-  add(hero, 'p', data.intro, 'service-lead', 'intro');
+  property('hero.label', add(hero, 'p', data.label, 'eyebrow', 'label'));
+  property('hero.title', add(hero, 'h1', data.title, '', 'title'));
+  property('hero.intro', add(hero, 'p', data.intro, 'service-lead', 'intro'));
   contact(hero, solution);
 
   const story = add(root, 'section', '', 'service-story', 'argument');
   const storyText = add(story, 'div', '');
-  add(storyText, 'h2', data.phrases[0], 'gradient-text', 'headline');
-  add(storyText, 'p', data.argument, '', 'description');
+  property('argument.headline', add(storyText, 'h2', data.phrases[0], 'gradient-text', 'headline'));
+  property('argument.description', add(storyText, 'p', data.argument, '', 'description'));
   const examples = add(root, 'section', '', 'service-examples', 'possibilities');
-  add(examples, 'h2', data.phrases[1] || 'Possibilidades', '', 'headline');
+  property('possibilities.headline', add(examples, 'h2', data.phrases[1] || 'Possibilidades', '', 'headline'));
   const cards = add(examples, 'div', '', 'service-cards');
-  for (const [index, item] of data.cards.entries()) {
-    const card = add(cards, 'article', '', 'service-card', 'option-' + (index + 1));
+  for (const item of data.cards) {
+    const card = add(cards, 'article', '', 'service-card', 'option-' + item.id);
     illuminate(card);
-    add(card, 'h3', item.title);
-    add(card, 'p', item.detail);
+    property('possibilities.cards.' + item.id + '.title', add(card, 'h3', item.title));
+    property('possibilities.cards.' + item.id + '.description', add(card, 'p', item.detail));
   }
 
   const approach = add(root, 'section', '', 'service-approach', 'approach');
   const approachText = add(approach, 'div', '');
-  add(approachText, 'h2', data.phrases[2] || data.phrases[1], 'gradient-text', 'headline');
-  add(approachText, 'p', data.approach, '', 'description');
-  add(approach, 'p', data.caption, 'service-note', 'principle');
+  property('approach.headline', add(approachText, 'h2', data.phrases[2] || data.phrases[1], 'gradient-text', 'headline'));
+  property('approach.description', add(approachText, 'p', data.approach, '', 'description'));
+  property('approach.principle', add(approach, 'p', data.caption, 'service-note', 'principle'));
 
   const earlyDemo = ['studio', 'mobile', 'network', 'exchange', 'stack'].includes(data.layout);
   demonstration(earlyDemo ? story : approach, data);
@@ -56,7 +58,7 @@ export function renderService(mount, solution) {
   }
 
   const footer = add(root, 'section', '', 'service-cta', 'closing');
-  add(footer, 'p', data.phrases.at(-1), 'eyebrow', 'kicker');
-  add(footer, 'h2', data.closing, '', 'headline');
+  property('closing.kicker', add(footer, 'p', data.phrases.at(-1), 'eyebrow', 'kicker'));
+  property('closing.headline', add(footer, 'h2', data.closing, '', 'headline'));
   contact(footer, solution);
 }

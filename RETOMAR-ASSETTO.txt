@@ -154,3 +154,9 @@ Etapa 5.2.1 — Prévia complementar e canais comerciais
 - As onze prévias anteriores e as novas foram conferidas no Chrome com conta simulada e SQLite descartável. Rascunhos e publicações de teste foram feitos no ambiente local com dados fictícios. A Etapa 5.3 aguarda revisão.
 - Ruff, mypy app, 80 testes Python, 11 JavaScript e sintaxe passaram. O Chrome conferiu as onze prévias anteriores nas três larguras, cabeçalho e mega menu, rodapé, páginas adicionais, privacidade dos rascunhos e publicação explícita dos canais.
 - O WhatsApp também aceita mensagens opcionais por serviço. A suíte final passou com 81 testes Python e 11 JavaScript. O Chrome local confirmou que um texto específico foi preservado na publicação dos canais.
+- Produção confirmada em c7ca0b6556f92cc93c8465da6aee3fd3bfb9c07c, deployment dpl_9Hp3we95EcrHdCeDsVZG6CdTWuqk. O domínio oficial serviu as onze rotas, manteve os valores anteriores de contato e o conteúdo público do CMS, e respondeu 401 na API privada de canais sem sessão. No Chrome oficial, o formulário de Contato abriu no iframe de 390 px com dados publicados e os nove serviços mantiveram o HTML de demonstrativos e cards, títulos e ordem das seções. Nenhum contato real foi trocado e nenhum envio foi realizado. A publicação autenticada dos canais foi validada em ambiente isolado.
+
+Etapa 5.3.1 — Editor visual de conteúdo
+
+- Reversão: c7ca0b6556f92cc93c8465da6aee3fd3bfb9c07c. O mesmo renderizador e iframe isolado agora oferecem seleção por teclado ou clique, edição imediata, histórico da sessão, restauração e publicação explícita. Mantidos CMS, legado, sessões e canais.
+- Ruff, mypy app, pytest (91), JavaScript (14), sintaxe e Chrome isolado aprovados, incluindo recuperação após recarga, publicação fictícia somente local e campos iniciais do WhatsApp preenchidos.

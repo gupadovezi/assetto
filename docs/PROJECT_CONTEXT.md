@@ -69,4 +69,14 @@ O painel usa Comunicação → Canais de atendimento para WhatsApp, e-mail, Inst
 
 A publicação central tem precedência sobre e-mail e telefone legados, a variável de Instagram e os valores padrão. Antes da primeira publicação, esses valores existentes continuam vigentes, inclusive o WhatsApp provisório na ausência de cadastro. Uma desativação publicada prevalece sobre qualquer fallback. A nova configuração entra em uso nas novas leituras do site. O WhatsApp tem mensagem padrão e mensagens opcionais por serviço, com o marcador literal `{servico}` para preservar o contexto. O encaminhamento de solicitações usa o provedor de notificações existente quando configurado.
 
-A prévia em modo Rascunho aplica os canais salvos após validar a sessão administrativa. Conferir destinos mostra URLs e estados, e os controles comerciais da prévia continuam dentro do iframe. A Etapa 5.3 depende de revisão desta entrega.
+A prévia em modo Rascunho aplica os canais salvos após validar a sessão administrativa. Conferir destinos mostra URLs e estados, e os controles comerciais da prévia continuam dentro do iframe.
+
+### Editor visual integrado
+
+O modo Visualizar preserva as interações da prévia. O modo Editar abre o rascunho autenticado e seleciona propriedades registradas por escopo de página, identificador e tipo. O painel contextual reconhece nós de texto, links permitidos e campos canônicos de blocos. A seleção pelo alvo mais interno evita substituir o restante de um card ou de um título composto. O painel agrupa os trechos no caso de um título com vários campos.
+
+O schema mantém as 12 chaves do banner e declara os novos campos em uma lista por página. O CMS guarda os novos valores na mesma publicação e rascunho em `managed_pages`. Edições em uma página padrão preservam o renderizador original e aplicam apenas as propriedades publicadas. Para a homepage, as chaves do banner permanecem em `semantic_content`. Nas demais regiões, a propriedade visual publicada prevalece sobre um texto legado correspondente. Quando sem substituição visual, o renderizador mantém os valores legados e originais. Blocos recebem um identificador estável quando o editor carrega ou salva o rascunho.
+
+As alterações passam ao iframe por mensagens limitadas ao campo registrado. Atualizações são agrupadas por quadro do navegador, mantendo o documento, a rolagem e o viewport. O salvamento automático, recuperação local e publicação usam as operações existentes. O histórico de desfazer e refazer é da sessão. A restauração usa o valor original da propriedade, com confirmação no rascunho. Títulos e blocos gerenciados pelo CMS mantêm os próprios valores, sem padrão público artificial.
+
+Destinos comerciais continuam em Comunicação → Canais de atendimento. O iframe não recebe o token e os dois modos mantêm os bloqueios de ações externas e envio. Imagens, ícones, tipografia, animações, aparência, estrutura de seções e os detalhes individuais de artigos e cases permanecem fora da edição contextual nesta etapa.

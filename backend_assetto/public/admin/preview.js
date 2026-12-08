@@ -132,7 +132,7 @@ async function refreshPreview() {
     frame.title = 'Pré-visualização do site · ' + versionName;
     frame.setAttribute('sandbox', 'allow-scripts');
     frame.referrerPolicy = 'no-referrer';
-    const data = { type: 'content', path, pages, site, images, collection };
+    const data = { type: 'content', path, scope: route, allowEdit: usingDraft, pages, site, images, collection };
     const message = usingDraft && !draft && !channels
       ? 'Sem rascunho nesta página. Exibindo a versão publicada.' : versionName;
     previewFrame = frame;
@@ -149,6 +149,7 @@ async function refreshPreview() {
       previewPort = event.ports[0];
       previewPort.onmessage = ({ data: result }) => {
         if (!result || typeof result !== 'object') return;
+        if (result.type === 'visual-selection') acceptVisualSelection(result);
         if (result.type === 'invalid') previewStatus.textContent = 'A prévia não reconheceu o conteúdo recebido.';
         if (result.type === 'blocked') previewStatus.textContent = message + ' · Ação externa ou envio bloqueado na prévia.';
         if (result.type === 'navigate') {
@@ -168,6 +169,7 @@ async function refreshPreview() {
         }
       };
       previewPort.postMessage(data);
+      previewPort.postMessage({ type: 'visual-mode', enabled: inVisualEdit && usingDraft });
       previewStatus.textContent = message;
       selectPreviewSection(previewSelections.get(route) ?? null);
     }
@@ -190,6 +192,7 @@ function openPagePreview(route) {
   previewPath = pathForPreview(route);
   if (!previewPath && previewPanel.classList.contains('preview-expanded')) expandPreview(false);
   previewPanel.hidden = !previewPath;
+  enterPreviewPage(route);
   if (!previewSelections.has(route)) {
     if (route === 'cabecalho-site') previewSelections.set(route, 'shared.header');
     if (route === 'rodape-site' || route === 'site.canais') previewSelections.set(route, 'shared.footer');
@@ -209,7 +212,10 @@ previewDevices.addEventListener('click', event => {
   if (selected) requestAnimationFrame(() => selectPreviewSection(selected));
 });
 previewScale.onchange = scalePreview;
-previewVersion.onchange = refreshPreview;
+previewVersion.onchange = () => {
+  if (previewVersion.value === 'published') setVisualInteraction(false);
+  refreshPreview();
+};
 document.querySelector('#preview-refresh').onclick = refreshPreview;
 previewExpand.onclick = () => expandPreview(!previewPanel.classList.contains('preview-expanded'));
 new ResizeObserver(scalePreview).observe(previewViewport);

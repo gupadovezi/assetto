@@ -17,26 +17,32 @@ export const serviceCopy = {
     "closing": "Vamos construir uma experiência digital que esteja à altura do seu negócio?",
     "cards": [
       {
+        "id": "1",
         "title": "Sites institucionais",
         "detail": "Uma presença digital que transmite identidade e credibilidade."
       },
       {
+        "id": "2",
         "title": "Landing pages",
         "detail": "Experiências pensadas para despertar interesse e gerar oportunidades."
       },
       {
+        "id": "3",
         "title": "Catálogos digitais",
         "detail": "Apresente seus produtos e serviços de maneira organizada e envolvente."
       },
       {
+        "id": "4",
         "title": "Portais personalizados",
         "detail": "Ambientes digitais construídos conforme as necessidades do seu público."
       },
       {
+        "id": "5",
         "title": "Redesign de sites",
         "detail": "Uma nova expressão digital para acompanhar a evolução da sua marca."
       },
       {
+        "id": "6",
         "title": "Gerenciamento de conteúdo",
         "detail": "Autonomia opcional para atualizar informações sem depender de código."
       }
@@ -74,34 +80,42 @@ export const serviceCopy = {
     "closing": "Qual etapa do seu trabalho exige mais improviso hoje? Podemos começar por ela.",
     "cards": [
       {
+        "id": "1",
         "title": "Sistemas de gestão",
         "detail": "Reúna os processos e as informações de que sua equipe precisa para trabalhar."
       },
       {
+        "id": "2",
         "title": "Plataformas personalizadas",
         "detail": "Dê a clientes ou equipes um ambiente dedicado à sua jornada."
       },
       {
+        "id": "3",
         "title": "Portais internos",
         "detail": "Organize solicitações internas e dê visibilidade ao andamento."
       },
       {
+        "id": "4",
         "title": "Sistemas de apoio à operação",
         "detail": "Transforme etapas dispersas em um fluxo que a equipe consegue acompanhar."
       },
       {
+        "id": "5",
         "title": "Painéis administrativos",
         "detail": "Dê autonomia à equipe para administrar dados e permissões quando fizer sentido."
       },
       {
+        "id": "6",
         "title": "Dashboards",
         "detail": "Acompanhe o que importa para decidir sem depender de planilhas paralelas."
       },
       {
+        "id": "7",
         "title": "Integrações",
         "detail": "Conecte as ferramentas que já fazem parte da operação."
       },
       {
+        "id": "8",
         "title": "Evolução de sistemas existentes",
         "detail": "Atualize partes críticas e preserve o que já atende bem à equipe."
       }
@@ -139,30 +153,37 @@ export const serviceCopy = {
     "closing": "Em que momento um aplicativo faria diferença para quem usa seu serviço?",
     "cards": [
       {
+        "id": "1",
         "title": "Aplicativos personalizados",
         "detail": "Modele a experiência em torno do que seu público precisa fazer no celular."
       },
       {
+        "id": "2",
         "title": "Aplicativos corporativos",
         "detail": "Leve rotinas internas para onde a equipe trabalha."
       },
       {
+        "id": "3",
         "title": "Plataformas de atendimento",
         "detail": "Facilite o pedido de ajuda e o acompanhamento de solicitações."
       },
       {
+        "id": "4",
         "title": "Experiências mobile",
         "detail": "Crie fluxos claros mesmo em telas pequenas ou com conexão instável."
       },
       {
+        "id": "5",
         "title": "Notificações e acompanhamento",
         "detail": "Avise sobre mudanças que realmente exigem atenção."
       },
       {
+        "id": "6",
         "title": "Integrações com sistemas",
         "detail": "Aproveite os dados do sistema que sua equipe já usa."
       },
       {
+        "id": "7",
         "title": "Ambientes administrativos opcionais",
         "detail": "Permita a gestão de conteúdo ou solicitações conforme o escopo."
       }
@@ -200,30 +221,37 @@ export const serviceCopy = {
     "closing": "Que tarefa depende hoje de ler, cruzar ou interpretar muitas informações?",
     "cards": [
       {
+        "id": "1",
         "title": "Agentes inteligentes",
         "detail": "Ajude a equipe a executar tarefas com acesso limitado e revisão quando necessário."
       },
       {
+        "id": "2",
         "title": "Assistentes personalizados",
         "detail": "Responda perguntas com base no contexto do seu negócio."
       },
       {
+        "id": "3",
         "title": "Machine Learning",
         "detail": "Use padrões dos seus dados para apoiar classificações e previsões."
       },
       {
+        "id": "4",
         "title": "Análise de documentos",
         "detail": "Extraia informações e encaminhe ambiguidades para conferência."
       },
       {
+        "id": "5",
         "title": "Busca inteligente",
         "detail": "Encontre conteúdo útil sem depender de conhecer o nome exato do arquivo."
       },
       {
+        "id": "6",
         "title": "Processamento de informações",
         "detail": "Organize entradas dispersas para reduzir o esforço de leitura."
       },
       {
+        "id": "7",
         "title": "Integração de IA com sistemas",
         "detail": "Leve a inteligência até o sistema em que a equipe já trabalha."
       }
@@ -261,30 +289,37 @@ export const serviceCopy = {
     "closing": "Que tarefa volta para a sua lista toda semana e ainda exige os mesmos passos?",
     "cards": [
       {
+        "id": "1",
         "title": "Tarefas recorrentes",
         "detail": "Agende rotinas previsíveis e confira seus resultados."
       },
       {
+        "id": "2",
         "title": "Fluxos operacionais",
         "detail": "Faça solicitações seguirem as etapas certas com o contexto completo."
       },
       {
+        "id": "3",
         "title": "Comunicações e notificações",
         "detail": "Avise a pessoa responsável quando houver uma ação pendente."
       },
       {
+        "id": "4",
         "title": "Processamento de informações",
         "detail": "Valide e organize informações antes de atualizar os registros."
       },
       {
+        "id": "5",
         "title": "Aprovações e encaminhamentos",
         "detail": "Encaminhe decisões para os responsáveis e guarde o histórico."
       },
       {
+        "id": "6",
         "title": "Rotinas administrativas",
         "detail": "Conecte registros, documentos e aprovações do dia a dia."
       },
       {
+        "id": "7",
         "title": "Monitoramento de automações",
         "detail": "Acompanhe execuções, falhas e exceções que precisam de atenção."
       }
@@ -326,26 +361,32 @@ export const serviceCopy = {
     "closing": "Entre quais ferramentas sua equipe ainda precisa transportar informações à mão?",
     "cards": [
       {
+        "id": "1",
         "title": "APIs personalizadas",
         "detail": "Exponha operações úteis com um contrato claro para cada integração."
       },
       {
+        "id": "2",
         "title": "Webhooks",
         "detail": "Reaja a mudanças assim que o sistema de origem enviar um evento."
       },
       {
+        "id": "3",
         "title": "Integrações com CRMs e ERPs",
         "detail": "Mantenha pedidos, contatos e estados disponíveis onde as equipes trabalham."
       },
       {
+        "id": "4",
         "title": "Sincronização de dados",
         "detail": "Vincule registros e trate divergências antes que se espalhem."
       },
       {
+        "id": "5",
         "title": "Integração de sistemas legados",
         "detail": "Conecte sistemas existentes com uma transição proporcional ao impacto."
       },
       {
+        "id": "6",
         "title": "Comunicação com plataformas externas",
         "detail": "Traga serviços externos para uma jornada mais fluida."
       }
@@ -383,30 +424,37 @@ export const serviceCopy = {
     "closing": "Qual decisão sua equipe ainda toma juntando informações de várias fontes?",
     "cards": [
       {
+        "id": "1",
         "title": "Pipelines de dados",
         "detail": "Transforme entradas de várias fontes em um fluxo rastreável."
       },
       {
+        "id": "2",
         "title": "Dashboards personalizados",
         "detail": "Dê à equipe uma visão que parte das decisões que ela precisa tomar."
       },
       {
+        "id": "3",
         "title": "Análises de dados",
         "detail": "Investigue mudanças e entenda o que está por trás dos números."
       },
       {
+        "id": "4",
         "title": "Indicadores de negócio",
         "detail": "Defina o que cada indicador mede e de onde seus dados vêm."
       },
       {
+        "id": "5",
         "title": "Qualidade de informações",
         "detail": "Encontre lacunas, duplicidades e divergências antes de usar um relatório."
       },
       {
+        "id": "6",
         "title": "Integração de fontes",
         "detail": "Reúna informações dispersas e preserve a referência de origem."
       },
       {
+        "id": "7",
         "title": "Engenharia de dados",
         "detail": "Projete uma base que a equipe consiga evoluir e manter."
       }
@@ -444,30 +492,37 @@ export const serviceCopy = {
     "closing": "Sua principal questão hoje é publicar com mais previsibilidade, entender falhas ou preparar o crescimento?",
     "cards": [
       {
+        "id": "1",
         "title": "Infraestrutura em nuvem",
         "detail": "Escolha recursos de nuvem proporcionais às demandas e aos custos do sistema."
       },
       {
+        "id": "2",
         "title": "Arquitetura de aplicações",
         "detail": "Entenda onde cada componente roda e como se comunica com os demais."
       },
       {
+        "id": "3",
         "title": "Ambientes e deploys",
         "detail": "Separe ambientes e torne as publicações mais previsíveis."
       },
       {
+        "id": "4",
         "title": "Monitoramento e observabilidade",
         "detail": "Reúna sinais que facilitam identificar o que mudou quando há falhas."
       },
       {
+        "id": "5",
         "title": "Backups e recuperação",
         "detail": "Planeje cópias e valide como restaurar dados quando necessário."
       },
       {
+        "id": "6",
         "title": "Segurança",
         "detail": "Defina limites de acesso e proteja as fronteiras entre componentes."
       },
       {
+        "id": "7",
         "title": "Escalabilidade",
         "detail": "Planeje capacidade a partir do uso e das possibilidades de crescimento."
       }
@@ -509,30 +564,37 @@ export const serviceCopy = {
     "closing": "Que decisão técnica você precisa tomar antes de comprometer tempo ou orçamento?",
     "cards": [
       {
+        "id": "1",
         "title": "Diagnóstico tecnológico",
         "detail": "Identifique gargalos, riscos e dependências antes de escolher a solução."
       },
       {
+        "id": "2",
         "title": "Planejamento de projetos",
         "detail": "Transforme objetivos em uma sequência de entregas e decisões."
       },
       {
+        "id": "3",
         "title": "Análise de requisitos",
         "detail": "Descubra o que é essencial para quem vai usar e manter o sistema."
       },
       {
+        "id": "4",
         "title": "Arquitetura de software",
         "detail": "Compare opções de estrutura considerando o contexto de operação."
       },
       {
+        "id": "5",
         "title": "Avaliação de soluções",
         "detail": "Avalie ferramentas e fornecedores com critérios que a equipe consegue explicar."
       },
       {
+        "id": "6",
         "title": "Estratégias de evolução",
         "detail": "Decida o que aproveitar, atualizar ou substituir aos poucos."
       },
       {
+        "id": "7",
         "title": "Orientação para decisões técnicas",
         "detail": "Registre critérios e próximos passos para decisões que envolvem várias pessoas."
       }

@@ -149,6 +149,13 @@ function safeCmsDestination(value) {
       /^[^@/?#%]+@[^@/?#%]+\.[^@/?#%]+$/.test(url.pathname));
 }
 
+function isCommercialDestination(value) {
+  if (/^\/?#(?:contato|agendar)$/.test(value) || value.startsWith('mailto:')) return true;
+  const url = URL.parse(value);
+  return Boolean(url && ['wa.me', 'whatsapp.com', 'www.whatsapp.com', 'api.whatsapp.com',
+    'web.whatsapp.com', 'instagram.com', 'www.instagram.com'].includes(url.hostname));
+}
+
 function whatsappDestination(phone) {
   if (typeof phone !== 'string' || !/^\+?[0-9(). -]+$/.test(phone)) return null;
   const digits = phone.replace(/\D/g, '');

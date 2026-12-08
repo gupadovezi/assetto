@@ -7,14 +7,15 @@
   <meta name="assetto-api" content="">
   <title>Administração | ASSETTO</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/admin/admin.css?v=521">
-  <script src="/content.js?v=49" defer></script>
+  <link rel="stylesheet" href="/admin/admin.css?v=531">
+  <script src="/content.js?v=531" defer></script>
   <script src="/admin/admin.js?v=51" defer></script>
   <script src="/contact-dialog.js?v=5211" defer></script>
-  <script src="/admin/page-sections.js?v=521" defer></script>
-  <script src="/admin/preview.js?v=5211" defer></script>
-  <script src="/admin/channels.js?v=5211" defer></script>
-  <script src="/admin/cms.js?v=5211" defer></script>
+  <script src="/admin/page-sections.js?v=531" defer></script>
+  <script src="/admin/preview.js?v=531" defer></script>
+  <script src="/admin/channels.js?v=531" defer></script>
+  <script src="/admin/cms.js?v=531" defer></script>
+  <script src="/admin/visual-editor.js?v=531" defer></script>
 </head>
 <body>
   <main>
@@ -93,6 +94,10 @@
                 <button type="button" id="preview-expand" class="secondary" aria-pressed="false">Expandir prévia</button>
               </div>
               <div class="preview-controls">
+                <div id="visual-modes" role="group" aria-label="Interação com a prévia">
+                  <button type="button" id="visual-view" class="secondary" aria-pressed="true">Visualizar</button>
+                  <button type="button" id="visual-edit" class="secondary" aria-pressed="false">Editar</button>
+                </div>
                 <div id="preview-devices" role="group" aria-label="Largura do dispositivo">
                   <button type="button" data-width="1440" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3z M12 16v4 M7 20h10"/></svg>Desktop</button>
                   <button type="button" data-width="768" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z M11 18h2"/></svg>Tablet</button>
@@ -104,7 +109,25 @@
               </div>
               <p id="preview-dimensions" class="muted"></p>
               <p id="preview-status" role="status"></p>
-              <div id="preview-viewport"><div id="preview-stage"></div></div>
+              <div id="visual-workbench">
+                <div id="preview-viewport"><div id="preview-stage"></div></div>
+                <details id="visual-properties" open hidden>
+                  <summary>Propriedades de conteúdo</summary>
+                  <p id="visual-selection-note" role="status">Selecione um elemento na página.</p>
+                  <div id="visual-fields"></div>
+                  <button type="button" id="visual-section-link" class="secondary" hidden>Ir para a seção</button>
+                  <a id="visual-channel-link" href="#site.canais" hidden>Canais de atendimento</a>
+                  <div id="visual-history" class="editor-actions">
+                    <button type="button" id="visual-undo" class="secondary" disabled>Desfazer</button>
+                    <button type="button" id="visual-redo" class="secondary" disabled>Refazer</button>
+                  </div>
+                  <div class="editor-actions">
+                    <button type="button" id="visual-save" class="secondary">Salvar rascunho</button>
+                    <button type="button" id="visual-publish">Publicar página</button>
+                  </div>
+                  <p id="visual-draft-status" role="status"></p>
+                </details>
+              </div>
             </section>
             <section id="section-inventory" aria-labelledby="section-inventory-title" hidden>
               <h3 id="section-inventory-title">Seções da página</h3>

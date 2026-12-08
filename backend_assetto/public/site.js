@@ -21,6 +21,7 @@ const siteContent = request('site').catch(() => ({
   channels_published: true,
 }));
 let publishedPages = {};
+discoverVisualContent(layouts);
 const contactTrailKey = 'assetto:contact-destination';
 
 function element(tag, value, parent = page) {
@@ -216,11 +217,19 @@ function setMenu(open) {
   menuToggle.setAttribute('aria-expanded', String(open));
 }
 
-function renderBlocks(managed, parent = page) {
+function renderBlocks(managed, parent = page, route = '') {
   for (const block of managed.blocks) {
     const section = element('section', '', parent);
-    if (block.heading) element('h2', block.heading, section);
-    if (block.text) element('p', block.text, section).className = 'site-copy';
+    const prefix = 'managed.block.' + block.visual_id;
+    if (block.heading) {
+      const title = element('h2', block.heading, section);
+      if (route && block.visual_id) bindVisual(route, prefix + '.heading', title);
+    }
+    if (block.text) {
+      const text = element('p', block.text, section);
+      text.className = 'site-copy';
+      if (route && block.visual_id) bindVisual(route, prefix + '.text', text);
+    }
     if (block.image_id) {
       const image = element('img', '', section);
       image.src = typeof previewRuntime === 'undefined'
@@ -243,9 +252,10 @@ function render({ navigate = false } = {}) {
   const [kind, slug] = directService ? ['servicos', directService]
     : (section || fragment === 'conteudo' ? 'inicio' : fragment || 'inicio').split('/');
   const key = kind === 'servicos' ? 'servico-' + slug : kind === 'pagina' ? slug : kind;
-  const managed = !slug || kind === 'servicos' || kind === 'pagina'
+  const record = !slug || kind === 'servicos' || kind === 'pagina'
     ? (Object.hasOwn(publishedPages, key) ? publishedPages[key] : null)
     : null;
+  const managed = record?.visual_only ? null : record;
   const onHome = Boolean(section) || (kind === 'inicio' && (!managed || (managed.layout_enabled ?? Boolean(managed.layout_text))));
   const onAi = kind === 'servicos' && slug === 'ia' &&
     Boolean(managed?.layout_enabled ?? Object.keys(managed?.layout_text ?? {}).length);
@@ -257,7 +267,7 @@ function render({ navigate = false } = {}) {
     const extra = element('div', '', root);
     extra.dataset.managedBlocks = '';
     extra.className = 'site-page';
-    renderBlocks(content, extra);
+    renderBlocks(content, extra, id);
   }
   home.hidden = !onHome;
   ai.hidden = !onAi;
@@ -284,7 +294,7 @@ function render({ navigate = false } = {}) {
     mount.dataset.service = solution.slug;
     page.classList.add('service-page-shell');
     const renderer = typeof previewRuntime === 'undefined'
-      ? '/service-pages.js?v=49' : new URL('/preview-modules/service-pages.js?v=52', location.href).href;
+      ? '/service-pages.js?v=531' : new URL('/preview-modules/service-pages.js?v=531', location.href).href;
     import(renderer).then(({ renderService }) => {
       if (mount.isConnected) {
         renderService(mount, solution);
@@ -302,9 +312,12 @@ function render({ navigate = false } = {}) {
   page.classList.remove('service-page-shell');
   const title = Object.hasOwn(titles, kind) ? titles[kind] : undefined;
   if (kind === 'contato' || kind === 'agendar') contactControls();
-  element('h1', managed?.title || title || (kind === 'servicos' && Object.hasOwn(services, slug) && services[slug][0]) || 'Página indisponível');
+  const heading = element('h1', managed?.title || title || (kind === 'servicos' && Object.hasOwn(services, slug) && services[slug][0]) || 'Página indisponível');
+  if (managed || ['sobre', 'setores', 'contato', 'agendar', 'blog', 'cases'].includes(kind)) {
+    bindVisual(key, managed ? 'managed.title' : 'page.title', heading);
+  }
   if (managed) {
-    renderBlocks(managed);
+    renderBlocks(managed, page, key);
     if (kind === 'cases' || kind === 'blog') collection(kind);
     if (kind === 'contato') renderContactLinks();
     if (kind === 'agendar' || kind === 'contato') renderInquiry(kind);
@@ -317,12 +330,15 @@ function render({ navigate = false } = {}) {
   if (kind === 'sobre') {
     const about = element('p', defaultAbout);
     about.className = 'site-copy';
-    siteContent.then(data => { about.textContent = data.about; });
+    siteContent.then(data => {
+      about.textContent = data.about;
+      if (about.isConnected) bindVisual('sobre', 'page.intro', about);
+    });
   } else if (kind === 'setores') {
-    element('p', pageCatalog.setores.text);
+    bindVisual('setores', 'page.intro', element('p', pageCatalog.setores.text));
     link('Falar com a ASSETTO', '#contato');
   } else if (kind === 'contato' || kind === 'agendar') {
-    element('p', pageCatalog[kind].text);
+    bindVisual(kind, 'page.intro', element('p', pageCatalog[kind].text));
     if (kind === 'contato') renderContactLinks();
     renderInquiry(kind);
   } else if (kind === 'cases' || kind === 'blog') {
@@ -446,6 +462,7 @@ request('cms/pages').then(data => {
   for (const [slug, { bindings }] of Object.entries(layouts)) {
     applyLayoutContent(bindings, data[slug]);
   }
+  applyVisualContent(data);
   siteContent.then(channels => {
     const destinations = contactDestinations(channels);
     const key = 'home.hero.cta_primary';
@@ -463,9 +480,10 @@ request('cms/pages').then(data => {
         if (Object.hasOwn(semantic, entry.key)) updateManagedCommercialLink(entry.anchor, destinations);
       }
     }
-    if (cta?.getAttribute('href') === '#vamos-conversar' && text?.node.textContent === text.source &&
-      !Object.hasOwn(semantic, key + '.href') && !Object.hasOwn(semantic, key + '.label')) {
-      if (destinations.whatsapp) {
+    if (cta?.getAttribute('href') === '#vamos-conversar' && text &&
+      (text.node.textContent === text.source || Object.hasOwn(semantic, key + '.label')) &&
+      !Object.hasOwn(semantic, key + '.href')) {
+      if (destinations.whatsapp && !Object.hasOwn(semantic, key + '.label')) {
         text.node.textContent = 'Conversar pelo WhatsApp';
         cta.classList.add('whatsapp-action');
       }
@@ -478,13 +496,15 @@ request('cms/pages').then(data => {
   });
   const menuLinks = document.querySelector('#managed-page-links');
   for (const [slug, managed] of Object.entries(data)) {
-    if (!managed.show_in_menu || ['cabecalho-site', 'rodape-site', 'blog'].includes(slug)) continue;
+    if (!managed.show_in_menu || managed.visual_only ||
+        ['cabecalho-site', 'rodape-site', 'site.catalogo', 'blog'].includes(slug)) continue;
     const target = slug.startsWith('servico-') && Object.hasOwn(services, slug.slice(8))
       ? 'servicos/' + slug.slice(8) : Object.hasOwn(titles, slug) || slug === 'inicio' ? slug : 'pagina/' + slug;
     link(managed.title, '/#' + target, menuLinks);
   }
   menuLinks.hidden = !menuLinks.children.length;
   const activeService = page.querySelector('.service-mount')?.dataset.service;
-  if (activeService && !Object.hasOwn(publishedPages, 'servico-' + activeService)) return;
+  if (activeService && (!publishedPages['servico-' + activeService] ||
+      publishedPages['servico-' + activeService].visual_only)) return;
   if (!page.querySelector('form')?.matches(':focus-within')) render();
 }).catch(() => {});

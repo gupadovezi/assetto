@@ -1,6 +1,7 @@
 # Desenvolvimento na ASSETTO
 
-- A Etapa 4.1 foi aprovada visualmente. Preserve o site público e use o próprio renderizador na prévia administrativa. Aguarde a revisão da Etapa 5.2.1 antes da edição visual integrada.
+- A Etapa 4.1 foi aprovada visualmente. Preserve o site público e use o próprio renderizador no editor. Aguarde a revisão da Etapa 5.3.1 antes de implementar aparência.
+- Registre propriedades contextuais por escopo, chave semântica e tipo validado no servidor. O iframe recebe dados pelo canal privado e aplica texto e destinos permitidos. O token permanece no painel. Preserve o rascunho antes de qualquer publicação.
 - Mantenha os canais comerciais em Comunicação → Canais de atendimento. Publicação substitui os valores legados para os canais gerenciados. Alterações em rascunho e desativações explícitas não devem vazar por fallback.
 
 - Comece por `RETOMAR-ASSETTO.txt`, pelo README da área que será alterada e pelo estado do Git. Preserve mudanças locais e o histórico.

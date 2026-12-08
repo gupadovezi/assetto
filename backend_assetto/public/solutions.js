@@ -36,9 +36,11 @@ for (const solution of solutionCatalog) {
   illuminate(homeCard);
   homeCard.dataset.contentId = 'solutions.' + solution.slug;
   solutionIcon(solution, homeCard);
-  element('h3', solution.title, homeCard);
-  element('p', solution.home, homeCard);
+  const homeKey = 'services.cards.' + solution.slug;
+  bindVisual('inicio', homeKey + '.title', element('h3', solution.title, homeCard));
+  bindVisual('inicio', homeKey + '.description', element('p', solution.home, homeCard));
   const explore = link('Explorar serviço', href, homeCard);
+  bindVisual('inicio', homeKey + '.link', explore.firstChild);
   explore.className = 'text-link';
   explore.setAttribute('aria-label', 'Explorar serviço: ' + solution.title);
   solutionArrow(explore);
@@ -50,8 +52,9 @@ for (const solution of solutionCatalog) {
   item.dataset.contentId = homeCard.dataset.contentId;
   solutionIcon(solution, item);
   const copy = element('span', '', item);
-  element('strong', solution.title, copy);
-  element('small', solution.summary, copy);
+  const megaKey = 'mega.cards.' + solution.slug;
+  bindVisual('cabecalho-site', megaKey + '.title', element('strong', solution.title, copy));
+  bindVisual('cabecalho-site', megaKey + '.description', element('small', solution.summary, copy));
   solutionArrow(item);
 
   if (!catalogRoute) continue;
@@ -64,10 +67,14 @@ for (const solution of solutionCatalog) {
   illuminate(section);
   section.dataset.contentId = homeCard.dataset.contentId;
   solutionIcon(solution, section);
-  element('h2', solution.title, section);
-  element('p', solution.description, section);
-  element('p', solution.needs, section).className = 'catalog-needs';
+  const catalogKey = 'cards.' + solution.slug;
+  bindVisual('site.catalogo', catalogKey + '.title', element('h2', solution.title, section));
+  bindVisual('site.catalogo', catalogKey + '.description', element('p', solution.description, section));
+  const needs = element('p', solution.needs, section);
+  needs.className = 'catalog-needs';
+  bindVisual('site.catalogo', catalogKey + '.needs', needs);
   const details = link('Explorar serviço', href, section);
+  bindVisual('site.catalogo', catalogKey + '.link', details.firstChild);
   details.className = 'text-link';
   details.setAttribute('aria-label', 'Explorar serviço: ' + solution.title);
   solutionArrow(details);

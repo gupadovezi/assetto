@@ -17,15 +17,20 @@ from app.schemas.blog import BlogPostCreate
 from app.schemas.case_study import CaseStudyCreate
 from app.services.cms_content import HOME_PAGE, SCHEMA, add_semantic_content, valid_field_value
 from app.services.commercial import COMMERCIAL_KEY
+from app.services.visual_content import VISUAL_FIELDS, valid_visual_value, visual_schema
 
 router = APIRouter(prefix="/api/cms", tags=["cms"])
 admin = [Depends(require_admin)]
-Slug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", max_length=100)]
+Slug = Annotated[
+    str,
+    StringConstraints(pattern=r"^(?:[a-z0-9]+(?:-[a-z0-9]+)*|site\.catalogo)$", max_length=100),
+]
 ImageId = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{32}$")]
 ArticleKind = Annotated[str, StringConstraints(pattern=r"^(blog|cases)$")]
 
 
 class Block(BaseModel):
+    visual_id: ImageId | None = None
     heading: str = Field(default="", max_length=180)
     text: str = Field(default="", max_length=10000)
     image_id: ImageId | None = None
@@ -41,6 +46,8 @@ class PageContent(BaseModel):
     )
     semantic_content: dict[str, str] | None = Field(default=None, max_length=100)
     layout_enabled: bool | None = None
+    visual_content: dict[str, str] | None = Field(default=None, max_length=250)
+    visual_only: bool | None = None
 
 
 class PageUpdate(PageContent):
@@ -50,6 +57,9 @@ class PageUpdate(PageContent):
     def check_publication(self) -> "PageUpdate":
         if self.publish and any(block.image_id and not block.alt.strip() for block in self.blocks):
             raise ValueError("Informe a descrição da imagem.")
+        ids = [block.visual_id for block in self.blocks if block.visual_id]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Cada bloco deve ter seu próprio identificador.")
         return self
 
 
@@ -121,7 +131,7 @@ def publish_article(
 
 @router.get("/schema")
 def content_schema() -> dict[str, Any]:
-    return SCHEMA
+    return {**SCHEMA, "visual": visual_schema()}
 
 
 @router.get("/pages")
@@ -164,13 +174,23 @@ def save_page(slug: Slug, payload: PageUpdate, db: Session = Depends(get_db)) ->
     for key, value in (payload.semantic_content or {}).items():
         if not valid_field_value(key, value):
             raise HTTPException(422, f"Valor inválido para o campo {key[:100]}.")
+    if payload.visual_only and slug not in VISUAL_FIELDS:
+        raise HTTPException(422, "A página não possui conteúdo padrão para edição visual.")
+    if slug == "site.catalogo" and not payload.visual_only:
+        raise HTTPException(422, "O catálogo aceita apenas edição visual.")
+    for key, value in (payload.visual_content or {}).items():
+        if not valid_visual_value(slug, key, value):
+            raise HTTPException(422, f"Valor inválido para o campo visual {key[:100]}.")
     for block in payload.blocks:
         if block.image_id and db.get(MediaImage, block.image_id) is None:
             raise HTTPException(422, "Imagem indisponível.")
     content = payload.model_dump(exclude={"publish"})
     page = db.get(ManagedPage, slug)
+    previous = page.draft if page is not None else {}
+    for key in ("visual_content", "visual_only"):
+        if key not in payload.model_fields_set and key in previous:
+            content[key] = previous[key]
     if slug == HOME_PAGE:
-        previous = page.draft if page is not None else {}
         legacy = {**(previous.get("layout_text") or {}), **(payload.layout_text or {})}
         if len(legacy) > 500:
             raise HTTPException(422, "Limite de campos legados atingido.")

@@ -37,8 +37,9 @@ const previewRuntime = (() => {
     return object(page) && typeof page.title === 'string' && Array.isArray(page.blocks) &&
       page.blocks.length <= 50 && page.blocks.every(block => object(block) &&
         ['heading', 'text', 'alt'].every(key => typeof block[key] === 'string') &&
-        (block.image_id == null || (typeof block.image_id === 'string' && /^[0-9a-f]{32}$/.test(block.image_id)))) &&
-      textMap(page.layout_text) && textMap(page.semantic_content);
+        [block.image_id, block.visual_id].every(id => id == null ||
+          (typeof id === 'string' && /^[0-9a-f]{32}$/.test(id)))) &&
+      textMap(page.layout_text) && textMap(page.semantic_content) && textMap(page.visual_content);
   }
 
   function validChannels(value) {
@@ -64,8 +65,21 @@ const previewRuntime = (() => {
   let selected;
   let observer;
   let selectionTimer;
+  let contentScope;
+  let mayEdit = false;
+  let editing = false;
+  let openingSection = false;
+  let visualFocus;
+  let hovered;
+  let visualObserver;
+  const keyboardTargets = new Map();
   const mark = document.createElement('style');
-  mark.textContent = '[data-preview-selected]{outline:2px solid #60a5fa;outline-offset:-2px;scroll-margin-top:6rem}';
+  mark.textContent = `
+    [data-preview-selected]{outline:2px solid #60a5fa;outline-offset:-2px;scroll-margin-top:6rem}
+    [data-visual-hover]{outline:1px dashed #93c5fd;outline-offset:2px;cursor:crosshair}
+    [data-visual-focus]{outline:2px solid #60a5fa;outline-offset:3px}
+    html[data-visual-editing]{overflow-anchor:none}
+  `;
   document.head.append(mark);
 
   function scrollToPreviewNode(node) {
@@ -82,12 +96,14 @@ const previewRuntime = (() => {
     selected = null;
     if (key === null) return;
     if (key === 'shared.mega') {
+      openingSection = true;
       const mobileMenu = document.querySelector('[data-action="toggleMenu"]');
       if (mobileMenu?.getClientRects().length && mobileMenu.getAttribute('aria-expanded') === 'false') {
         mobileMenu.click();
       }
       const toggle = document.querySelector('#solutions-toggle');
       if (toggle?.getAttribute('aria-expanded') === 'false') toggle.click();
+      openingSection = false;
     }
     function reveal() {
       selected = [...document.querySelectorAll(selectors[key])].find(node => node.getClientRects().length > 0);
@@ -108,6 +124,67 @@ const previewRuntime = (() => {
     }, 5000);
   }
 
+  function scopedProperties() {
+    return [...visualNodes].filter(field => field.route === contentScope && field.element.isConnected);
+  }
+
+  function syncKeyboardTargets() {
+    for (const { element } of scopedProperties()) {
+      if (keyboardTargets.has(element)) continue;
+      keyboardTargets.set(element, element.getAttribute('tabindex'));
+      element.setAttribute('tabindex', '0');
+    }
+  }
+
+  function setEditMode(enabled) {
+    editing = enabled;
+    document.documentElement.toggleAttribute('data-visual-editing', enabled);
+    if (editing) {
+      syncKeyboardTargets();
+      visualObserver ||= new MutationObserver(syncKeyboardTargets);
+      visualObserver.observe(document.body, { childList: true, subtree: true });
+      return;
+    }
+    visualObserver?.disconnect();
+    visualFocus?.removeAttribute('data-visual-focus');
+    hovered?.removeAttribute('data-visual-hover');
+    for (const [node, previous] of keyboardTargets) {
+      if (previous === null) node.removeAttribute('tabindex');
+      else node.setAttribute('tabindex', previous);
+    }
+    keyboardTargets.clear();
+  }
+
+  function selectVisual(target) {
+    const fields = visualPropertiesAt(target, scopedProperties());
+    showSection(null);
+    visualFocus?.removeAttribute('data-visual-focus');
+    visualFocus = fields[0]?.element;
+    visualFocus?.setAttribute('data-visual-focus', '');
+    const anchor = target.closest('a[href]');
+    const centralized = Boolean((anchor && isCommercialDestination(anchor.getAttribute('href'))) || target.closest(
+      '[data-whatsapp], [data-email], [data-footer-instagram], [data-contact-options], ' +
+      '[data-form-call], .nav-cta, a[aria-haspopup="dialog"]',
+    ));
+    let section = null;
+    for (let node = target; !section && node && node !== document.body; node = node.parentElement) {
+      section = Object.keys(selectors).find(key => node.matches(selectors[key])) || null;
+    }
+    channel.port1.postMessage({
+      type: 'visual-selection', section, centralized,
+      tag: (visualFocus || target).tagName.toLowerCase(),
+      fields: fields.map(field => ({ key: field.key, value: field.read(), fallback: field.fallback })),
+    });
+  }
+
+  function matchingScope(scope) {
+    if (typeof scope !== 'string' || scope.length > 100) return false;
+    if (path === '/') return ['inicio', 'cabecalho-site', 'rodape-site', 'site.canais'].includes(scope);
+    if (path === '/solucoes') return scope === 'site.catalogo';
+    if (path.startsWith('/solucoes/')) return scope === 'servico-' + path.slice(10);
+    return scope === path.replace(/^\/#(?:pagina\/)?/, '');
+  }
+
   channel.port1.onmessage = ({ data }) => {
     if (!object(data)) return;
     if (!initialized && data.type === 'content' && data.path === path &&
@@ -124,6 +201,8 @@ const previewRuntime = (() => {
           typeof entry[0] === 'string' && /^[0-9a-f]{32}$/.test(entry[0]) && entry[1] instanceof Blob &&
           /^image\/(png|jpeg|webp)$/.test(entry[1].type) && entry[1].size <= 2 * 1024 * 1024)) {
       initialized = true;
+      contentScope = matchingScope(data.scope) ? data.scope : null;
+      mayEdit = data.allowEdit === true;
       for (const [id, image] of data.images) imageUrls.set(id, URL.createObjectURL(image));
       receiveContent(data);
     } else if (!initialized && data.type === 'content') {
@@ -131,8 +210,35 @@ const previewRuntime = (() => {
     } else if (initialized && data.type === 'section' &&
                (data.key === null || (typeof data.key === 'string' && Object.hasOwn(selectors, data.key)))) {
       showSection(data.key);
+    } else if (initialized && mayEdit && contentScope &&
+               data.type === 'visual-mode' && typeof data.enabled === 'boolean') {
+      setEditMode(data.enabled);
+    } else if (initialized && editing && data.type === 'visual-value' &&
+               typeof data.key === 'string' && typeof data.value === 'string' && data.value.length <= 10000) {
+      applyPreviewProperty(scopedProperties(), data.key, data.value);
     }
   };
+
+  document.addEventListener('pointerover', event => {
+    if (!editing || !(event.target instanceof Element)) return;
+    hovered?.removeAttribute('data-visual-hover');
+    hovered = visualPropertiesAt(event.target, scopedProperties())[0]?.element;
+    hovered?.setAttribute('data-visual-hover', '');
+  });
+  document.addEventListener('pointerleave', () => hovered?.removeAttribute('data-visual-hover'));
+  document.addEventListener('click', event => {
+    if (!editing || openingSection || !(event.target instanceof Element)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    selectVisual(event.target);
+  }, true);
+  document.addEventListener('keydown', event => {
+    if (!editing || !['Enter', ' '].includes(event.key) ||
+        !(event.target instanceof Element) || !keyboardTargets.has(event.target)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    selectVisual(event.target);
+  }, true);
 
   window.addEventListener('click', event => {
     const anchor = event.target.closest?.('a[href]');

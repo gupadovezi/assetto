@@ -11,35 +11,36 @@ const homeSections = {
 const earlyDemoServices = new Set(['sites', 'aplicativos', 'ia', 'integracoes', 'cloud']);
 const semantic = 'Campos semânticos do banner';
 const legacy = 'Textos do layout vinculados por hashes legados';
-const code = 'Conteúdo da página mantido no código';
+const editableText = 'Textos disponíveis no editor visual';
 const component = 'Componente mantido no código';
 
 function sectionsForPage(route, fields, schema) {
   if (route === 'inicio') {
     return Object.entries(homeSections).map(([key, title]) => [
-      title, key === 'home.hero' && schema ? semantic : code, key,
+      title, key === 'home.hero' && schema ? semantic : editableText, key,
     ]);
   }
   if (route === 'site.catalogo') return [
-    ['Apresentação', code, 'catalog.hero'], ['Catálogo de serviços', code, 'catalog.cards'],
-    ['Encerramento', code, 'catalog.closing'],
+    ['Apresentação', editableText, 'catalog.hero'], ['Catálogo de serviços', editableText, 'catalog.cards'],
+    ['Encerramento', editableText, 'catalog.closing'],
   ];
   if (route.startsWith('servico-') && solutionCatalog.some(service => route === 'servico-' + service.slug)) {
-    const argument = ['Argumentação comercial', code, 'service.argument'];
+    const argument = ['Argumentação comercial', editableText, 'service.argument'];
     const demo = ['Demonstrativo principal', component, 'service.demo'];
-    const cards = ['Cards de possibilidades', code, 'service.possibilities'];
-    const approach = ['Diferenciais técnicos', code, 'service.approach'];
+    const cards = ['Cards de possibilidades', editableText, 'service.possibilities'];
+    const approach = ['Diferenciais técnicos', editableText, 'service.approach'];
     const illustration = ['Ilustração secundária', component, 'service.illustration'];
     const middle = earlyDemoServices.has(route.slice(8))
       ? [argument, demo, cards, approach, illustration]
       : [approach, demo, cards, argument, illustration];
-    return [['Apresentação', code, 'service.hero'], ...middle, ['Encerramento', code, 'service.closing']];
+    return [['Apresentação', editableText, 'service.hero'], ...middle, ['Encerramento', editableText, 'service.closing']];
   }
   if (route === 'cabecalho-site') return [
-    ['Cabeçalho', fields.length ? legacy : code, 'shared.header'], ['Mega menu', component, 'shared.mega'],
+    ['Cabeçalho', fields.length ? legacy + ' e editor visual' : editableText, 'shared.header'],
+    ['Mega menu', editableText, 'shared.mega'],
   ];
   if (route === 'rodape-site') return [
-    ['Rodapé', fields.length ? legacy : code, 'shared.footer'],
+    ['Rodapé', fields.length ? legacy + ' e editor visual' : editableText, 'shared.footer'],
     ['Canais comerciais', 'Configuração em Comunicação → Canais de atendimento.', 'shared.channels'],
   ];
   if (route === 'site.canais') return [

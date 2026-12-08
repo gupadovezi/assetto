@@ -16,6 +16,8 @@ let originalLayouts = {};
 let contentSchema;
 let homeLegacy = {};
 let homeSemantic = {};
+let pageVisual = {};
+let pageVisualOnly = false;
 let pageLegacy = {};
 let siteSettings;
 let storagePrefix;
@@ -204,7 +206,7 @@ function renderNavigation() {
   subgroup(content, 'Cabeçalho e rodapé', 'layout', sharedPages);
   subgroup(content, 'Demais páginas', 'page', [
     'sobre', 'setores', 'blog', 'cases',
-    ...Object.keys(entries).filter(key => !Object.hasOwn(pageCatalog, key)), 'nova-pagina',
+    ...Object.keys(entries).filter(key => !Object.hasOwn(pageCatalog, key) && key !== 'site.catalogo'), 'nova-pagina',
   ]);
   const communication = group('Comunicação');
   link(communication, 'site.canais', 'contact');
@@ -269,6 +271,7 @@ function publicRoute(slug) {
 function editableBlock(data = {}) {
   const fieldset = document.createElement('fieldset');
   fieldset.dataset.image = data.image_id || '';
+  fieldset.dataset.visualBlock = data.visual_id || crypto.randomUUID().replaceAll('-', '');
   fieldset.innerHTML = `
     <legend>Bloco de conteúdo</legend>
     <label>Título do bloco <input name="heading" maxlength="180"></label>
@@ -336,18 +339,22 @@ function snapshotPage() {
     title: editor.elements.title.value.trim(),
     show_in_menu: editor.elements.show_in_menu.checked,
     layout_text: isHome || !layout.hidden ? legacy : null,
+    visual_content: pageVisual,
+    visual_only: pageVisualOnly,
     ...(isHome ? { layout_enabled: !layout.hidden, semantic_content: semantic } : {}),
     blocks: [...blocks.children].map(block => ({
       ...Object.fromEntries(['heading', 'text', 'alt'].map(name => [name, block.querySelector(`[name="${name}"]`).value.trim()])),
       image_id: block.dataset.image || null,
+      visual_id: block.dataset.visualBlock,
     })),
   };
 }
 
 async function savePage(snapshot, publish = false) {
   const { slug, route, ...content } = snapshot;
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 100 || !content.title) return false;
-  if (Object.hasOwn(headings, slug)) throw new Error('Esse endereço é reservado ao painel.');
+  const isCatalog = route === 'site.catalogo' && slug === route;
+  if ((!isCatalog && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) || slug.length > 100 || !content.title) return false;
+  if (!isCatalog && Object.hasOwn(headings, slug)) throw new Error('Esse endereço é reservado ao painel.');
   if (publish && content.blocks.some(block => block.image_id && !block.alt)) {
     throw new Error('Informe a descrição da imagem.');
   }
@@ -456,12 +463,6 @@ function openPage(route) {
     publication.textContent = 'A prévia usa os canais publicados ou o rascunho salvo.';
     return;
   }
-  if (isCatalog) {
-    view.hidden = false;
-    view.href = '/solucoes';
-    publication.textContent = 'Catálogo servido pelo site. Os textos e cards são mantidos no código.';
-    return;
-  }
   if (definition.layout && !originalLayouts[slug]) {
     editor.hidden = true;
     view.hidden = true;
@@ -470,7 +471,7 @@ function openPage(route) {
   }
   const localDraft = readLocal('page:' + route);
   const draft = localDraft || entry?.draft || {
-    title: definition.title || '',
+    title: isCatalog ? headings[route] : definition.title || '',
     layout_text: definition.layout ? {} : null,
     blocks: definition.text || slug === 'sobre' ? [{ text: definition.text || siteSettings?.about || '' }] : [],
   };
@@ -478,7 +479,7 @@ function openPage(route) {
   editor.elements.slug.readOnly = Boolean(slug);
   if (!slug) newPageSlug = '';
   view.hidden = !slug || sharedPages.includes(slug);
-  view.href = service ? '/solucoes/' + service.slug : '/#' + publicRoute(slug);
+  view.href = isCatalog ? '/solucoes' : service ? '/solucoes/' + service.slug : '/#' + publicRoute(slug);
   document.querySelector('#cms-editor-title').textContent = service ? 'Conteúdo gerenciado no CMS' : 'Editor de conteúdo';
   scope.hidden = !service && route !== 'nova-pagina';
   scope.textContent = service
@@ -501,6 +502,9 @@ function openPage(route) {
   pageLegacy = route === 'inicio' ? homeLegacy : { ...entry?.draft?.layout_text, ...draft.layout_text };
   homeSemantic = route === 'inicio'
     ? { ...entry?.draft?.semantic_content, ...draft.semantic_content } : {};
+  pageVisual = { ...draft.visual_content };
+  pageVisualOnly = isCatalog || (draft.visual_only ?? Boolean(!entry && !localDraft &&
+    Object.hasOwn(contentSchema?.visual || {}, route)));
   const hasHero = route === contentSchema?.page;
   const mappedHeroFields = hasHero ? renderHeroFields(layoutFields) : new Set();
   document.querySelector('#layout-option').hidden = !layoutFields.length || sharedPages.includes(slug);
@@ -537,21 +541,45 @@ function openPage(route) {
   if (localDraft) pageSave.stage(snapshotPage());
 }
 
-function stagePage() {
+function stagePage(visual = false) {
+  if (visual !== true) pageVisualOnly = false;
   editedPage = true;
   pageSave?.stage(snapshotPage());
-  if (!previewPanel.hidden && previewVersion.value === 'draft') {
+  if (visual !== true && !previewPanel.hidden && previewVersion.value === 'draft') {
     previewStatus.textContent = 'Rascunho alterado. Use Atualizar prévia para conferir.';
   }
 }
 
 function previewDraftFor(route) {
-  if (route === 'site.catalogo' || route === 'site.canais') return null;
-  if (editor.dataset.route === route && !editor.hidden && (editedPage || readLocal('page:' + route))) {
+  if (route === 'site.canais') return null;
+  if (editor.dataset.route === route && (editedPage || readLocal('page:' + route) ||
+      (inVisualEdit && entries[route]?.draft))) {
     const { route: _route, slug: _slug, ...draft } = snapshotPage();
     return draft;
   }
   return entries[route]?.draft || null;
+}
+
+function contextualBlock(key) {
+  const match = /^managed\.block\.([0-9a-f]{32})\.(heading|text)$/.exec(key);
+  if (!match) return null;
+  const block = [...blocks.children].find(node => node.dataset.visualBlock === match[1]);
+  return block?.querySelector('[name="' + match[2] + '"]') || null;
+}
+
+function setContextValue(key, value) {
+  if (key === 'managed.title') {
+    editor.elements.title.value = value;
+  } else if (key.startsWith('home.hero.')) {
+    homeSemantic[key] = value;
+    const field = [...document.querySelectorAll('#hero-fields [data-cms-key]')].find(input => input.dataset.cmsKey === key);
+    if (field) field.value = value;
+  } else if (contextualBlock(key)) {
+    contextualBlock(key).value = value;
+  } else {
+    pageVisual = { ...pageVisual, [key]: value };
+  }
+  stagePage(true);
 }
 
 editor.addEventListener('input', event => {
@@ -609,15 +637,16 @@ blocks.addEventListener('change', async event => {
 
 let publishingPage = false;
 editor.addEventListener('submit', event => event.preventDefault());
-document.querySelector('#publish-page').onclick = async event => {
+async function publishEditorPage(button) {
+  if (!pageSave) return;
   if (!editor.reportValidity()) return;
-  const button = event.currentTarget;
   if (publishingPage || imageUploads) return;
   publishingPage = true;
   const active = pageSave;
   const snapshot = snapshotPage();
   button.disabled = true;
   editor.inert = true;
+  visualPanel.inert = true;
   try {
     await active.flush();
     if (!await savePage(snapshot, true)) throw new Error('Preencha o título e o endereço.');
@@ -631,9 +660,11 @@ document.querySelector('#publish-page').onclick = async event => {
   } finally {
     button.disabled = false;
     editor.inert = false;
+    visualPanel.inert = false;
     publishingPage = false;
   }
-};
+}
+document.querySelector('#publish-page').onclick = event => publishEditorPage(event.currentTarget);
 document.querySelector('#unpublish').onclick = async event => {
   if (publishingPage || !confirm('Retirar a versão publicada pelo painel?')) return;
   const active = pageSave;

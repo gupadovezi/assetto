@@ -80,7 +80,12 @@ function syncChannelForm(state, local = null) {
     for (const [key, , type] of fields) {
       const input = contactForm.elements[key];
       if (type === 'checkbox') input.checked = values[key];
-      else input.value = values[key] ?? '';
+      else {
+        input.value = values[key] ?? '';
+        if (['whatsapp_country', 'whatsapp_area', 'whatsapp_number'].includes(key)) {
+          input.defaultValue = input.value;
+        }
+      }
     }
   }
   for (const { slug } of solutionCatalog) {
