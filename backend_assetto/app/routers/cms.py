@@ -137,7 +137,8 @@ def public_pages(db: Session = Depends(get_db)) -> dict[str, PageContent]:
 
 
 @router.get("/admin/pages", dependencies=admin)
-def admin_pages(db: Session = Depends(get_db)) -> dict[str, dict]:
+def admin_pages(response: Response, db: Session = Depends(get_db)) -> dict[str, dict]:
+    response.headers["Cache-Control"] = "private, no-store"
     return {
         page.slug: {
             "draft": add_semantic_content(page.draft) if page.slug == HOME_PAGE else page.draft,
@@ -235,8 +236,7 @@ async def upload_image(request: Request, db: Session = Depends(get_db)) -> dict[
     return {"id": image.id}
 
 
-@router.get("/images/{image_id}")
-def read_image(image_id: ImageId, db: Session = Depends(get_db)) -> Response:
+def image_response(image_id: ImageId, db: Session, cache: str) -> Response:
     image = db.get(MediaImage, image_id)
     if image is None:
         raise HTTPException(404, "Imagem não encontrada.")
@@ -245,6 +245,23 @@ def read_image(image_id: ImageId, db: Session = Depends(get_db)) -> Response:
         media_type=image.content_type,
         headers={
             "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "public, max-age=31536000, immutable",
+            "Cache-Control": cache,
         },
     )
+
+
+@router.get("/admin/images/{image_id}", dependencies=admin)
+def admin_image(image_id: ImageId, db: Session = Depends(get_db)) -> Response:
+    return image_response(image_id, db, "private, no-store")
+
+
+@router.get("/images/{image_id}")
+def read_image(image_id: ImageId, db: Session = Depends(get_db)) -> Response:
+    published = db.scalars(select(ManagedPage.published).where(ManagedPage.published.is_not(None)))
+    if not any(
+        block.get("image_id") == image_id
+        for page in published if page
+        for block in page.get("blocks", [])
+    ):
+        raise HTTPException(404, "Imagem não encontrada.")
+    return image_response(image_id, db, "public, no-cache")

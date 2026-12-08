@@ -17,22 +17,23 @@ const component = 'Componente mantido no código';
 function sectionsForPage(route, fields, schema) {
   if (route === 'inicio') {
     return Object.entries(homeSections).map(([key, title]) => [
-      title, key === 'home.hero' && schema ? semantic : code,
+      title, key === 'home.hero' && schema ? semantic : code, key,
     ]);
   }
   if (route === 'site.catalogo') return [
-    ['Apresentação', code], ['Catálogo de serviços', code], ['Encerramento', code],
+    ['Apresentação', code, 'catalog.hero'], ['Catálogo de serviços', code, 'catalog.cards'],
+    ['Encerramento', code, 'catalog.closing'],
   ];
   if (route.startsWith('servico-') && solutionCatalog.some(service => route === 'servico-' + service.slug)) {
-    const argument = ['Argumentação comercial', code];
-    const demo = ['Demonstrativo principal', component];
-    const cards = ['Cards de possibilidades', code];
-    const approach = ['Diferenciais técnicos', code];
-    const illustration = ['Ilustração secundária', component];
+    const argument = ['Argumentação comercial', code, 'service.argument'];
+    const demo = ['Demonstrativo principal', component, 'service.demo'];
+    const cards = ['Cards de possibilidades', code, 'service.possibilities'];
+    const approach = ['Diferenciais técnicos', code, 'service.approach'];
+    const illustration = ['Ilustração secundária', component, 'service.illustration'];
     const middle = earlyDemoServices.has(route.slice(8))
       ? [argument, demo, cards, approach, illustration]
       : [approach, demo, cards, argument, illustration];
-    return [['Apresentação', code], ...middle, ['Encerramento', code]];
+    return [['Apresentação', code, 'service.hero'], ...middle, ['Encerramento', code, 'service.closing']];
   }
   if (route === 'cabecalho-site') return [
     ['Cabeçalho', fields.length ? legacy : code], ['Mega menu', component],
@@ -50,9 +51,17 @@ function renderPageSections(route, fields) {
   panel.hidden = !sections.length;
   const list = panel.querySelector('ol');
   list.replaceChildren();
-  for (const [title, description] of sections) {
+  for (const [title, description, key] of sections) {
     const row = make('li', '', list);
-    make('strong', title, row);
+    if (key) {
+      const button = make('button', title, row);
+      button.type = 'button';
+      button.dataset.previewKey = key;
+      button.setAttribute('aria-pressed', 'false');
+      button.onclick = () => selectPreviewSection(key);
+    } else {
+      make('strong', title, row);
+    }
     make('span', description, row);
   }
 }

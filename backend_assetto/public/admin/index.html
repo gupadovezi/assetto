@@ -7,11 +7,12 @@
   <meta name="assetto-api" content="">
   <title>Administração | ASSETTO</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/admin/admin.css?v=51">
+  <link rel="stylesheet" href="/admin/admin.css?v=52">
   <script src="/content.js?v=49" defer></script>
   <script src="/admin/admin.js?v=51" defer></script>
-  <script src="/admin/page-sections.js?v=51" defer></script>
-  <script src="/admin/cms.js?v=51" defer></script>
+  <script src="/admin/page-sections.js?v=52" defer></script>
+  <script src="/admin/preview.js?v=52" defer></script>
+  <script src="/admin/cms.js?v=52" defer></script>
 </head>
 <body>
   <main>
@@ -79,6 +80,25 @@
               <a id="public-page-link" target="_blank" rel="noopener">Ver página pública ↗</a>
             </div>
             <p id="publication-summary"></p>
+            <section id="preview-panel" aria-labelledby="preview-title" hidden>
+              <div class="preview-top">
+                <h3 id="preview-title">Pré-visualização</h3>
+                <button type="button" id="preview-expand" class="secondary" aria-pressed="false">Expandir prévia</button>
+              </div>
+              <div class="preview-controls">
+                <div id="preview-devices" role="group" aria-label="Largura do dispositivo">
+                  <button type="button" data-width="1440" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3z M12 16v4 M7 20h10"/></svg>Desktop</button>
+                  <button type="button" data-width="768" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z M11 18h2"/></svg>Tablet</button>
+                  <button type="button" data-width="390" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v18H8z M11 18h2"/></svg>Celular</button>
+                </div>
+                <label>Escala <select id="preview-scale"><option value="fit">Ajustar</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option></select></label>
+                <label>Conteúdo <select id="preview-version"><option value="published">Publicado</option><option value="draft">Rascunho</option></select></label>
+                <button type="button" class="secondary" id="preview-refresh">Atualizar prévia</button>
+              </div>
+              <p id="preview-dimensions" class="muted"></p>
+              <p id="preview-status" role="status"></p>
+              <div id="preview-viewport"><div id="preview-stage"></div></div>
+            </section>
             <section id="section-inventory" aria-labelledby="section-inventory-title" hidden>
               <h3 id="section-inventory-title">Seções da página</h3>
               <ol></ol>

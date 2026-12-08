@@ -1,7 +1,7 @@
 const solutionsToggle = document.querySelector('#solutions-toggle');
 const solutionsMenu = document.querySelector('#solutions-menu');
 const catalogPage = document.querySelector('#catalog-page');
-const catalogRoute = location.pathname.replace(/\/$/, '') === '/solucoes';
+const catalogRoute = publicPath.replace(/\/$/, '') === '/solucoes';
 
 function setSolutionsOpen(open) {
   solutionsToggle.setAttribute('aria-expanded', String(open));
@@ -101,7 +101,7 @@ document.addEventListener('keydown', event => {
   solutionsToggle.focus();
 }, true);
 
-if (catalogRoute || location.pathname.startsWith('/solucoes/')) {
+if (catalogRoute || publicPath.startsWith('/solucoes/')) {
   for (const anchor of document.querySelectorAll('header a[href^="#"], footer a[href^="#"]')) {
     anchor.href = '/' + anchor.getAttribute('href');
   }

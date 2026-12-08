@@ -53,4 +53,10 @@ O menu reúne Dashboard, Site e conteúdo, Comunicação e Configurações. Pág
 
 O editor mantém as 12 chaves semânticas do banner, os textos vinculados por hashes legados e os blocos já disponíveis. O catálogo e a maior parte das seções da homepage e dos serviços são mantidos no código. Cabeçalho, rodapé e layout histórico de IA conservam os campos legados já disponíveis. Os canais comerciais usam a fonte de configuração existente. Blog, Cases e as APIs de newsletter e agendamento foram preservados.
 
-A sessão administrativa usa token em memória, com validação pelo servidor e nova entrada após expiração ou recarga. O serviço valida os papéis em `app_metadata`. O convite é exclusivo de `owner`. A Etapa 5.2 usará o renderizador público para a prévia real e ampliará a cobertura semântica progressivamente.
+A sessão administrativa usa token em memória, com validação pelo servidor e nova entrada após expiração ou recarga. O serviço valida os papéis em `app_metadata`. O convite é exclusivo de `owner`. A equipe confirmou acesso com conta real após a reativação do Supabase original.
+
+### Prévia real e responsiva
+
+O painel abre o mesmo documento e renderizadores públicos em um iframe com origem opaca. O documento da prévia contém somente os arquivos públicos e o adaptador do iframe. O adaptador abre um canal privado com a janela do painel, vinculado à instância do iframe. A política da prévia proíbe conexões diretas à API, envio de formulários e enquadramento por outra origem. O painel conserva o token e valida sessão e papel antes de transferir o rascunho selecionado. Imagens de rascunho são lidas pela API administrativa, enquanto o endpoint público exige referência em uma publicação vigente.
+
+As onze páginas têm modos de 1440, 768 e 390 px. A escala atua sobre a apresentação sem alterar a largura do iframe. O painel oferece expansão com saída por Escape e navegação por seção usando identificadores estáveis. Versões gerenciadas pelo CMS podem apresentar uma estrutura diferente da versão padrão. O painel informa se uma seção está ausente na versão escolhida. Rascunhos locais entram na prévia ao escolher Rascunho ou usar Atualizar prévia. A ação de publicar continua separada. A Etapa 5.3 depende de revisão desta entrega.

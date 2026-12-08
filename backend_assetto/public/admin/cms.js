@@ -20,6 +20,7 @@ let pageLegacy = {};
 let siteSettings;
 let storagePrefix;
 let pageSave;
+let editedPage = false;
 let collectionRevision = 0;
 const writes = new Map();
 const statusOwners = new WeakMap();
@@ -283,13 +284,32 @@ function editableBlock(data = {}) {
   blocks.append(fieldset);
 }
 
-function showImage(fieldset) {
+async function privateImage(id) {
+  if (!/^[0-9a-f]{32}$/.test(id)) throw new Error('Imagem inválida.');
+  const response = await fetch(apiBase + '/api/cms/admin/images/' + id, {
+    headers: adminHeaders(), cache: 'no-store',
+  });
+  if (!response.ok) throw new Error('Imagem indisponível.');
+  return response.blob();
+}
+
+async function showImage(fieldset) {
   const status = fieldset.querySelector('.image-status');
   status.replaceChildren();
-  if (!fieldset.dataset.image) return;
-  const image = make('img', '', status);
-  image.src = apiBase + '/api/cms/images/' + fieldset.dataset.image;
-  image.alt = fieldset.querySelector('[name="alt"]').value;
+  const id = fieldset.dataset.image;
+  if (!id) return;
+  try {
+    const data = await privateImage(id);
+    if (fieldset.dataset.image !== id || !status.isConnected) return;
+    const image = make('img', '', status);
+    const url = URL.createObjectURL(data);
+    image.addEventListener('load', () => URL.revokeObjectURL(url), { once: true });
+    image.addEventListener('error', () => URL.revokeObjectURL(url), { once: true });
+    image.src = url;
+    image.alt = fieldset.querySelector('[name="alt"]').value;
+  } catch (error) {
+    if (fieldset.dataset.image === id) status.textContent = error.message;
+  }
 }
 
 function snapshotPage() {
@@ -417,6 +437,7 @@ function reportPublication(entry, localDraft) {
 
 function openPage(route) {
   editor.dataset.route = route;
+  editedPage = false;
   const slug = route === 'nova-pagina' ? '' : route;
   const definition = Object.hasOwn(pageCatalog, slug) ? pageCatalog[slug] : {};
   const entry = entries[slug];
@@ -510,7 +531,20 @@ function openPage(route) {
 }
 
 function stagePage() {
+  editedPage = true;
   pageSave?.stage(snapshotPage());
+  if (!previewPanel.hidden && previewVersion.value === 'draft') {
+    previewStatus.textContent = 'Rascunho alterado. Use Atualizar prévia para conferir.';
+  }
+}
+
+function previewDraftFor(route) {
+  if (route === 'site.catalogo') return null;
+  if (editor.dataset.route === route && !editor.hidden && (editedPage || readLocal('page:' + route))) {
+    const { route: _route, slug: _slug, ...draft } = snapshotPage();
+    return draft;
+  }
+  return entries[route]?.draft || null;
 }
 
 editor.addEventListener('input', event => {
@@ -583,6 +617,7 @@ document.querySelector('#publish-page').onclick = async event => {
     if (pageSave === active && JSON.stringify(snapshot) === JSON.stringify(snapshotPage())) {
       document.querySelector('#unpublish').disabled = false;
       pageStatus.textContent = 'Página publicada.';
+      if (!previewPanel.hidden) refreshPreview();
     }
   } catch (error) {
     if (pageSave === active) pageStatus.textContent = error.message;
@@ -606,6 +641,7 @@ document.querySelector('#unpublish').onclick = async event => {
     if (pageSave === active) {
       reportPublication(entries[slug]);
       pageStatus.textContent = 'Publicação retirada.';
+      if (!previewPanel.hidden) refreshPreview();
     }
   } catch (error) {
     if (pageSave === active) {
@@ -674,6 +710,7 @@ function showScreen() {
   markActive();
   navigationToggle.setAttribute('aria-expanded', 'false');
   if (isPage) openPage(route);
+  openPagePreview(route);
   if (!collectionPanel.hidden) loadCollection(route, itemId, collectionRevision);
   title.focus();
 }

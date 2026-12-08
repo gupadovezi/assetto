@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import OperationalError
 
@@ -67,6 +67,38 @@ app.include_router(admin_auth.router)
 backend_root = Path(__file__).resolve().parents[1]
 frontend = backend_root / "public"
 if (frontend / "index.html").is_file():
+    @app.get("/admin-preview", include_in_schema=False)
+    def preview_shell() -> HTMLResponse:
+        source = (frontend / "index.html").read_bytes().decode("utf-8")
+        source = source.replace(
+            '<script src="/api.js?v=52" defer>',
+            '<script src="/preview-frame.js?v=52" defer></script><script src="/api.js?v=52" defer>',
+            1,
+        )
+        return HTMLResponse(source, headers={
+            "Cache-Control": "private, no-store",
+            "X-Robots-Tag": "noindex, nofollow",
+            "Referrer-Policy": "no-referrer",
+            "Content-Security-Policy": (
+                "default-src 'none'; script-src 'self'; "
+                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+                "font-src https://fonts.gstatic.com; img-src 'self' blob: data:; "
+                "connect-src 'none'; "
+                "form-action 'none'; base-uri 'none'; frame-ancestors 'self'; sandbox allow-scripts"
+            ),
+        })
+
+    @app.get("/preview-modules/{filename}", include_in_schema=False)
+    def preview_module(filename: str) -> FileResponse:
+        if filename not in {
+            "service-pages.js", "service-copy.js", "service-demos.js", "service-illustrations.js",
+        }:
+            raise HTTPException(status_code=404)
+        return FileResponse(frontend / filename, headers={
+            "Access-Control-Allow-Origin": "*",
+            "X-Content-Type-Options": "nosniff",
+        })
+
     @app.get("/solucoes", include_in_schema=False)
     def solutions_page() -> FileResponse:
         return FileResponse(frontend / "index.html")

@@ -21,6 +21,11 @@ def test_manage_page_and_image(client, admin_headers):
     )
     assert uploaded.status_code == 201
     image_id = uploaded.json()["id"]
+    assert client.get(f"/api/cms/images/{image_id}").status_code == 404
+    assert client.get(f"/api/cms/admin/images/{image_id}").status_code == 401
+    private = client.get(f"/api/cms/admin/images/{image_id}", headers=admin_headers)
+    assert private.content == image
+    assert private.headers["cache-control"] == "private, no-store"
     payload["blocks"][0].update(image_id=image_id, alt="Imagem de teste")
     assert client.put(
         "/api/cms/admin/pages/nova-pagina",
@@ -38,6 +43,41 @@ def test_manage_page_and_image(client, admin_headers):
         "/api/cms/admin/pages/nova-pagina/unpublish", headers=admin_headers
     ).status_code == 200
     assert client.get("/api/cms/pages").json() == {}
+    assert client.get(f"/api/cms/images/{image_id}").status_code == 404
+
+
+def test_preview_shell_contains_no_private_content(client, admin_headers):
+    assert client.put(
+        "/api/cms/admin/pages/inicio",
+        json={"title": "private-preview-test"},
+        headers=admin_headers,
+    ).status_code == 200
+    shell = client.get("/admin-preview?page=/")
+    assert shell.status_code == 200
+    assert shell.headers["cache-control"] == "private, no-store"
+    policy = shell.headers["content-security-policy"]
+    assert "sandbox allow-scripts" in policy
+    assert "allow-same-origin" not in policy
+    assert "connect-src 'none'" in policy
+    assert "form-action 'none'" in policy
+    assert "frame-ancestors 'self'" in policy
+    public = client.get("/").text
+    tag = '<script src="/preview-frame.js?v=52" defer></script>'
+    entry = '<script src="/api.js?v=52"'
+    assert shell.text == public.replace(entry, tag + entry, 1)
+    assert "private-preview-test" not in shell.text
+    assert client.get("/api/cms/admin/pages").status_code == 401
+    private = client.get("/api/cms/admin/pages", headers=admin_headers)
+    assert private.headers["cache-control"] == "private, no-store"
+    assert private.json()["inicio"]["draft"]["title"] == "private-preview-test"
+    assert client.get("/api/cms/pages").json() == {}
+
+
+def test_preview_module_reuses_public_renderer_with_scoped_cors(client):
+    module = client.get("/preview-modules/service-pages.js", headers={"Origin": "null"})
+    assert module.content == client.get("/service-pages.js").content
+    assert module.headers["access-control-allow-origin"] == "*"
+    assert client.get("/preview-modules/admin.js").status_code == 404
 
 
 @pytest.mark.parametrize(

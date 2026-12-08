@@ -1,4 +1,5 @@
 const home = document.querySelector('#home-page');
+const publicPath = typeof previewRuntime === 'undefined' ? location.pathname : previewRuntime.path;
 const ai = document.querySelector('#service-page');
 const page = document.querySelector('#content-page');
 const menu = document.querySelector('#services-menu');
@@ -184,7 +185,9 @@ function renderBlocks(managed, parent = page) {
     if (block.text) element('p', block.text, section).className = 'site-copy';
     if (block.image_id) {
       const image = element('img', '', section);
-      image.src = apiBase + '/api/cms/images/' + encodeURIComponent(block.image_id);
+      image.src = typeof previewRuntime === 'undefined'
+        ? apiBase + '/api/cms/images/' + encodeURIComponent(block.image_id)
+        : previewRuntime.image(block.image_id);
       image.alt = block.alt;
       image.loading = 'lazy';
     }
@@ -192,7 +195,7 @@ function renderBlocks(managed, parent = page) {
 }
 
 function render({ navigate = false } = {}) {
-  const pathname = location.pathname.replace(/\/$/, '');
+  const pathname = publicPath.replace(/\/$/, '');
   if (pathname === '/solucoes') return;
   const directService = /^\/solucoes\/([a-z-]+)$/.exec(pathname)?.[1];
   const fragment = location.hash.slice(1);
@@ -242,7 +245,9 @@ function render({ navigate = false } = {}) {
     mount.className = 'service-mount';
     mount.dataset.service = solution.slug;
     page.classList.add('service-page-shell');
-    import('/service-pages.js?v=49').then(({ renderService }) => {
+    const renderer = typeof previewRuntime === 'undefined'
+      ? '/service-pages.js?v=49' : new URL('/preview-modules/service-pages.js?v=52', location.href).href;
+    import(renderer).then(({ renderService }) => {
       if (mount.isConnected) {
         renderService(mount, solution);
         restoreContactOrigin();
@@ -362,7 +367,7 @@ siteContent.then(data => {
   const header = menu.querySelector('.nav-cta');
   header?.setAttribute('aria-haspopup', 'dialog');
   header?.addEventListener('click', event => {
-    const slug = location.pathname.match(/^\/solucoes\/([a-z-]+)\/?$/)?.[1] ||
+    const slug = publicPath.match(/^\/solucoes\/([a-z-]+)\/?$/)?.[1] ||
       location.hash.match(/^#servicos\/([a-z-]+)$/)?.[1];
     const destinations = contactDestinations(data, solutionCatalog.find(item => item.slug === slug));
     if (!Object.values(destinations).some(Boolean)) return;
