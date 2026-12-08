@@ -57,6 +57,7 @@ function visualLabel(key, definition) {
 
 function clearVisualSelection() {
   visualFields.replaceChildren();
+  clearAppearanceInspector();
   selectionFields = new Map();
   visualNote.textContent = 'Selecione um elemento na página.';
   visualSectionLink.hidden = true;
@@ -68,6 +69,7 @@ function enterPreviewPage(route) {
   clearVisualSelection();
   visualEdit.disabled = !pageSave || !contentSchema;
   if (visualEdit.disabled) setVisualInteraction(false);
+  else if (inVisualEdit && route === 'site.identidade') openIdentityInspector();
   updateVisualHistoryControls();
 }
 
@@ -77,6 +79,7 @@ function setVisualInteraction(enabled) {
   visualEdit.setAttribute('aria-pressed', String(inVisualEdit));
   visualPanel.hidden = !inVisualEdit;
   if (!inVisualEdit) clearVisualSelection();
+  else if (visualScope === 'site.identidade') openIdentityInspector();
   previewPort?.postMessage({ type: 'visual-mode', enabled: inVisualEdit });
 }
 
@@ -125,13 +128,20 @@ function moveVisualHistory(from, to, value) {
   const entry = history[from].pop();
   if (!entry) return;
   history[to].push({ ...entry, typing: false });
-  writeVisualValue(entry.key, entry[value]);
+  if (entry.theme) {
+    restoreTheme(entry[value]);
+    renderStyleTab();
+  } else if (entry.style) {
+    writeStyle(entry.key, entry[value]);
+    renderStyleTab();
+  } else writeVisualValue(entry.key, entry[value]);
   updateVisualHistoryControls();
 }
 
 function acceptVisualSelection(message) {
   if (!inVisualEdit || !Array.isArray(message.fields) || message.fields.length > 12 ||
       typeof message.centralized !== 'boolean' || typeof message.tag !== 'string') return;
+  if (visualScope === 'site.identidade') return;
   clearVisualSelection();
   visualPanel.open = true;
   const kind = /^h[1-6]$/.test(message.tag) ? 'Título'
@@ -191,8 +201,10 @@ function acceptVisualSelection(message) {
     selectionFields.values().next().value.input.focus({ preventScroll: true });
   } else {
     visualNote.textContent = message.centralized ? 'Destino administrado em Canais de atendimento.'
-      : 'Este elemento não possui edição contextual nesta etapa.';
+      : message.appearance ? 'Aparência · ' + (section?.textContent || kind)
+        : 'Este elemento não possui edição contextual nesta etapa.';
   }
+  acceptAppearanceSelection(message.appearance, Boolean(selectionFields.size));
 }
 
 visualView.onclick = () => setVisualInteraction(false);

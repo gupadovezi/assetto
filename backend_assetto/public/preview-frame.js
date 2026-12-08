@@ -39,7 +39,10 @@ const previewRuntime = (() => {
         ['heading', 'text', 'alt'].every(key => typeof block[key] === 'string') &&
         [block.image_id, block.visual_id].every(id => id == null ||
           (typeof id === 'string' && /^[0-9a-f]{32}$/.test(id)))) &&
-      textMap(page.layout_text) && textMap(page.semantic_content) && textMap(page.visual_content);
+      textMap(page.layout_text) && textMap(page.semantic_content) && textMap(page.visual_content) &&
+      (page.appearance == null || (object(page.appearance) &&
+        Object.keys(page.appearance).length <= 400 &&
+        Object.values(page.appearance).every(validAppearanceStyle)));
   }
 
   function validChannels(value) {
@@ -129,7 +132,9 @@ const previewRuntime = (() => {
   }
 
   function syncKeyboardTargets() {
-    for (const { element } of scopedProperties()) {
+    const styled = [...(appearanceTargets.get(contentScope)?.values() || [])];
+    for (const { element } of [...scopedProperties(), ...styled]) {
+      if (!element.isConnected) continue;
       if (keyboardTargets.has(element)) continue;
       keyboardTargets.set(element, element.getAttribute('tabindex'));
       element.setAttribute('tabindex', '0');
@@ -157,9 +162,14 @@ const previewRuntime = (() => {
 
   function selectVisual(target) {
     const fields = visualPropertiesAt(target, scopedProperties());
+    let styled = null;
+    for (let node = target; node && !styled; node = node.parentElement) {
+      const item = appearanceBindings.get(node);
+      if (item?.route === contentScope) styled = item;
+    }
     showSection(null);
     visualFocus?.removeAttribute('data-visual-focus');
-    visualFocus = fields[0]?.element;
+    visualFocus = fields[0]?.element || styled?.element;
     visualFocus?.setAttribute('data-visual-focus', '');
     const anchor = target.closest('a[href]');
     const centralized = Boolean((anchor && isCommercialDestination(anchor.getAttribute('href'))) || target.closest(
@@ -173,13 +183,14 @@ const previewRuntime = (() => {
     channel.port1.postMessage({
       type: 'visual-selection', section, centralized,
       tag: (visualFocus || target).tagName.toLowerCase(),
+      appearance: styled ? selectedAppearance(styled) : null,
       fields: fields.map(field => ({ key: field.key, value: field.read(), fallback: field.fallback })),
     });
   }
 
   function matchingScope(scope) {
     if (typeof scope !== 'string' || scope.length > 100) return false;
-    if (path === '/') return ['inicio', 'cabecalho-site', 'rodape-site', 'site.canais'].includes(scope);
+    if (path === '/') return ['inicio', 'cabecalho-site', 'rodape-site', 'site.canais', 'site.identidade'].includes(scope);
     if (path === '/solucoes') return scope === 'site.catalogo';
     if (path.startsWith('/solucoes/')) return scope === 'servico-' + path.slice(10);
     return scope === path.replace(/^\/#(?:pagina\/)?/, '');
@@ -216,6 +227,17 @@ const previewRuntime = (() => {
     } else if (initialized && editing && data.type === 'visual-value' &&
                typeof data.key === 'string' && typeof data.value === 'string' && data.value.length <= 10000) {
       applyPreviewProperty(scopedProperties(), data.key, data.value);
+    } else if (initialized && editing && data.type === 'appearance-value' &&
+               typeof data.key === 'string' && data.key.length <= 150 && validAppearanceStyle(data.style)) {
+      if (data.style.icon) {
+        ensureAppearanceIcons().then(() => {
+          if (editing && Object.hasOwn(appearanceIcons, data.style.icon)) {
+            updateLiveAppearance(contentScope, data.key, data.style);
+          }
+        }).catch(() => {});
+      } else {
+        updateLiveAppearance(contentScope, data.key, data.style);
+      }
     }
   };
 
@@ -223,6 +245,9 @@ const previewRuntime = (() => {
     if (!editing || !(event.target instanceof Element)) return;
     hovered?.removeAttribute('data-visual-hover');
     hovered = visualPropertiesAt(event.target, scopedProperties())[0]?.element;
+    for (let node = event.target; !hovered && node; node = node.parentElement) {
+      if (appearanceBindings.get(node)?.route === contentScope) hovered = node;
+    }
     hovered?.setAttribute('data-visual-hover', '');
   });
   document.addEventListener('pointerleave', () => hovered?.removeAttribute('data-visual-hover'));

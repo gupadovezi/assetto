@@ -79,4 +79,22 @@ O schema mantém as 12 chaves do banner e declara os novos campos em uma lista p
 
 As alterações passam ao iframe por mensagens limitadas ao campo registrado. Atualizações são agrupadas por quadro do navegador, mantendo o documento, a rolagem e o viewport. O salvamento automático, recuperação local e publicação usam as operações existentes. O histórico de desfazer e refazer é da sessão. A restauração usa o valor original da propriedade, com confirmação no rascunho. Títulos e blocos gerenciados pelo CMS mantêm os próprios valores, sem padrão público artificial.
 
-Destinos comerciais continuam em Comunicação → Canais de atendimento. O iframe não recebe o token e os dois modos mantêm os bloqueios de ações externas e envio. Imagens, ícones, tipografia, animações, aparência, estrutura de seções e os detalhes individuais de artigos e cases permanecem fora da edição contextual nesta etapa.
+Destinos comerciais continuam em Comunicação → Canais de atendimento. O iframe não recebe o token e os dois modos mantêm os bloqueios de ações externas e envio.
+
+### Aparência e identidade visual
+
+Site e conteúdo → Identidade visual oferece quatro grupos de padrões: site e paleta, títulos, botões e cards. A precedência é estilo original → padrão global publicado → ajuste individual publicado. A prévia em rascunho usa os ajustes privados e recuperáveis do escopo e da identidade. Cada controle informa a origem do valor e permite restaurar a herança. A restauração global exige confirmação. Alterações passam pelo histórico da sessão, salvamento automático e publicação explícita do CMS.
+
+O schema `/api/cms/schema` expõe `appearance.properties`, o inventário por tipo. Os alvos são identificados no renderizador conforme o conteúdo disponível.
+
+| Escopo | Alvos de aparência |
+| --- | --- |
+| Homepage | Página, sete seções, textos registrados, títulos, CTAs, cards e ícones compatíveis. |
+| Catálogo | Página, abertura, cards das nove soluções, fechamento, textos e CTAs. |
+| Serviços | Página, abertura, argumento, possibilidades, abordagem e fechamento, cards, títulos, textos, CTAs e efeitos suportados na ilustração secundária. |
+| Cabeçalho e rodapé | Cabeçalho, mega menu, cards do menu, rodapé, textos e links registrados. |
+| Sobre, Setores, Contato e Agendamento | Página, títulos, introduções e regiões de formulário e botões compatíveis. |
+| Blog e Cases | Página, título e região da listagem. |
+| Páginas do CMS | Página, título e textos e títulos dos blocos registrados. |
+
+O seletor de cores usa HSL, transparência, HEX, RGB e RGBA, paleta institucional e cores recentes da sessão. Os gradientes lineares usam ângulo e os radiais são elípticos e centralizados. Ambos têm de dois a oito pontos ordenados. A biblioteca Lucide inclui 80 ícones locais com nomes e categorias em português. O editor guarda somente valores tipados no JSON já usado por `managed_pages`, com o registro `site.identidade` para o tema. Fundos, tipografia, layout, ícones e efeitos são aplicados pelo mesmo renderizador na prévia e no site. A edição de efeitos é limitada a superfícies iluminadas e à ilustração suportada, com movimento reduzido preservado. Ajustes por dispositivo, mídias e logotipos, estrutura e edição interna de demonstrativos ou artigos permanecem em etapas futuras.

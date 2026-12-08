@@ -7,15 +7,19 @@
   <meta name="assetto-api" content="">
   <title>Administração | ASSETTO</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/admin/admin.css?v=531">
+  <link rel="stylesheet" href="/admin/admin.css?v=532">
   <script src="/content.js?v=531" defer></script>
   <script src="/admin/admin.js?v=51" defer></script>
   <script src="/contact-dialog.js?v=5211" defer></script>
   <script src="/admin/page-sections.js?v=531" defer></script>
-  <script src="/admin/preview.js?v=531" defer></script>
+  <script src="/admin/preview.js?v=532" defer></script>
   <script src="/admin/channels.js?v=531" defer></script>
-  <script src="/admin/cms.js?v=531" defer></script>
-  <script src="/admin/visual-editor.js?v=531" defer></script>
+  <script src="/admin/cms.js?v=532" defer></script>
+  <script src="/appearance-icons.js?v=532" defer></script>
+  <script src="/appearance.js?v=532" defer></script>
+  <script src="/admin/color-picker.js?v=532" defer></script>
+  <script src="/admin/appearance-editor.js?v=532" defer></script>
+  <script src="/admin/visual-editor.js?v=532" defer></script>
 </head>
 <body>
   <main>
@@ -112,9 +116,12 @@
               <div id="visual-workbench">
                 <div id="preview-viewport"><div id="preview-stage"></div></div>
                 <details id="visual-properties" open hidden>
-                  <summary>Propriedades de conteúdo</summary>
+                  <summary>Propriedades</summary>
                   <p id="visual-selection-note" role="status">Selecione um elemento na página.</p>
+                  <div id="identity-controls"></div>
+                  <div id="appearance-tabs" role="group" aria-label="Categorias de propriedades"></div>
                   <div id="visual-fields"></div>
+                  <div id="appearance-fields"></div>
                   <button type="button" id="visual-section-link" class="secondary" hidden>Ir para a seção</button>
                   <a id="visual-channel-link" href="#site.canais" hidden>Canais de atendimento</a>
                   <div id="visual-history" class="editor-actions">

@@ -3,7 +3,14 @@ from typing import Annotated, Any
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, Field, StringConstraints, ValidationError, model_validator
+from pydantic import (
+    BaseModel,
+    Field,
+    StringConstraints,
+    ValidationError,
+    field_serializer,
+    model_validator,
+)
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -15,6 +22,8 @@ from app.models.case_study import CaseStudy
 from app.models.cms import ManagedPage, MediaImage
 from app.schemas.blog import BlogPostCreate
 from app.schemas.case_study import CaseStudyCreate
+from app.services.appearance import IDENTITY, PROPERTIES, Appearance, validate_styles
+from app.services.appearance_icons import ICON_NAMES
 from app.services.cms_content import HOME_PAGE, SCHEMA, add_semantic_content, valid_field_value
 from app.services.commercial import COMMERCIAL_KEY
 from app.services.visual_content import VISUAL_FIELDS, valid_visual_value, visual_schema
@@ -23,7 +32,9 @@ router = APIRouter(prefix="/api/cms", tags=["cms"])
 admin = [Depends(require_admin)]
 Slug = Annotated[
     str,
-    StringConstraints(pattern=r"^(?:[a-z0-9]+(?:-[a-z0-9]+)*|site\.catalogo)$", max_length=100),
+    StringConstraints(
+        pattern=r"^(?:[a-z0-9]+(?:-[a-z0-9]+)*|site\.(?:catalogo|identidade))$", max_length=100
+    ),
 ]
 ImageId = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{32}$")]
 ArticleKind = Annotated[str, StringConstraints(pattern=r"^(blog|cases)$")]
@@ -48,6 +59,13 @@ class PageContent(BaseModel):
     layout_enabled: bool | None = None
     visual_content: dict[str, str] | None = Field(default=None, max_length=250)
     visual_only: bool | None = None
+    appearance: dict[str, Appearance] | None = Field(default=None, max_length=400)
+
+    @field_serializer("appearance")
+    def serialize_appearance(self, value: dict[str, Appearance] | None) -> dict | None:
+        if value is None:
+            return None
+        return {key: style.model_dump(exclude_none=True) for key, style in value.items()}
 
 
 class PageUpdate(PageContent):
@@ -131,7 +149,13 @@ def publish_article(
 
 @router.get("/schema")
 def content_schema() -> dict[str, Any]:
-    return {**SCHEMA, "visual": visual_schema()}
+    return {
+        **SCHEMA,
+        "visual": visual_schema(),
+        "appearance": {
+            "properties": {key: sorted(values) for key, values in PROPERTIES.items()},
+        },
+    }
 
 
 @router.get("/pages")
@@ -141,9 +165,12 @@ def public_pages(db: Session = Depends(get_db)) -> dict[str, PageContent]:
             add_semantic_content(page.published) if page.slug == HOME_PAGE else page.published
         )
         for page in db.scalars(
-            select(ManagedPage).where(
-                ~ManagedPage.slug.startswith("article:"), ManagedPage.slug != COMMERCIAL_KEY,
-            ).order_by(ManagedPage.slug)
+            select(ManagedPage)
+            .where(
+                ~ManagedPage.slug.startswith("article:"),
+                ManagedPage.slug != COMMERCIAL_KEY,
+            )
+            .order_by(ManagedPage.slug)
         )
         if page.published is not None
     }
@@ -158,9 +185,12 @@ def admin_pages(response: Response, db: Session = Depends(get_db)) -> dict[str, 
             "published": page.published is not None,
         }
         for page in db.scalars(
-            select(ManagedPage).where(
-                ~ManagedPage.slug.startswith("article:"), ManagedPage.slug != COMMERCIAL_KEY,
-            ).order_by(ManagedPage.slug)
+            select(ManagedPage)
+            .where(
+                ~ManagedPage.slug.startswith("article:"),
+                ManagedPage.slug != COMMERCIAL_KEY,
+            )
+            .order_by(ManagedPage.slug)
         )
     }
 
@@ -174,10 +204,12 @@ def save_page(slug: Slug, payload: PageUpdate, db: Session = Depends(get_db)) ->
     for key, value in (payload.semantic_content or {}).items():
         if not valid_field_value(key, value):
             raise HTTPException(422, f"Valor inválido para o campo {key[:100]}.")
-    if payload.visual_only and slug not in VISUAL_FIELDS:
+    if payload.visual_only and slug not in VISUAL_FIELDS and slug != IDENTITY:
         raise HTTPException(422, "A página não possui conteúdo padrão para edição visual.")
-    if slug == "site.catalogo" and not payload.visual_only:
-        raise HTTPException(422, "O catálogo aceita apenas edição visual.")
+    if slug in {"site.catalogo", IDENTITY} and not payload.visual_only:
+        raise HTTPException(422, "Este registro aceita apenas edição visual.")
+    if payload.appearance is not None and not validate_styles(slug, payload.appearance, ICON_NAMES):
+        raise HTTPException(422, "Propriedade inaplicável ou identificador visual inválido.")
     for key, value in (payload.visual_content or {}).items():
         if not valid_visual_value(slug, key, value):
             raise HTTPException(422, f"Valor inválido para o campo visual {key[:100]}.")
@@ -187,7 +219,7 @@ def save_page(slug: Slug, payload: PageUpdate, db: Session = Depends(get_db)) ->
     content = payload.model_dump(exclude={"publish"})
     page = db.get(ManagedPage, slug)
     previous = page.draft if page is not None else {}
-    for key in ("visual_content", "visual_only"):
+    for key in ("visual_content", "visual_only", "appearance"):
         if key not in payload.model_fields_set and key in previous:
             content[key] = previous[key]
     if slug == HOME_PAGE:
@@ -202,15 +234,17 @@ def save_page(slug: Slug, payload: PageUpdate, db: Session = Depends(get_db)) ->
                 layout_enabled = previous.get("layout_enabled")
                 if layout_enabled is None:
                     layout_enabled = previous.get("layout_text") is not None or page is None
-        content = add_semantic_content({
-            **content,
-            "layout_enabled": layout_enabled,
-            "layout_text": legacy,
-            "semantic_content": {
-                **(previous.get("semantic_content") or {}),
-                **(payload.semantic_content or {}),
-            },
-        })
+        content = add_semantic_content(
+            {
+                **content,
+                "layout_enabled": layout_enabled,
+                "layout_text": legacy,
+                "semantic_content": {
+                    **(previous.get("semantic_content") or {}),
+                    **(payload.semantic_content or {}),
+                },
+            }
+        )
     saved = PageContent.model_validate(content)
     if page is None:
         page = ManagedPage(slug=slug)
@@ -220,7 +254,8 @@ def save_page(slug: Slug, payload: PageUpdate, db: Session = Depends(get_db)) ->
         page.published = {
             **content,
             "blocks": [
-                block for block in content["blocks"]
+                block
+                for block in content["blocks"]
                 if block["heading"].strip() or block["text"].strip() or block["image_id"]
             ],
         }
@@ -285,7 +320,8 @@ def read_image(image_id: ImageId, db: Session = Depends(get_db)) -> Response:
     published = db.scalars(select(ManagedPage.published).where(ManagedPage.published.is_not(None)))
     if not any(
         block.get("image_id") == image_id
-        for page in published if page
+        for page in published
+        if page
         for block in page.get("blocks", [])
     ):
         raise HTTPException(404, "Imagem não encontrada.")

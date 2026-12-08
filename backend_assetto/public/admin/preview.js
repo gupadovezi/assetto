@@ -18,7 +18,7 @@ let previewWidth = 1440;
 let previewInert = [];
 
 function pathForPreview(route) {
-  if (['inicio', 'cabecalho-site', 'rodape-site', 'site.canais'].includes(route)) return '/';
+  if (['inicio', 'cabecalho-site', 'rodape-site', 'site.canais', 'site.identidade'].includes(route)) return '/';
   if (route === 'site.catalogo') return '/solucoes';
   if (['sobre', 'setores', 'contato', 'agendar', 'blog', 'cases'].includes(route)) return '/#' + route;
   const service = solutionCatalog.find(item => route === 'servico-' + item.slug);
@@ -124,6 +124,10 @@ async function refreshPreview() {
     ]);
     if (revision !== previewRevision) return;
     if (draft) pages[route] = applyPreviewDraft(pages[route], draft);
+    if (usingDraft && route !== 'site.identidade') {
+      const theme = readLocal('page:site.identidade') || entries['site.identidade']?.draft;
+      if (theme) pages['site.identidade'] = applyPreviewDraft(pages['site.identidade'], theme);
+    }
     if (channels) {
       site.channels = channels;
       site.channels_published = true;
@@ -170,6 +174,11 @@ async function refreshPreview() {
       };
       previewPort.postMessage(data);
       previewPort.postMessage({ type: 'visual-mode', enabled: inVisualEdit && usingDraft });
+      if (inVisualEdit && usingDraft) {
+        for (const [key, style] of Object.entries(pageAppearance)) {
+          previewPort.postMessage({ type: 'appearance-value', key, style });
+        }
+      }
       previewStatus.textContent = message;
       selectPreviewSection(previewSelections.get(route) ?? null);
     }

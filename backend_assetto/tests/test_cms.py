@@ -62,7 +62,7 @@ def test_preview_shell_contains_no_private_content(client, admin_headers):
     assert "form-action 'none'" in policy
     assert "frame-ancestors 'self'" in policy
     public = client.get("/").text
-    tag = '<script src="/preview-frame.js?v=531" defer></script>'
+    tag = '<script src="/preview-frame.js?v=532" defer></script>'
     entry = '<script src="/api.js?v=521"'
     assert shell.text == public.replace(entry, tag + entry, 1)
     assert "private-preview-test" not in shell.text
@@ -78,6 +78,53 @@ def test_preview_module_reuses_public_renderer_with_scoped_cors(client):
     assert module.content == client.get("/service-pages.js").content
     assert module.headers["access-control-allow-origin"] == "*"
     assert client.get("/preview-modules/admin.js").status_code == 404
+
+
+def test_appearance_draft_publication_and_legacy_save(client, admin_headers):
+    settings = {
+        "body": {"font": "Sora", "background": "#12345680"},
+        "card": {"radius": 12, "icon": "rocket"},
+    }
+    endpoint = "/api/cms/admin/pages/site.identidade"
+    payload = {"title": "Identidade", "visual_only": True, "appearance": settings}
+    assert client.put(endpoint, json=payload).status_code == 401
+    saved = client.put(endpoint, headers=admin_headers, json=payload)
+    assert saved.status_code == 200
+    assert saved.json()["appearance"] == settings
+    assert "site.identidade" not in client.get("/api/cms/pages").json()
+    published = client.put(
+        endpoint, headers=admin_headers,
+        json={"title": payload["title"], "visual_only": True, "publish": True},
+    )
+    assert published.status_code == 200
+    assert client.get("/api/cms/pages").json()["site.identidade"]["appearance"] == settings
+    reset = client.put(endpoint, headers=admin_headers, json={**payload, "appearance": {}})
+    assert reset.json()["appearance"] == {}
+    assert client.get("/api/cms/pages").json()["site.identidade"]["appearance"] == settings
+
+
+@pytest.mark.parametrize(
+    "key, style",
+    [
+        ("body", {"background": "url(https://example.org/background.png)"}),
+        ("heading", {"padding": 20}),
+        ("card", {"icon": "unlisted"}),
+        ("card", {"padding": 97}),
+        ("body", {"unknown": "color"}),
+        ("heading:unknown", {"color": "#ffffffff"}),
+        ("body", {"background": {"kind": "linear", "stops": [
+            {"position": 80, "color": "#ffffffff"},
+            {"position": 20, "color": "#ffffffff"},
+        ]}}),
+    ],
+)
+def test_appearance_rejects_invalid_values(client, admin_headers, key, style):
+    response = client.put(
+        "/api/cms/admin/pages/site.identidade",
+        headers=admin_headers,
+        json={"title": "Identidade", "visual_only": True, "appearance": {key: style}},
+    )
+    assert response.status_code == 422
 
 
 @pytest.mark.parametrize(

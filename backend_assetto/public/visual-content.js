@@ -4,6 +4,7 @@ let visualPages = {};
 function bindVisual(route, key, node, binding = {}) {
   if (!node) return node;
   const element = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+  if (typeof registerContentAppearance === 'function') registerContentAppearance(route, key, element);
   const isLink = key.endsWith('.href');
   const source = isLink ? node.getAttribute('href') : node.textContent;
   const property = {

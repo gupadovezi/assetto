@@ -1,0 +1,23 @@
+html[data-appearance-body-background] body { background: var(--appearance-body-background); }
+html[data-appearance-body-font] body { font-family: var(--appearance-body-font); }
+html[data-appearance-brand] .brand-mark { background: linear-gradient(135deg, var(--appearance-primary, #2563eb), var(--appearance-secondary, #7c3aed)); }
+html[data-appearance-surface] :is(.public-header, .public-footer, #solutions-menu):not([data-appearance-background]) { background: var(--appearance-surface); }
+#service-page h1[data-appearance-font-size] { font-size: var(--appearance-heading-size) !important; }
+[data-appearance-card-title] :is(h2, h3, strong) { color: var(--appearance-card-title); }
+[data-appearance-card-description] :is(p, small) { color: var(--appearance-card-description); }
+[data-appearance-hover]:hover { background: var(--appearance-hover) !important; }
+[data-appearance-icon] {
+  color: var(--appearance-icon-color, currentColor);
+  width: var(--appearance-icon-size, 1.1em);
+  height: var(--appearance-icon-size, 1.1em);
+  stroke-width: var(--appearance-icon-stroke, 2);
+  opacity: var(--appearance-icon-opacity, 1);
+  flex-shrink: 0;
+}
+[data-appearance-icon-color] > svg, [data-appearance-icon-color] :is(.solution-icon,.principle-icon) > svg { color: var(--appearance-icon-color); stroke: currentColor; }
+[data-appearance-icon-size] > svg, [data-appearance-icon-size] :is(.solution-icon,.principle-icon) > svg { width: var(--appearance-icon-size); height: var(--appearance-icon-size); }
+[data-appearance-icon-stroke] > svg, [data-appearance-icon-stroke] :is(.solution-icon,.principle-icon) > svg { stroke-width: var(--appearance-icon-stroke); }
+[data-appearance-icon-opacity] > svg, [data-appearance-icon-opacity] :is(.solution-icon,.principle-icon) > svg { opacity: var(--appearance-icon-opacity); }
+[data-appearance-glow] { filter: drop-shadow(0 0 12px var(--appearance-glow)); }
+[data-appearance-still], [data-appearance-still] * { animation: none !important; transition: none !important; }
+[data-appearance-still][data-light] { transform: none !important; }

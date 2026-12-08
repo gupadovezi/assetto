@@ -7,7 +7,7 @@ const collectionPanel = document.querySelector('#collection-panel');
 const headings = {
   painel: 'Dashboard', conta: 'Minha conta', 'site.configuracoes': 'Configurações do site',
   'nova-pagina': 'Nova página', 'site.catalogo': 'Catálogo de soluções',
-  'site.canais': 'Canais de atendimento',
+  'site.canais': 'Canais de atendimento', 'site.identidade': 'Identidade visual',
 };
 const mainPages = ['inicio', 'sobre', 'setores', 'cases', 'blog', 'contato', 'agendar'];
 const sharedPages = ['cabecalho-site', 'rodape-site'];
@@ -17,6 +17,7 @@ let contentSchema;
 let homeLegacy = {};
 let homeSemantic = {};
 let pageVisual = {};
+let pageAppearance = {};
 let pageVisualOnly = false;
 let pageLegacy = {};
 let siteSettings;
@@ -201,12 +202,13 @@ function renderNavigation() {
   const content = group('Site e conteúdo');
   link(content, 'inicio', 'page', 'Página inicial');
   link(content, 'site.catalogo', 'page');
+  link(content, 'site.identidade', 'settings');
   subgroup(content, 'Páginas de serviços', 'service', solutionCatalog.map(item => 'servico-' + item.slug)
     .filter(key => Object.hasOwn(pageCatalog, key)));
   subgroup(content, 'Cabeçalho e rodapé', 'layout', sharedPages);
   subgroup(content, 'Demais páginas', 'page', [
     'sobre', 'setores', 'blog', 'cases',
-    ...Object.keys(entries).filter(key => !Object.hasOwn(pageCatalog, key) && key !== 'site.catalogo'), 'nova-pagina',
+    ...Object.keys(entries).filter(key => !Object.hasOwn(pageCatalog, key) && !Object.hasOwn(headings, key)), 'nova-pagina',
   ]);
   const communication = group('Comunicação');
   link(communication, 'site.canais', 'contact');
@@ -340,6 +342,7 @@ function snapshotPage() {
     show_in_menu: editor.elements.show_in_menu.checked,
     layout_text: isHome || !layout.hidden ? legacy : null,
     visual_content: pageVisual,
+    appearance: pageAppearance,
     visual_only: pageVisualOnly,
     ...(isHome ? { layout_enabled: !layout.hidden, semantic_content: semantic } : {}),
     blocks: [...blocks.children].map(block => ({
@@ -352,9 +355,9 @@ function snapshotPage() {
 
 async function savePage(snapshot, publish = false) {
   const { slug, route, ...content } = snapshot;
-  const isCatalog = route === 'site.catalogo' && slug === route;
-  if ((!isCatalog && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) || slug.length > 100 || !content.title) return false;
-  if (!isCatalog && Object.hasOwn(headings, slug)) throw new Error('Esse endereço é reservado ao painel.');
+  const isVirtual = ['site.catalogo', 'site.identidade'].includes(route) && slug === route;
+  if ((!isVirtual && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) || slug.length > 100 || !content.title) return false;
+  if (!isVirtual && Object.hasOwn(headings, slug)) throw new Error('Esse endereço é reservado ao painel.');
   if (publish && content.blocks.some(block => block.image_id && !block.alt)) {
     throw new Error('Informe a descrição da imagem.');
   }
@@ -453,11 +456,12 @@ function openPage(route) {
   const publication = document.querySelector('#publication-summary');
   const scope = document.querySelector('#cms-editor-scope');
   const isCatalog = route === 'site.catalogo';
+  const isIdentity = route === 'site.identidade';
   const isChannels = route === 'site.canais';
   const service = solutionCatalog.find(item => slug === 'servico-' + item.slug);
   const layoutFields = originalLayouts[slug] || [];
   renderPageSections(route, layoutFields);
-  editor.hidden = isCatalog || isChannels;
+  editor.hidden = isCatalog || isChannels || isIdentity;
   if (isChannels) {
     view.hidden = true;
     publication.textContent = 'A prévia usa os canais publicados ou o rascunho salvo.';
@@ -471,14 +475,14 @@ function openPage(route) {
   }
   const localDraft = readLocal('page:' + route);
   const draft = localDraft || entry?.draft || {
-    title: isCatalog ? headings[route] : definition.title || '',
+    title: isCatalog || isIdentity ? headings[route] : definition.title || '',
     layout_text: definition.layout ? {} : null,
     blocks: definition.text || slug === 'sobre' ? [{ text: definition.text || siteSettings?.about || '' }] : [],
   };
   editor.elements.slug.value = draft.slug || slug;
   editor.elements.slug.readOnly = Boolean(slug);
   if (!slug) newPageSlug = '';
-  view.hidden = !slug || sharedPages.includes(slug);
+  view.hidden = !slug || isIdentity || sharedPages.includes(slug);
   view.href = isCatalog ? '/solucoes' : service ? '/solucoes/' + service.slug : '/#' + publicRoute(slug);
   document.querySelector('#cms-editor-title').textContent = service ? 'Conteúdo gerenciado no CMS' : 'Editor de conteúdo';
   scope.hidden = !service && route !== 'nova-pagina';
@@ -503,7 +507,8 @@ function openPage(route) {
   homeSemantic = route === 'inicio'
     ? { ...entry?.draft?.semantic_content, ...draft.semantic_content } : {};
   pageVisual = { ...draft.visual_content };
-  pageVisualOnly = isCatalog || (draft.visual_only ?? Boolean(!entry && !localDraft &&
+  pageAppearance = { ...draft.appearance };
+  pageVisualOnly = isCatalog || isIdentity || (draft.visual_only ?? Boolean(!entry && !localDraft &&
     Object.hasOwn(contentSchema?.visual || {}, route)));
   const hasHero = route === contentSchema?.page;
   const mappedHeroFields = hasHero ? renderHeroFields(layoutFields) : new Set();
@@ -579,6 +584,13 @@ function setContextValue(key, value) {
   } else {
     pageVisual = { ...pageVisual, [key]: value };
   }
+  stagePage(true);
+}
+
+function setContextAppearance(key, style) {
+  pageAppearance = { ...pageAppearance };
+  if (Object.keys(style).length) pageAppearance[key] = style;
+  else delete pageAppearance[key];
   stagePage(true);
 }
 
@@ -706,7 +718,7 @@ function showScreen() {
   const [rawRoute, itemId] = location.hash.slice(1).split('/');
   const route = rawRoute || 'painel';
   const isPage = Object.hasOwn(pageCatalog, route) || Object.hasOwn(entries, route) ||
-    route === 'nova-pagina' || route === 'site.catalogo';
+    route === 'nova-pagina' || route === 'site.catalogo' || route === 'site.identidade';
   const showDashboard = !isPage && !['conta', 'site.configuracoes', 'site.canais'].includes(route);
   document.querySelector('#dashboard').hidden = !showDashboard;
   if (showDashboard) renderDashboard();

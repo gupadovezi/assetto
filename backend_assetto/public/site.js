@@ -22,6 +22,7 @@ const siteContent = request('site').catch(() => ({
 }));
 let publishedPages = {};
 discoverVisualContent(layouts);
+discoverAppearance();
 const contactTrailKey = 'assetto:contact-destination';
 
 function element(tag, value, parent = page) {
@@ -161,6 +162,11 @@ function commercialLinks(channels, solution) {
   options.className = 'public-button secondary';
   options.dataset.contactOptions = '';
   options.hidden = true;
+  registerCommercialStyle(channels, whatsapp, options);
+  if (channels.parentElement === page && publicPath === '/') {
+    registerAppearance('contato', 'button', 'contact.whatsapp', whatsapp);
+    registerAppearance('contato', 'button', 'contact.options', options);
+  }
   siteContent.then(data => updateCommercialChannels(channels, data, solution));
 }
 
@@ -180,6 +186,7 @@ function inquiry(kind) {
 
 async function collection(kind, slug) {
   const results = element('section', 'Carregando…');
+  registerAppearance(kind, 'section', 'page.content', results);
   try {
     const data = await request(kind + (slug ? '/' + encodeURIComponent(slug) : ''));
     results.textContent = '';
@@ -284,6 +291,7 @@ function render({ navigate = false } = {}) {
     window.scrollTo(0, 0);
   }
   if (onHome || onAi) {
+    if (onAi) registerPageAppearance('servico-ia', ai);
     restoreContactOrigin();
     return;
   }
@@ -294,7 +302,7 @@ function render({ navigate = false } = {}) {
     mount.dataset.service = solution.slug;
     page.classList.add('service-page-shell');
     const renderer = typeof previewRuntime === 'undefined'
-      ? '/service-pages.js?v=531' : new URL('/preview-modules/service-pages.js?v=531', location.href).href;
+      ? '/service-pages.js?v=532' : new URL('/preview-modules/service-pages.js?v=532', location.href).href;
     import(renderer).then(({ renderService }) => {
       if (mount.isConnected) {
         renderService(mount, solution);
@@ -310,6 +318,7 @@ function render({ navigate = false } = {}) {
     return;
   }
   page.classList.remove('service-page-shell');
+  registerPageAppearance(key, page);
   const title = Object.hasOwn(titles, kind) ? titles[kind] : undefined;
   if (kind === 'contato' || kind === 'agendar') contactControls();
   const heading = element('h1', managed?.title || title || (kind === 'servicos' && Object.hasOwn(services, slug) && services[slug][0]) || 'Página indisponível');
@@ -355,6 +364,8 @@ function render({ navigate = false } = {}) {
 
 function renderInquiry(kind) {
   const form = inquiry(kind);
+  registerAppearance(kind, 'section', 'page.form', form);
+  registerAppearance(kind, 'button', 'contact.form', form.querySelector('button'));
   if (kind === 'contato') {
     siteContent.then(data => {
       if (form.isConnected && data.channels?.form_enabled === false) {
@@ -463,6 +474,7 @@ request('cms/pages').then(data => {
     applyLayoutContent(bindings, data[slug]);
   }
   applyVisualContent(data);
+  applyAppearance(data);
   siteContent.then(channels => {
     const destinations = contactDestinations(channels);
     const key = 'home.hero.cta_primary';
@@ -497,7 +509,7 @@ request('cms/pages').then(data => {
   const menuLinks = document.querySelector('#managed-page-links');
   for (const [slug, managed] of Object.entries(data)) {
     if (!managed.show_in_menu || managed.visual_only ||
-        ['cabecalho-site', 'rodape-site', 'site.catalogo', 'blog'].includes(slug)) continue;
+        ['cabecalho-site', 'rodape-site', 'site.catalogo', 'site.identidade', 'blog'].includes(slug)) continue;
     const target = slug.startsWith('servico-') && Object.hasOwn(services, slug.slice(8))
       ? 'servicos/' + slug.slice(8) : Object.hasOwn(titles, slug) || slug === 'inicio' ? slug : 'pagina/' + slug;
     link(managed.title, '/#' + target, menuLinks);

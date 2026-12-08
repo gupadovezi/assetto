@@ -160,3 +160,12 @@ Etapa 5.3.1 — Editor visual de conteúdo
 
 - Reversão: c7ca0b6556f92cc93c8465da6aee3fd3bfb9c07c. O mesmo renderizador e iframe isolado agora oferecem seleção por teclado ou clique, edição imediata, histórico da sessão, restauração e publicação explícita. Mantidos CMS, legado, sessões e canais.
 - Ruff, mypy app, pytest (91), JavaScript (14), sintaxe e Chrome isolado aprovados, incluindo recuperação após recarga, publicação fictícia somente local e campos iniciais do WhatsApp preenchidos.
+- Produção confirmada em 2c373a7f527b193ac05315eeb8c6dbd4d6a9e895, deployment dpl_5nNQk67HZBFfSfpswKvBmmiE6sJN. Referência de reversão imediata para as Etapas 5.3.2 e 5.3.3.
+
+Etapas 5.3.2 e 5.3.3 — Aparência e identidade visual
+
+- O modo Editar inspeciona alvos reais por escopo e chave. Ajustes de cor, gradiente, tipografia, espaçamento, borda, sombra, ícones Lucide e movimento compatível são aplicados em tempo real no iframe já isolado. O inventário está em docs/PROJECT_CONTEXT.md e no campo appearance.properties de /api/cms/schema.
+- Site e conteúdo → Identidade visual oferece paleta, fundo, tipografia e padrões de títulos, botões e cards. A precedência é original → global publicado → individual publicado, com rascunhos privados no painel. A restauração remove a substituição do rascunho e volta a herdar. Conservados autosave, recuperação local, desfazer e refazer na sessão e publicação explícita.
+- Configurações são tipadas e usam o JSON existente de managed_pages. O tema usa site.identidade. A publicação do código não executa migration nem edita conteúdo real. Testes com escrita usam SQLite descartável e atuação simulada.
+- Ruff, mypy app, 99 testes Python, 17 JavaScript e sintaxe passaram. Chrome isolado validou as onze renderizações, edição de card, gradientes, ícones, herança, histórico, autosave, privacidade e prévia em 1440, 768 e 390 px.
+- Permanecem pendentes mídia, logos, imagens de fundo, valores específicos por viewport, ordenação de seções e histórico persistente. Preservadas as pendências técnicas anteriores.

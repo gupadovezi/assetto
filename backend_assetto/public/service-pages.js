@@ -20,6 +20,7 @@ export function renderService(mount, solution) {
   const property = (key, node) => bindVisual(route, key, node);
   document.title = solution.title + ' | ASSETTO';
   const root = add(mount, 'article', '', 'service-detail service-' + data.layout);
+  registerPageAppearance(route, root);
   root.dataset.contentId = 'solutions.' + solution.slug;
   const hero = add(root, 'header', '', 'service-hero', 'hero');
   const back = link('← Todas as soluções', '/solucoes', hero);
@@ -51,7 +52,9 @@ export function renderService(mount, solution) {
 
   const earlyDemo = ['studio', 'mobile', 'network', 'exchange', 'stack'].includes(data.layout);
   demonstration(earlyDemo ? story : approach, data);
-  serviceIllustration(earlyDemo ? approach : story, solution.slug);
+  const illustrationParent = earlyDemo ? approach : story;
+  serviceIllustration(illustrationParent, solution.slug);
+  registerAppearance(route, 'effect', 'service.illustration', illustrationParent.querySelector('.service-illustration'));
   if (!earlyDemo) {
     root.insertBefore(approach, story);
     root.insertBefore(examples, story);
@@ -61,4 +64,7 @@ export function renderService(mount, solution) {
   property('closing.kicker', add(footer, 'p', data.phrases.at(-1), 'eyebrow', 'kicker'));
   property('closing.headline', add(footer, 'h2', data.closing, '', 'headline'));
   contact(footer, solution);
+  for (const region of [hero, story, examples, approach, footer]) {
+    registerAppearance(route, 'section', 'service.' + region.dataset.contentField, region);
+  }
 }

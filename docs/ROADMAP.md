@@ -11,9 +11,9 @@
 | 5.1 · Autenticação e organização administrativa | Publicada, login real confirmado pela equipe | Inventário em ordem de renderização, campos semânticos e legados, navegação por página e estados de rascunho e publicação. O diagnóstico está em `RETOMAR-ASSETTO.txt`. |
 | 5.2 · Prévia real e responsiva | Aprovada | Onze páginas com o renderizador público, modos desktop, tablet e celular, escala, expansão, navegação por seção e rascunho isolado. |
 | 5.2.1 · Cobertura da prévia e canais comerciais | Aprovada | Componentes compartilhados, páginas existentes e administração dos quatro canais com rascunho e publicação. |
-| 5.3.1 · Editor visual de conteúdo | Para revisão | Seleção contextual, propriedades tipadas, edição imediata em rascunho, desfazer, refazer, restauração e publicação explícita. |
-| 5.3.2 · Aparência | Aguardando revisão da 5.3.1 | Propriedades tipadas e regras para página, seção, cards e botões. |
-| 5.3.3 · Identidade visual global | Planejada | Hierarquia de padrões, estilos compartilhados e substituições individuais. |
+| 5.3.1 · Editor visual de conteúdo | Publicada | Seleção contextual, propriedades tipadas, edição imediata em rascunho, desfazer, refazer, restauração e publicação explícita. |
+| 5.3.2 · Aparência | Implementada e validada | Seletor completo de cores, gradientes, catálogo Lucide, tipografia e controles de superfícies, layout e efeitos compatíveis. |
+| 5.3.3 · Identidade visual global | Implementada e validada | Paleta, fundo, tipografia e padrões de títulos, cards e botões com herança e restauração. |
 | 5.3.4 · Imagens | Planejada | Integração com mídia, edição de imagem, logotipos, fundos e atributos responsivos. |
 | 5.4 · Estrutura | Planejada | Visibilidade, ordenação permitida e estrutura das páginas. |
 | 6 · Histórico | Planejada | Recuperação de versões e proteção contra edições concorrentes. |
@@ -27,6 +27,4 @@ Pendências técnicas: cinco erros de tipagem em arquivos de teste em `mypy .`, 
 
 ## Requisitos aprovados para as próximas subetapas
 
-- **5.3.2:** seletor de cor com área bidimensional e faixa de matiz, entrada de HEX, RGB e formatos suportados, transparência, gradientes livres com posições e direção e paleta institucional complementar. Fundos de página e seção, cores de texto, tipografia, tamanho, peso, bordas, arredondamento, sombras, espaçamento e personalização de cards e botões. Biblioteca pesquisável de ícones com cor, tamanho e espessura quando aplicável. Usar propriedades estruturadas e validadas. Prever parâmetros de ativação, velocidade, intensidade, cores e movimento reduzido apenas onde a animação os suporta.
-- **5.3.3:** cores e tipografia globais, logotipo, plano de fundo e estilos compartilhados. Preservar a identidade atual como padrão, distinguir escopo global e individual, aplicar herança e permitir restaurar propriedades individuais.
 - **5.3.4:** reutilizar upload privado e mídia existentes para substituir imagens, logotipos e fundos. Prever seleção de mídia, recorte, proporção, dimensões, ponto focal, posição, preenchimento, opacidade, arredondamento, texto alternativo e atributos responsivos. A biblioteca completa continua em uma etapa própria.
