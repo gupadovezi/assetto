@@ -48,6 +48,11 @@ const numbersForStyle = {
   tracking: ['letter-spacing', -2, 8, 'px'], icon_size: ['--appearance-icon-size', 12, 64, 'px'],
   icon_stroke: ['--appearance-icon-stroke', 0.5, 4, ''], icon_opacity: ['--appearance-icon-opacity', 0, 1, ''],
 };
+const illuminatedCards = [
+  ['.principle-card', '--principle-glow'], ['.mega-card', '--mega-glow'],
+  ['.catalog-card', '--catalog-glow'], ['.solution-card', '--card-color'],
+  ['.service-card', '--service-glow'],
+];
 
 function styleDeclarations(settings) {
   const rules = {};
@@ -121,7 +126,8 @@ function selectedAppearance(target) {
       line_height: Number((parseFloat(css.lineHeight) / parseFloat(css.fontSize)).toFixed(2)),
     },
     icon: target.role === 'icon' || target.role === 'button' || (target.role === 'card' && elementIcon),
-    motion: target.role === 'effect' || node.hasAttribute('data-light'),
+    motion: target.role === 'effect' || node.hasAttribute('data-light') ||
+      illuminatedCards.some(([selector]) => node.matches(selector)),
   };
 }
 
@@ -147,7 +153,7 @@ function ensureAppearanceIcons() {
   if (typeof appearanceIcons !== 'undefined') return Promise.resolve();
   appearanceIconLoad ||= new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = '/appearance-icons.js?v=532';
+    script.src = '/appearance-icons.js?v=533';
     script.onload = resolve;
     script.onerror = reject;
     document.head.append(script);
@@ -209,7 +215,13 @@ function effectiveAppearance(target) {
     }
   }
   if (target.role === 'text' || target.role === 'heading') {
+    const card = appearanceBindings.get(target.element.closest(
+      '.principle-card,.solution-card,.autonomy-card,.catalog-card,.mega-card,.service-card'
+    ));
+    const colorKey = target.role === 'heading' ? 'title_color' : 'description_color';
+    const cardColor = card?.role === 'card' ? effectiveAppearance(card).combined[colorKey] : null;
     inherited.font ||= global.body?.font;
+    if (cardColor) inherited.color = cardColor;
     inherited.color ||= (target.role === 'text' ? global.body?.description_color : null) || global.body?.color;
     if (!inherited.font) delete inherited.font;
     if (!inherited.color) delete inherited.color;
@@ -232,11 +244,12 @@ function updateAppearanceTarget(target) {
   else if (node.hasAttribute('data-appearance-styled')) node.removeAttribute('data-appearance-styled');
   if (target.role === 'card') {
     const glow = cssColor(combined.glow);
-    for (const variable of ['--principle-glow', '--mega-glow', '--catalog-glow']) {
-      if (glow || numericStyle(combined.intensity, 0, 1)) {
-        rules[variable] = 'color-mix(in srgb, ' + (glow || '#8884cc') + ' ' +
-          Math.round((combined.intensity ?? 1) * 100) + '%, transparent)';
-      }
+    const light = illuminatedCards.find(([selector]) => node.matches(selector));
+    if (light && (glow || numericStyle(combined.intensity, 0, 1))) {
+      const [, variable] = light;
+      target.originalGlow ||= getComputedStyle(node).getPropertyValue(variable).trim();
+      rules[variable] = 'color-mix(in srgb, ' + (glow || target.originalGlow) + ' ' +
+        Math.round((combined.intensity ?? 1) * 100) + '%, transparent)';
     }
     if (numericStyle(combined.speed, .5, 3)) rules['transition-duration'] = 180 * combined.speed + 'ms';
   }
@@ -264,6 +277,7 @@ function updateAppearanceTarget(target) {
   node.toggleAttribute('data-appearance-hover', Boolean(rules['--appearance-hover']));
   node.toggleAttribute('data-appearance-background', Boolean(rules.background));
   node.toggleAttribute('data-appearance-font-size', Boolean(rules['--appearance-heading-size']));
+  node.toggleAttribute('data-appearance-text-color', Boolean(rules.color));
   node.toggleAttribute('data-appearance-glow', Boolean(rules['--appearance-glow']));
   const iconTarget = target.role === 'card' && appearanceTargets.get(target.route)?.get(
     'icon:' + target.key.slice('card:'.length)
@@ -277,6 +291,12 @@ function updateAppearanceTarget(target) {
     node.toggleAttribute('data-appearance-still', target.motionOff);
   }
   if (Object.keys(rules).length || target.originals.size) applyDeclarations(target, rules);
+  if (target.role === 'card') {
+    for (const child of node.querySelectorAll('h2,h3,strong,p,small')) {
+      const text = appearanceBindings.get(child);
+      if (text?.role === 'text' || text?.role === 'heading') updateAppearanceTarget(text);
+    }
+  }
   if (iconTarget) updateAppearanceTarget(iconTarget);
   else if (combined.icon || target.iconRequested) updateIcon(target, combined);
 }

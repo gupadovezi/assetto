@@ -62,7 +62,7 @@ def test_preview_shell_contains_no_private_content(client, admin_headers):
     assert "form-action 'none'" in policy
     assert "frame-ancestors 'self'" in policy
     public = client.get("/").text
-    tag = '<script src="/preview-frame.js?v=532" defer></script>'
+    tag = '<script src="/preview-frame.js?v=533" defer></script>'
     entry = '<script src="/api.js?v=521"'
     assert shell.text == public.replace(entry, tag + entry, 1)
     assert "private-preview-test" not in shell.text

@@ -302,7 +302,7 @@ function render({ navigate = false } = {}) {
     mount.dataset.service = solution.slug;
     page.classList.add('service-page-shell');
     const renderer = typeof previewRuntime === 'undefined'
-      ? '/service-pages.js?v=532' : new URL('/preview-modules/service-pages.js?v=532', location.href).href;
+      ? '/service-pages.js?v=533' : new URL('/preview-modules/service-pages.js?v=533', location.href).href;
     import(renderer).then(({ renderService }) => {
       if (mount.isConnected) {
         renderService(mount, solution);
