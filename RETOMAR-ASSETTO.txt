@@ -191,3 +191,4 @@ Complementação administrativa — comunicação, Blog, Cases, SEO e marca
 - Formulários opcionais com configuração publicada e limites de abuso. Blog e Cases têm prévia individual e histórica. SEO compartilhado e por página produz metadados no HTML, sitemap e robots.
 - Marca administrativa e de login disponível na Identidade visual. A equipe ainda precisa entregar os arquivos oficiais.
 - Os cinco erros de tipagem dos testes foram corrigidos. Próxima etapa: validação consolidada e auditoria final, incluindo convites, recuperação, e-mail, RLS e grants, e PostgreSQL descartável.
+- Na Vercel, a homepage precisava de um arquivo-base separado do índice estático para usar o renderizador de SEO. Após observar o limite do Supavisor em modo sessão, o backend de produção passou a usar o endpoint de transação no mesmo host, sem alterar credenciais ou políticas do banco.

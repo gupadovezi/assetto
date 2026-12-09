@@ -57,12 +57,27 @@ async def database_unavailable(request: Request, error: OperationalError) -> JSO
                 ("timeout", "connection_timeout"),
                 ("network is unreachable", "network_unreachable"),
                 ("connection refused", "connection_refused"),
+                ("max client", "pooler_client_limit"),
+                ("maxclients", "pooler_client_limit"),
+                ("too many connections", "connection_limit"),
+                ("remaining connection slots", "connection_limit"),
+                ("sorry, too many clients", "connection_limit"),
+                ("idle-session timeout", "idle_session_timeout"),
+                ("server closed the connection", "server_closed_connection"),
+                ("ssl", "ssl_connection_error"),
+                ("no route to host", "network_unreachable"),
             )
             if marker in message
         ),
         "database_connection_error",
     )
-    logging.getLogger("assetto.database").error("Database unavailable: %s", reason)
+    sqlstate = getattr(error.orig, "sqlstate", None)
+    safe_state = (
+        sqlstate if isinstance(sqlstate, str) and sqlstate.isalnum() and len(sqlstate) == 5 else "-"
+    )
+    logging.getLogger("assetto.database").error(
+        "Database unavailable: %s SQLSTATE=%s", reason, safe_state,
+    )
     return JSONResponse(status_code=503, content={"detail": "Banco de dados indisponível."})
 
 
