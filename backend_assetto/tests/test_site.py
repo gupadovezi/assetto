@@ -3,7 +3,7 @@ from app.config import get_settings
 
 def test_admin_can_publish_site_settings(client, admin_headers):
     payload = {
-        "email": "equipe@assetto.com.br",
+        "email": "equipe@example.com",
         "phone": "+55 (11) 91234-5678",
         "about": "Conteúdo institucional atualizado.",
     }
@@ -14,6 +14,25 @@ def test_admin_can_publish_site_settings(client, admin_headers):
     assert {key: public[key] for key in payload} == payload
     assert public["channels"]["email"] == payload["email"]
     assert public["channels"]["whatsapp_number"] == "912345678"
+
+
+def test_public_contact_corrects_only_the_known_legacy_address(client, admin_headers):
+    route = "/api/site/admin/channels"
+    settings = client.get(route, headers=admin_headers).json()["published"]
+    settings.update(
+        email="contato@assetto.com.br",
+        whatsapp_number="944844896",
+        instagram_url="https://www.instagram.com/example/",
+    )
+    response = client.put(
+        route, headers=admin_headers, json={"settings": settings, "publish": True}
+    )
+    assert response.status_code == 200
+    assert response.json()["published"]["email"] == settings["email"]
+    public = client.get("/api/site").json()
+    assert public["email"] == public["channels"]["email"] == "contato@assettotech.com.br"
+    assert public["channels"]["whatsapp_number"] == settings["whatsapp_number"]
+    assert public["instagram"] == settings["instagram_url"]
 
 
 def test_public_instagram_only_when_configured_with_instagram_profile(client, monkeypatch):

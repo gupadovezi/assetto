@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 from sqlalchemy.orm import Session
 
-from app.config import get_settings
+from app.config import DEFAULT_CONTACT_EMAIL, get_settings
 from app.models.cms import ManagedPage
 from app.models.site_content import SiteContentRecord
 
@@ -37,7 +37,7 @@ class CommercialChannels(BaseModel):
     whatsapp_message: str = Field(default=DEFAULT_MESSAGE, min_length=1, max_length=500)
     whatsapp_service_messages: dict[Service, Message] = Field(default_factory=dict, max_length=9)
     email_enabled: bool = True
-    email: EmailStr = "contato@assetto.com.br"
+    email: EmailStr = DEFAULT_CONTACT_EMAIL
     email_subject: str = Field(default="", max_length=180, pattern=r"^[^\r\n]*$")
     instagram_enabled: bool = True
     instagram_url: str = Field(default="", max_length=100)
@@ -146,7 +146,7 @@ def default_channels(db: Session) -> CommercialChannels:
             "whatsapp_number": digits[offset + area :],
         }
     values = {
-        "email": old.email if old else "contato@assetto.com.br",
+        "email": old.email if old else DEFAULT_CONTACT_EMAIL,
         "instagram_url": get_settings().public_instagram_url.strip(),
         **number,
     }

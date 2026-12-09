@@ -7,6 +7,8 @@ from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
+DEFAULT_CONTACT_EMAIL = "contato@assettotech.com.br"
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
@@ -30,12 +32,12 @@ class Settings(BaseSettings):
 
     email_provider: str = "console"  # "console" | "resend"
     resend_api_key: str = ""
-    notify_to_email: str = "contato@assetto.com.br"
-    notify_from_email: str = "no-reply@assetto.com.br"
+    notify_to_email: str = DEFAULT_CONTACT_EMAIL
+    notify_from_email: str = "no-reply@assettotech.com.br"
 
     booking_scheduling_link: str = ""
     public_instagram_url: str = ""
-    public_site_url: str = "https://assetto-three.vercel.app"
+    public_site_url: str = "https://assettotech.com.br"
 
     @property
     def development_admin_auth_enabled(self) -> bool:

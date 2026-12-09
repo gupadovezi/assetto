@@ -5,11 +5,19 @@ Verificação de 9 de dezembro de 2026. Ambiente de aceite: [painel oficial](htt
 | Pendência | Situação | Correção | Evidência | Dependência externa | Ação da equipe | Prioridade |
 | --- | --- | --- | --- | --- | --- | --- |
 | Grants do CMS | Revogados em produção após autorização específica | Removidas 48 concessões de `anon` e `authenticated` nas três tabelas | ACL efetiva, RLS, dados e APIs verificados em produção | Sessão administrativa para aceite de gravação | Entrar no painel oficial e salvar e reler um rascunho descartável | Alta |
-| Convites | Chave elevada ausente em Production | Fluxo informa falha parcial de atribuição de papel | Metadados Vercel e controle de papel no backend | Chave, retorno e SMTP | Provisionar a chave, configurar Auth e testar como owner com caixa interna | Alta |
+| Convites | Chave elevada cadastrada em Production | Fluxo informa falha parcial de atribuição de papel | Metadados Vercel e controle de papel no backend | Sessão de owner e caixa interna | Validar convite e atribuição de papel no painel oficial | Alta |
 | Recuperação | Código ajustado, aceite real pendente | Revogação global após a troca e retorno ao login | Testes de sucesso e falha do logout | Retorno, expiração e SMTP | Validar link válido, expirado e login com conta interna | Alta |
-| Notificações | Padrão console | Configuração existente documentada | Metadados Vercel e configuração do backend | Provedor e remetente | Configurar Resend e confirmar chegada em caixa interna | Alta |
+| Notificações | Variáveis cadastradas em Production | Valores padrão de remetente e destinatário atualizados | Metadados Vercel e configuração do backend | Teste do disparo automático | Gerar notificação de teste e confirmar chegada em caixa interna | Alta |
 | Hospedagem comercial | Vercel com Supabase externo, referência Hobby | Alternativas e custos documentados | Auditoria anterior e regras do plano | Decisão comercial | Escolher plano adequado antes de uso comercial | Alta |
 | Identidade | Suporte disponível e marca atual preservada | Campos mapeados | Editor de aparência, SEO e testes de referências de mídia | Arquivos oficiais | Aplicar na prévia e aprovar antes de publicar | Normal |
+
+## Conferência final
+
+Validação no domínio [assettotech.com.br](https://assettotech.com.br). Os metadados da Vercel confirmaram as cinco variáveis de Auth e e-mail com escopo Production e um deploy ativo criado depois da última atualização dessas variáveis. A equipe informou que configurou Supabase Auth, SMTP e Resend e testou o envio e recebimento comercial. O envio automático do FastAPI, convites e recuperação aguardam aceite autenticado. O retorno padrão ainda é `https://assetto-three.vercel.app/admin`, pois `ADMIN_REDIRECT_URL` não estava cadastrada e a lista de retornos autorizados do Supabase não pôde ser lida nesta sessão.
+
+A API pública confirmou a publicação de WhatsApp e Instagram pela equipe, mas retornava o endereço comercial antigo. A resposta pública corrige exclusivamente `contato@assetto.com.br` para `contato@assettotech.com.br`. Configurações no banco, históricos, rascunhos e outros endereços administrativos continuam disponíveis como cadastrados. Os padrões de notificações usam `no-reply@assettotech.com.br` como remetente. Canônicas, Open Graph, robots e sitemap usam o domínio institucional como origem padrão.
+
+As variantes oficiais da marca não estavam disponíveis no repositório ou no Drive conectado. A marca publicada continua vigente. Quando estiverem acessíveis, selecione as variantes no editor de Identidade visual e a imagem social em SEO, usando a Biblioteca de mídia.
 
 ## Grants e RLS
 
@@ -40,6 +48,18 @@ O inventário anterior nesta seção registra os oito privilégios por tabela e 
 As verificações disponíveis não indicaram regressão. O aceite de leitura e gravação autenticadas pela interface ainda requer sessão administrativa autorizada. A equipe deve revisar a biblioteca, salvar e reler um rascunho descartável no painel oficial. A operação não alterou rascunhos.
 
 ## Convites e recuperação
+
+### Registro anterior à configuração dos provedores
+
+Em 9 de dezembro de 2026, o projeto Supabase oficial é `assetto` (`lylghepdaxowlvwrkrtv`). A Vercel confirma `assettotech.com.br` e `www.assettotech.com.br` como domínios verificados do deploy de produção `4a30dfef25d58f48f9879b47b23ca77ea8f64ca3`. O domínio raiz respondeu por HTTPS. O `www` redirecionou para o raiz com HTTP 308. O raiz e `assetto-three.vercel.app` serviram homepage, painel e APIs públicas com 200, e protegeram as APIs administrativas consultadas com 401.
+
+O domínio dentro do app para retorno de Auth permanece `https://assetto-three.vercel.app/admin`. Para adotar o institucional no Auth, use `https://assettotech.com.br` como Site URL e adicione as URLs exatas `https://assettotech.com.br/admin` e `https://assetto-three.vercel.app/admin` à lista de retornos antes de definir `ADMIN_REDIRECT_URL=https://assettotech.com.br/admin` em Production. Use o domínio raiz, pois `www` redireciona. Confirme os templates de convite e de recuperação em Authentication → Emails. Preserve o link `{{ .ConfirmationURL }}` do Supabase que valida o token e efetua o retorno. Confira o prazo de expiração do OTP/link nas opções do provedor Email e registre a validade do JWT e os limites de duração e inatividade de sessão disponíveis em Authentication → Sessions.
+
+O acesso atual permitiu conferir os metadados de Production, mas não as configurações privadas de Auth ou a conta Resend. Production continua com `SUPABASE_PUBLISHABLE_KEY` cadastrada e sem `SUPABASE_SECRET_KEY`, `EMAIL_PROVIDER`, `RESEND_API_KEY`, `NOTIFY_FROM_EMAIL` e `NOTIFY_TO_EMAIL`. O FastAPI permanece em modo console. A pesquisa pública dos nomes padrão `resend._domainkey.assettotech.com.br` e `send.assettotech.com.br` não retornou os registros SMTP consultados. Isso não confirma a existência da conta, domínios com outras configurações ou o status de verificação no Resend.
+
+No **Resend → Domains**, a equipe deve abrir o domínio de envio e conferir se aparece como **Verified**. Se já estiver verificado, use um remetente aprovado desse domínio. Caso contrário, obtenha da tela de verificação os nomes, tipos, valores e prioridades exatos de DKIM e SPF do domínio de envio e encaminhe-os para aprovação específica antes de qualquer alteração DNS. Use o plano gratuito quando o volume couber na cota. As etapas abaixo descrevem o provisionamento. Depois de inserir a chave e os valores no painel dos provedores, faça o redeploy oficial e valide o SHA, as rotas públicas, as restrições de acesso e ambos os canais de e-mail com a equipe.
+
+[URLs de retorno do Supabase](https://supabase.com/docs/guides/auth/redirect-urls) · [Templates de e-mail](https://supabase.com/docs/guides/auth/auth-email-templates) · [Domínios no Resend](https://resend.com/docs/dashboard/domains/introduction)
 
 1. Abra **Supabase → Project Settings → API Keys**. Use uma chave de servidor desse projeto, preferencialmente `sb_secret_…`, em **Vercel → Settings → Environment Variables → Production**, como `SUPABASE_SECRET_KEY` sensível. Faça redeploy após salvar. Production tem `SUPABASE_PUBLISHABLE_KEY` cadastrada, e a chave elevada está ausente nos metadados. A compatibilidade da credencial provisionada exige teste após configuração. Use os painéis para inserir segredos. [Chaves Supabase](https://supabase.com/docs/guides/api/api-keys)
 2. Em **Authentication → URL Configuration**, confira a Site URL e inclua `https://assetto-three.vercel.app/admin` nas URLs permitidas. Esse é o padrão do backend. Confira nos templates de recuperação e convite o retorno autorizado, e nas configurações de Email e JWT registre a expiração efetiva dos links/OTP e dos tokens de acesso. [URLs de retorno](https://supabase.com/docs/guides/auth/redirect-urls)

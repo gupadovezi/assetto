@@ -45,7 +45,7 @@ def test_seo_uses_only_published_metadata_and_keeps_sharing_image_private(client
     assert 'property="og:title" content="Compartilhar"' in response.text
     assert f'/api/cms/images/{image_id}"' in response.text
     assert client.get(f"/api/cms/images/{image_id}").status_code == 200
-    assert "<loc>https://assetto-three.vercel.app/</loc>" not in client.get("/sitemap.xml").text
+    assert "<loc>https://assettotech.com.br/</loc>" not in client.get("/sitemap.xml").text
     assert client.get("/admin-preview?page=/").headers["x-robots-tag"] == "noindex, nofollow"
     assert "Compartilhar" not in client.get("/admin-preview?page=/").text
     assert (
