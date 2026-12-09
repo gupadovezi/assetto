@@ -59,14 +59,11 @@ function renderPageSeo(route, initial) {
   }
   index.value = initial?.index == null ? '' : String(initial.index);
   index.onchange = () => edit('index', index.value ? index.value === 'true' : null);
-  const note = make('p', '', seoFields);
-  const update = () => { note.textContent = pageSeo.image_id ? 'Imagem de compartilhamento selecionada.' : 'Imagem de compartilhamento por padrão.'; };
-  mediaButton(seoFields, 'Selecionar imagem de compartilhamento', () => chooseMedia(item => {
-    if (route !== editor.dataset.route) return;
-    edit('image_id', item.id);
-    update();
-  }));
-  mediaButton(seoFields, 'Remover imagem escolhida', () => { edit('image_id', null); update(); });
+  if (route === 'site.identidade') {
+    mediaButton(seoFields, 'Editar imagem de compartilhamento social', () => {
+      document.querySelector('#identity-brand-targets button:last-child')?.click();
+    });
+  } else renderShareImage(make('div', '', seoFields), route);
   mediaButton(seoFields, 'Salvar rascunho', () => pageSave?.flush());
   const status = make('p', '', seoFields);
   status.setAttribute('role', 'status');
@@ -75,25 +72,83 @@ function renderPageSeo(route, initial) {
     await publishEditorPage(source);
     status.textContent = pageStatus.textContent;
   });
-  update();
   if (seoPanel.open) seoPanel.scrollIntoView({ block: 'start' });
 }
 
-fetch(apiBase + '/api/cms/pages', { cache: 'no-store' }).then(response => response.ok ? response.json() : null)
-  .then(pages => {
-    const identity = pages?.['site.identidade']?.appearance;
-    if (!identity) return;
-    for (const node of document.querySelectorAll('[data-admin-brand]')) {
+function renderShareImage(parent, route) {
+  parent.replaceChildren();
+  const inherited = route === 'site.identidade' ? pageAppearance.logo?.media?.image_id : null;
+  const id = pageSeo?.image_id || inherited;
+  const status = make('p', pageSeo?.image_id ? 'Imagem social específica.' :
+    inherited ? 'Usando a marca compartilhada.' : 'Imagem de compartilhamento por padrão.', parent);
+  status.setAttribute('role', 'status');
+  make('small', 'A imagem social é compartilhada na proporção do arquivo original.', parent);
+  if (id) {
+    const preview = make('img', '', parent);
+    preview.className = 'media-editor-sample';
+    preview.alt = 'Prévia da imagem de compartilhamento';
+    preview.dataset.imageId = id;
+    showPrivateMedia(preview, id, 'display');
+  }
+  const select = id => {
+    if (!parent.isConnected || route !== editor.dataset.route) return;
+    pageSeo = { ...pageSeo, image_id: id };
+    stagePage(true);
+    renderShareImage(parent, route);
+  };
+  mediaButton(parent, 'Selecionar imagem de compartilhamento', () => chooseMedia(item => select(item.id)));
+  const upload = make('input', '', make('label', 'Enviar nova imagem social', parent));
+  upload.type = 'file';
+  upload.accept = mediaAccept;
+  upload.onchange = async () => {
+    if (!upload.files[0]) return;
+    imageUploads++;
+    upload.disabled = true;
+    try {
+      status.textContent = 'Enviando imagem…';
+      select((await uploadMedia(upload.files[0])).id);
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      upload.disabled = false;
+      imageUploads--;
+      if (!imageUploads && pendingScreen) showScreen();
+    }
+  };
+  if (pageSeo?.image_id) mediaButton(parent, 'Usar imagem padrão', () => select(null));
+}
+
+const originalAdminBrands = new Map([...document.querySelectorAll('[data-admin-brand]')]
+  .map(node => [node, [...node.childNodes].map(child => child.cloneNode(true))]));
+let adminBrandRevision = 0;
+
+async function refreshAdminBrand() {
+  const revision = ++adminBrandRevision;
+  try {
+    const response = await fetch(apiBase + '/api/cms/pages', { cache: 'no-store' });
+    if (!response.ok) return;
+    const pages = await response.json();
+    if (revision !== adminBrandRevision) return;
+    const identity = pages?.['site.identidade']?.appearance || {};
+    for (const [node, original] of originalAdminBrands) {
       const media = identity['logo-' + node.dataset.adminBrand]?.media || identity.logo?.media;
-      if (!validMediaPlacement(media)) continue;
+      if (!validMediaPlacement(media)) {
+        node.replaceChildren(...original.map(child => child.cloneNode(true)));
+        continue;
+      }
       const logo = new Image();
       logo.className = 'admin-brand-image';
-      logo.alt = 'ASSETTO';
       logo.onload = () => {
+        if (revision !== adminBrandRevision) return;
         node.replaceChildren(logo);
         if (node.dataset.adminBrand === 'admin') make('span', 'Administração', node);
       };
-      logo.src = mediaSource(media.image_id);
+      paintMediaImage(logo, { ...media, alt: 'ASSETTO', decorative: false, fit: 'contain' });
+      logo.style.maxWidth = media.max_width
+        ? 'min(11rem, 55vw, ' + media.max_width + 'px)' : '';
     }
-    if (identity.favicon?.media) paintFavicon(identity.favicon.media);
-  }).catch(() => {});
+    paintFavicon(identity.favicon?.media || identity.logo?.media);
+  } catch { /* Keep the current mark when media is temporarily unavailable. */ }
+}
+
+refreshAdminBrand();

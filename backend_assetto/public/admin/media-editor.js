@@ -43,13 +43,18 @@ function renderMediaInspector(parent, target) {
   upload.accept = mediaAccept;
   upload.onchange = async () => {
     if (!upload.files[0]) return;
+    imageUploads++;
     upload.disabled = true;
     try {
       note.textContent = 'Enviando imagem…';
       const result = await uploadMedia(upload.files[0]);
-      choose({ id: result.id });
+      choose(result);
     } catch (error) { note.textContent = error.message; }
-    finally { upload.disabled = false; }
+    finally {
+      upload.disabled = false;
+      imageUploads--;
+      if (!imageUploads && pendingScreen) showScreen();
+    }
   };
   if (Object.hasOwn(pageAppearance[target.key] || {}, property)) {
     mediaButton(actions, 'Restaurar imagem original ou herdar', () => {
@@ -102,7 +107,7 @@ function renderMediaInspector(parent, target) {
     input.onchange = () => edit(key, input.checked);
     return input;
   }
-  select('fit', 'Preenchimento', [['cover', 'Preencher'], ['contain', 'Encaixar'], ['original', 'Dimensão original']], 'cover');
+  if (!logo) select('fit', 'Preenchimento', [['cover', 'Preencher'], ['contain', 'Encaixar'], ['original', 'Dimensão original']], 'cover');
   number('x', 'Ponto focal horizontal (%)', 50, 'range');
   number('y', 'Ponto focal vertical (%)', 50, 'range');
   number('opacity', 'Opacidade (%)', 100, 'range');

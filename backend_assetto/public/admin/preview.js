@@ -219,11 +219,14 @@ async function refreshPreview() {
 function openPagePreview(route) {
   articlePreview = null;
   historicalPage = null;
+  if (previewRoute === 'site.identidade' && route !== previewRoute) setVisualInteraction(false);
   previewRoute = route;
   previewPath = pathForPreview(route);
   if (!previewPath && previewPanel.classList.contains('preview-expanded')) expandPreview(false);
   previewPanel.hidden = !previewPath;
+  if (route === 'site.identidade') previewVersion.value = 'draft';
   enterPreviewPage(route);
+  if (route === 'site.identidade') setVisualInteraction(true);
   if (!previewSelections.has(route)) {
     if (route === 'cabecalho-site') previewSelections.set(route, 'shared.header');
     if (route === 'rodape-site' || route === 'site.canais') previewSelections.set(route, 'shared.footer');

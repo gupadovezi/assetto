@@ -3,7 +3,13 @@ const appearanceFields = document.querySelector('#appearance-fields');
 const identityControls = document.querySelector('#identity-controls');
 let inspectorTarget;
 let inspectorTab;
-let identityGroup = 'body';
+let identityGroup = 'logo';
+const identityBrandTargets = [
+  ['logo', 'Marca compartilhada'], ['logo-header', 'Logo do cabeçalho'],
+  ['logo-footer', 'Logo do rodapé'], ['logo-admin', 'Logo do painel'],
+  ['logo-login', 'Logo da tela de login'], ['favicon', 'Favicon'],
+  ['share-image', 'Imagem de compartilhamento social'],
+];
 let inspectorHasContent = false;
 let pendingStyles = new Map();
 let styleFrame = 0;
@@ -133,22 +139,37 @@ function acceptAppearanceSelection(target, hasContent) {
   renderInspectorTabs();
 }
 
+function renderIdentityBrandTools() {
+  const targets = document.querySelector('#identity-brand-targets');
+  targets.replaceChildren();
+  for (const [key, label] of identityBrandTargets) {
+    const button = mediaButton(targets, label, () => {
+      identityGroup = key;
+      if (visualEdit.disabled) return;
+      if (inVisualEdit) openIdentityInspector();
+      else visualEdit.click();
+      visualPanel.open = true;
+      identityControls.querySelector('select')?.focus();
+    });
+    button.disabled = visualEdit.disabled;
+    button.setAttribute('aria-pressed', String(key === identityGroup));
+  }
+}
+
 function openIdentityInspector() {
   identityControls.replaceChildren();
-  const select = make('select', '', make('label', 'Padrões compartilhados', identityControls));
-  for (const [value, label] of [['body', 'Site e paleta'], ['heading', 'Títulos'], ['button', 'Botões'],
-    ['card', 'Cards'], ['logo', 'Logotipo principal'], ['logo-header', 'Logotipo do cabeçalho'],
-    ['logo-footer', 'Logotipo do rodapé'], ['favicon', 'Favicon'], ['logo-admin', 'Marca do painel'],
-    ['logo-login', 'Marca da tela de login']]) {
+  const select = make('select', '', make('label', 'Destino da marca ou estilo global', identityControls));
+  for (const [value, label] of [...identityBrandTargets, ['body', 'Site e paleta'],
+    ['heading', 'Títulos'], ['button', 'Botões'], ['card', 'Cards']]) {
     make('option', label, select).value = value;
   }
-  const reset = make('button', 'Restaurar identidade original', identityControls);
+  const reset = make('button', 'Restaurar estilos globais originais', identityControls);
   reset.type = 'button';
   reset.className = 'secondary';
   reset.onclick = () => {
     if (reset.dataset.confirm) {
       delete reset.dataset.confirm;
-      reset.textContent = 'Restaurar identidade original';
+      reset.textContent = 'Restaurar estilos globais originais';
       resetAllIdentity();
     } else {
       reset.dataset.confirm = 'true';
@@ -157,10 +178,14 @@ function openIdentityInspector() {
   };
   const show = () => {
     identityGroup = select.value;
+    renderIdentityBrandTools();
+    const brandVariant = identityGroup.startsWith('logo-') || identityGroup === 'favicon';
     inspectorTarget = {
       key: identityGroup, role: identityGroup.startsWith('logo') || identityGroup === 'favicon'
         ? 'image' : identityGroup, defaults: identityDefaults,
-      inherited: {}, icon: ['card', 'button'].includes(identityGroup), motion: identityGroup === 'card',
+      inherited: brandVariant && pageAppearance.logo?.media
+        ? { media: pageAppearance.logo.media } : {},
+      icon: ['card', 'button'].includes(identityGroup), motion: identityGroup === 'card',
     };
     visualNote.textContent = 'Escopo global · elementos que herdam estes padrões.';
     inspectorTab = 'appearance';
@@ -217,6 +242,10 @@ function currentStyle(property) {
 function renderStyleTab() {
   visualFields.hidden = inspectorTab !== 'content';
   appearanceFields.replaceChildren();
+  if (visualScope === 'site.identidade' && identityGroup === 'share-image') {
+    renderShareImage(make('div', '', appearanceFields), visualScope);
+    return;
+  }
   if (!inspectorTarget || inspectorTab === 'content') return;
   if (inspectorTab === 'media') { renderMediaInspector(appearanceFields, inspectorTarget); return; }
   const properties = listedStyles()[inspectorTab] || [];

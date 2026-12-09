@@ -50,7 +50,11 @@ def seo_page(
     degraded = False
     try:
         body = published(db, key)
-        base = published(db, "site.identidade").get("seo") or {}
+        identity = published(db, "site.identidade")
+        base = identity.get("seo") or {}
+        if not base.get("image_id"):
+            logo = (identity.get("appearance") or {}).get("logo", {}).get("media") or {}
+            base = {**base, "image_id": logo.get("image_id")}
     except OperationalError:
         if key not in LANDINGS:
             raise

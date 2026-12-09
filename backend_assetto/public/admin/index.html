@@ -12,19 +12,19 @@
   <script src="/admin/admin.js?v=539" defer></script>
   <script src="/contact-dialog.js?v=5211" defer></script>
   <script src="/admin/page-sections.js?v=538" defer></script>
-  <script src="/admin/preview.js?v=538" defer></script>
+  <script src="/admin/preview.js?v=540" defer></script>
   <script src="/admin/channels.js?v=538" defer></script>
-  <script src="/admin/cms.js?v=538" defer></script>
+  <script src="/admin/cms.js?v=540" defer></script>
   <script src="/appearance-icons.js?v=538" defer></script>
   <script src="/media.js?v=538" defer></script>
-  <script src="/appearance.js?v=538" defer></script>
+  <script src="/appearance.js?v=540" defer></script>
   <script src="/admin/color-picker.js?v=538" defer></script>
-  <script src="/admin/appearance-editor.js?v=538" defer></script>
+  <script src="/admin/appearance-editor.js?v=540" defer></script>
   <script src="/admin/media-library.js?v=538" defer></script>
-  <script src="/admin/media-editor.js?v=538" defer></script>
+  <script src="/admin/media-editor.js?v=540" defer></script>
   <script src="/admin/visual-editor.js?v=538" defer></script>
   <script src="/admin/version-history.js?v=538" defer></script>
-  <script src="/admin/seo.js?v=538" defer></script>
+  <script src="/admin/seo.js?v=540" defer></script>
 </head>
 <body>
   <main>
@@ -130,10 +130,14 @@
           <section id="collection-panel" class="surface" hidden></section>
           <section id="page-tools" class="surface" hidden>
             <div class="section-bar">
-              <h2>Conteúdo da página</h2>
+              <h2 id="page-tools-title">Conteúdo da página</h2>
               <a id="public-page-link" target="_blank" rel="noopener">Ver página pública ↗</a>
             </div>
             <p id="publication-summary"></p>
+            <section id="identity-brand-tools" aria-label="Arquivos da marca" hidden>
+              <p>Selecione uma marca compartilhada ou personalize cada destino. Confira a prévia e publique quando estiver pronta.</p>
+              <div id="identity-brand-targets" class="editor-actions" role="group" aria-label="Destinos da marca"></div>
+            </section>
             <section id="preview-panel" aria-labelledby="preview-title" hidden>
               <div class="preview-top">
                 <h3 id="preview-title">Pré-visualização</h3>

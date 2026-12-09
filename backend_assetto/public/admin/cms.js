@@ -723,10 +723,11 @@ async function publishEditorPage(button) {
     const { route, slug, base_revision, ...candidate } = snapshot;
     if (!await reviewPublication(slug, candidate)) return;
     if (!await savePage(snapshot, true)) throw new Error('Preencha o título e o endereço.');
+    if (slug === 'site.identidade') refreshAdminBrand();
     if (pageSave === active &&
         JSON.stringify(snapshot) === JSON.stringify({ ...snapshotPage(), base_revision: snapshot.base_revision })) {
       document.querySelector('#unpublish').disabled = false;
-      pageStatus.textContent = 'Página publicada.';
+      pageStatus.textContent = slug === 'site.identidade' ? 'Identidade visual publicada.' : 'Página publicada.';
       if (!previewPanel.hidden) refreshPreview();
     }
   } catch (error) {
@@ -789,6 +790,11 @@ function showScreen() {
   document.querySelector('#account-panel').hidden = route !== 'conta';
   document.querySelector('#contact-panel').hidden = !['site.canais', 'site.configuracoes'].includes(route);
   document.querySelector('#page-tools').hidden = !isPage && route !== 'site.canais';
+  document.querySelector('#identity-brand-tools').hidden = route !== 'site.identidade';
+  document.querySelector('#page-tools-title').textContent =
+    route === 'site.identidade' ? 'Arquivos da marca' : 'Conteúdo da página';
+  document.querySelector('#visual-publish').textContent =
+    route === 'site.identidade' ? 'Publicar identidade visual' : 'Publicar página';
   collectionPanel.hidden = route !== 'blog' && route !== 'cases';
   const title = document.querySelector('#screen-title');
   title.textContent = Object.hasOwn(headings, route) ? headings[route]
@@ -808,6 +814,7 @@ function showScreen() {
   historyPanel.open = false;
   if (route === 'site.midia') { moveLibrary(); loadMedia(); }
   openPagePreview(route);
+  if (route === 'site.identidade') renderIdentityBrandTools();
   if (!collectionPanel.hidden) loadCollection(route, itemId, collectionRevision);
   title.focus();
 }

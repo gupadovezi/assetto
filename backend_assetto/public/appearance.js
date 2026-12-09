@@ -386,7 +386,8 @@ const appearanceRoot = { element: document.documentElement, originals: new Map()
 function applyAppearance(pages) {
   appearancePages = pages;
   const body = pages['site.identidade']?.appearance?.body || {};
-  const favicon = pages['site.identidade']?.appearance?.favicon?.media;
+  const identity = pages['site.identidade']?.appearance;
+  const favicon = identity?.favicon?.media || identity?.logo?.media;
   if (body.media || document.body?.hasAttribute('data-media-active')) {
     paintMediaTarget(document.body, body.media, 'background', cssBackground(body.background));
   }

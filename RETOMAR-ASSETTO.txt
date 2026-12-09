@@ -203,3 +203,7 @@ Encerramento para aceitação final
 
 - Consulte docs/FINAL_ACCEPTANCE_MATRIX.md para grants validados localmente, instruções de Auth e SMTP, custos de hospedagem e referência de reversão.
 - Referência de produção anterior ao fechamento: 3752c275905fceef529f8fc5e5a8bd8607223456, deployment dpl_5CG3UmWBWfuNaTTNYNBMW1rHQvq5.
+
+Aceite da identidade visual
+
+- No painel, abra Site e conteúdo → Identidade visual → Arquivos da marca. Use o rascunho, a biblioteca e o histórico existentes. Confira o roteiro em docs/ADMIN_ACCEPTANCE_CHECKLIST.md.

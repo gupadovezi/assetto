@@ -158,3 +158,40 @@ def test_crop_bounds_and_accessible_publication(client, admin_headers):
     published = client.get("/api/cms/pages").json()["projeto"]
     assert published["appearance"][key]["media"]["crop"]["width"] == 25
     assert published["blocks"][0]["visual_id"] == block
+
+
+def test_identity_variants_and_social_override_follow_published_versions(client, admin_headers):
+    common = upload(client, admin_headers).json()["id"]
+    specific = upload(client, admin_headers, raster(size=(160, 48))).json()["id"]
+    theme = "/api/cms/admin/pages/site.identidade"
+    identity = {
+        "title": "Identidade visual",
+        "visual_only": True,
+        "appearance": {
+            "logo": {"media": {"image_id": common}},
+            **{
+                target: {"media": {"image_id": specific, "width": 120}}
+                for target in ("logo-header", "logo-footer", "logo-admin", "logo-login", "favicon")
+            },
+        },
+    }
+    assert client.put(theme, headers=admin_headers, json=identity).status_code == 200
+    assert "og:image" not in client.get("/").text
+    assert client.get(f"/api/cms/images/{common}").status_code == 404
+    publish = {**identity, "publish": True}
+    assert client.put(theme, headers=admin_headers, json=publish).status_code == 200
+    published = client.get("/api/cms/pages").json()["site.identidade"]["appearance"]
+    versions = client.get("/api/cms/admin/history/site.identidade", headers=admin_headers).json()
+    version = versions["versions"][0]["id"]
+    assert f'/api/cms/images/{common}"' in client.get("/").text
+    variant = {**publish, "seo": {"image_id": specific}}
+    assert client.put(theme, headers=admin_headers, json=variant).status_code == 200
+    assert f'/api/cms/images/{specific}"' in client.get("/solucoes/sites").text
+    history = client.get("/api/cms/admin/history/site.identidade", headers=admin_headers).json()
+    restore = client.post(
+        f"/api/cms/admin/history/site.identidade/{version}",
+        headers={**admin_headers, "X-CMS-Revision": history["state"]["revision"]},
+    )
+    assert restore.status_code == 200
+    assert restore.json()["draft"]["appearance"] == published
+    assert f'/api/cms/images/{specific}"' in client.get("/").text
