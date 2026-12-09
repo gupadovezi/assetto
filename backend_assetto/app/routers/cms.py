@@ -108,7 +108,9 @@ class ArticleDraft(BaseModel):
         return self
 
 
-def store_article_draft(db: Session, kind: str, draft_id: str, payload: ArticleDraft) -> None:
+def store_article_draft(
+    db: Session, kind: str, draft_id: str, payload: ArticleDraft,
+) -> ManagedPage:
     lock_media(db)
     validate_image_references(db, payload.model_dump())
     key = f"article:{kind}:{draft_id}"
@@ -117,6 +119,7 @@ def store_article_draft(db: Session, kind: str, draft_id: str, payload: ArticleD
         row = ManagedPage(slug=key)
         db.add(row)
     row.draft = payload.model_dump()
+    return row
 
 
 @router.get("/admin/article-drafts/{kind}", dependencies=admin)
@@ -168,11 +171,11 @@ def publish_article(
     except ValidationError as error:
         raise HTTPException(422, "Confira os campos obrigatórios e o endereço.") from error
     article_id = UUID(draft_id)
+    lock_media(db)
     article: BlogPost | CaseStudy | None = (
         db.get(BlogPost, article_id) if model is BlogPost else db.get(CaseStudy, article_id)
     )
     data = fields.model_dump(exclude={"published"})
-    lock_media(db)
     scope = f"article:{kind}:{draft_id}"
     row = db.get(ManagedPage, scope)
     check_revision(request, state(row, journal(db, scope)))
@@ -186,18 +189,40 @@ def publish_article(
             setattr(article, name, value)
         article.published = True
     try:
-        store_article_draft(db, kind, draft_id, payload)
-        row = db.get(ManagedPage, scope)
-        if row is not None:
-            remember_previous(db, scope, row.published)
-            row.published = payload.model_dump()
-            record(db, scope, actor, "publish", row.published)
+        row = store_article_draft(db, kind, draft_id, payload)
+        remember_previous(db, scope, row.published)
+        row.published = payload.model_dump()
+        record(db, scope, actor, "publish", row.published)
         db.commit()
     except IntegrityError as error:
         db.rollback()
         raise HTTPException(409, "Já existe um conteúdo com esse endereço.") from error
     response.headers["X-CMS-State"] = dumps(state(row, journal(db, scope)))
     return {"id": str(article_id)}
+
+
+@router.delete("/admin/article-publications/{kind}/{draft_id}")
+def withdraw_article(
+    kind: ArticleKind, draft_id: ImageId, request: Request, response: Response,
+    db: Session = Depends(get_db), actor: str = Depends(require_admin),
+) -> dict[str, bool]:
+    lock_media(db)
+    scope = f"article:{kind}:{draft_id}"
+    row = db.get(ManagedPage, scope)
+    check_revision(request, state(row, journal(db, scope)))
+    article_id = UUID(draft_id)
+    article = db.get(BlogPost, article_id) if kind == "blog" else db.get(CaseStudy, article_id)
+    if article is None:
+        raise HTTPException(404, "Conteúdo indisponível.")
+    article.published = False
+    if row and row.published:
+        record(db, scope, actor, "withdraw", row.published)
+        row.published = None
+    else:
+        record(db, scope, actor, "withdraw")
+    db.commit()
+    response.headers["X-CMS-State"] = dumps(state(row, journal(db, scope)))
+    return {"published": False}
 
 
 @router.get("/schema")

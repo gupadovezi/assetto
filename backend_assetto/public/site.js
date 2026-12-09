@@ -314,21 +314,24 @@ function render({ navigate = false } = {}) {
     window.scrollTo(0, 0);
   }
   if (onHome || onAi) {
+    document.body.removeAttribute('data-service-pending');
     if (onAi) registerPageAppearance('servico-ia', ai);
     restoreContactOrigin();
     return;
   }
   const solution = kind === 'servicos' && solutionCatalog.find(item => item.slug === slug);
   if (solution && !managed) {
+    document.body.setAttribute('data-service-pending', '');
     const mount = element('div', '', page);
     mount.className = 'service-mount';
     mount.dataset.service = solution.slug;
     page.classList.add('service-page-shell');
     const renderer = typeof previewRuntime === 'undefined'
-      ? '/service-pages.js?v=537' : new URL('/preview-modules/service-pages.js?v=537', location.href).href;
+      ? '/service-pages.js?v=538' : new URL('/preview-modules/service-pages.js?v=538', location.href).href;
     import(renderer).then(({ renderService }) => {
       if (mount.isConnected) {
         renderService(mount, solution);
+        document.body.removeAttribute('data-service-pending');
         restoreContactOrigin();
       }
     }).catch(() => {
@@ -336,11 +339,13 @@ function render({ navigate = false } = {}) {
       element('h1', solution.title, mount);
       element('p', solution.description, mount);
       link('Vamos conversar', '/#vamos-conversar', mount);
+      document.body.removeAttribute('data-service-pending');
       restoreContactOrigin();
     });
     return;
   }
   page.classList.remove('service-page-shell');
+  document.body.removeAttribute('data-service-pending');
   registerPageAppearance(key, page);
   const title = Object.hasOwn(titles, kind) ? titles[kind] : undefined;
   if (kind === 'contato' || kind === 'agendar') contactControls();

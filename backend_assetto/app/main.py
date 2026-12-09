@@ -4,10 +4,14 @@ import logging
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import OperationalError
+from starlette.middleware.base import RequestResponseEndpoint
+from starlette.responses import Response
 
 from app.config import get_settings
 from app.routers import (
@@ -42,6 +46,25 @@ app.add_middleware(
         ["X-Admin-Api-Key"] if settings.development_admin_auth_enabled else []
     ),
 )
+
+
+@app.exception_handler(RequestValidationError)
+async def hide_authentication_inputs(request: Request, error: RequestValidationError) -> Response:
+    if request.url.path.startswith("/api/admin-auth/"):
+        return JSONResponse(status_code=422, content={"detail": "Confira os dados informados."})
+    return await request_validation_exception_handler(request, error)
+
+
+@app.middleware("http")
+async def prevent_private_response_caching(
+    request: Request, call_next: RequestResponseEndpoint,
+) -> Response:
+    response = await call_next(request)
+    path = request.url.path
+    if (path.startswith(("/api/admin-auth/", "/api/cms/admin/")) or "/admin/" in path
+            or (path.startswith("/api/") and ("authorization" in request.headers))):
+        response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 @app.exception_handler(OperationalError)
@@ -102,7 +125,7 @@ if (frontend / "site-shell.html").is_file():
         source = (frontend / "site-shell.html").read_bytes().decode("utf-8")
         source = source.replace(
             '<script src="/api.js?v=521" defer>',
-            '<script src="/preview-frame.js?v=537" defer></script>'
+            '<script src="/preview-frame.js?v=538" defer></script>'
             '<script src="/api.js?v=521" defer>',
             1,
         )

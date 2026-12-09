@@ -12,7 +12,7 @@ class EmailInput(BaseModel):
 
 
 class LoginInput(EmailInput):
-    password: SecretStr
+    password: SecretStr = Field(min_length=1, max_length=1024)
 
 
 class PasswordInput(BaseModel):
@@ -57,10 +57,21 @@ def me(authorization: str = Header(default="")):
 
 @router.post("/recover")
 def recover(payload: EmailInput):
-    auth_request(
-        "POST", "recover", body=payload.model_dump(),
-        params={"redirect_to": get_settings().admin_redirect_url},
-    )
+    try:
+        auth_request(
+            "POST", "recover", body=payload.model_dump(),
+            params={"redirect_to": get_settings().admin_redirect_url},
+        )
+    except HTTPException as error:
+        if error.status_code != 401:
+            raise
+    return {"ok": True}
+
+
+@router.post("/logout")
+def logout(authorization: str = Header(default="")):
+    token, _ = user_for(authorization)
+    auth_request("POST", "logout", token=token, params={"scope": "local"})
     return {"ok": True}
 
 

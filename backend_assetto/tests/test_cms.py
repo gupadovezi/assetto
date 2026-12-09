@@ -67,7 +67,7 @@ def test_preview_shell_contains_no_private_content(client, admin_headers):
     assert "frame-ancestors 'self'" in policy
     path = Path(__file__).resolve().parents[1] / "public/site-shell.html"
     public = path.read_bytes().decode("utf-8")
-    tag = '<script src="/preview-frame.js?v=537" defer></script>'
+    tag = '<script src="/preview-frame.js?v=538" defer></script>'
     entry = '<script src="/api.js?v=521"'
     assert shell.text == public.replace(entry, tag + entry, 1)
     assert "private-preview-test" not in shell.text

@@ -30,3 +30,7 @@ Use o [painel oficial](https://assetto-three.vercel.app/admin). Registre data, p
 | Blog/Cases → Item → Pré-visualizar conteúdo e Histórico | Conferir capa e texto em rascunho e numa versão histórica. | A prévia é isolada e a URL pública de um item sem publicação retorna 404. | Use rascunho descartável. | ☐ |
 | SEO → Página de teste | Configurar título, canônico e imagem de compartilhamento. Conferir HTML, sitemap e noindex. | Os valores públicos correspondem à publicação; o painel e a prévia têm noindex. | Publique apenas em destino autorizado e restaure a edição anterior. | ☐ |
 | Identidade visual → Marca do painel e da tela de login | Preparar as variantes oficiais e conferir proporções após publicação autorizada. | As imagens ficam legíveis no painel, no login e no celular. | Use apenas os arquivos oficiais. | ☐ |
+
+### Separação entre testes técnicos e aceite da equipe
+
+Os resultados técnicos estão em [AUDITORIA](TECHNICAL_AUDIT.md). A tabela acima é o roteiro de aceite com conta real. Use caixas internas autorizadas e conteúdo descartável. Registre como pendente qualquer cenário que dependa de autorização de publicação, configuração de SMTP ou arquivos oficiais ainda não fornecidos.

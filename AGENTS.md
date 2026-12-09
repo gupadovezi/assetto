@@ -23,3 +23,5 @@
 Consulte [contexto do projeto](docs/PROJECT_CONTEXT.md), [marca e copy](docs/BRAND_AND_COPY.md) e [roadmap](docs/ROADMAP.md). Atualize o resumo de retomada ao final de cada etapa.
 
 - Use somente metadados publicados no HTML, no sitemap e nas imagens sociais. Preserve os slugs existentes. Atualize a marca com os arquivos oficiais na Identidade visual.
+
+- Na auditoria, use PostgreSQL descartável no loopback e nunca execute testes de escrita contra produção. Verifique CI, dependências e deploy separadamente. Registre as limitações de conta real, configuração externa e acessibilidade manual.

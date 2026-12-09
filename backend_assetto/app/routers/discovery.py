@@ -73,6 +73,8 @@ def seo_page(
     )
     if route:
         html = html.replace("<body>", f'<body data-public-route="{escape(route)}">', 1)
+    if path.startswith("/solucoes/"):
+        html = html.replace("<body>", '<body data-service-pending="">', 1)
     headers = {"X-Robots-Tag": "noindex, follow"} if not indexable else {}
     if degraded:
         headers["Cache-Control"] = "no-store"

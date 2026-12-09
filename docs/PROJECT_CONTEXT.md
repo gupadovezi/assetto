@@ -125,3 +125,5 @@ Blog e Cases oferecem prévia individual do rascunho e de versões históricas n
 Site e conteúdo → SEO reúne metadados globais e por página ou artigo. Título, descrição, canônico local, indexação, Open Graph, Twitter Cards e imagem social usam rascunho, histórico e publicação. O servidor injeta os metadados publicados no HTML e oferece sitemap.xml e robots.txt. Os slugs existentes permanecem reservados.
 
 Com os arquivos oficiais, abra Identidade visual → Editar e selecione Logotipo principal, variantes do cabeçalho e rodapé, Favicon, Marca do painel e Marca da tela de login. Use uma versão horizontal com margens equilibradas e escolha a arte social na área SEO. Os arquivos oficiais ainda estão pendentes.
+
+A auditoria técnica e suas evidências estão em [TECHNICAL_AUDIT.md](TECHNICAL_AUDIT.md). O histórico e a proteção de mídia também foram validados em PostgreSQL descartável. A leitura de permissões não alterou grants ou políticas remotas.

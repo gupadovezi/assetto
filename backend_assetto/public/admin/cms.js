@@ -78,7 +78,10 @@ async function adminRequest(endpoint, method = 'GET', body, type = 'application/
   });
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
-    if (response.status === 401) throw new Error('Sessão expirada. Entre novamente.');
+    if (response.status === 401) {
+      invalidateAdminSession();
+      throw new Error('Sessão expirada. Entre novamente.');
+    }
     if (endpoint === 'site/admin/channels' && Array.isArray(error.detail)) {
       const messages = error.detail.map(item => item.msg?.replace(/^Value error, /, '')).filter(Boolean);
       if (messages.length) throw new Error(messages.join(' '));
@@ -1007,7 +1010,10 @@ async function loadCollection(kind, itemId, revision) {
       withdraw.disabled = true;
       publish.disabled = true;
       try {
-        await adminRequest(kind + '/admin/' + record.id, 'PATCH', { published: false });
+        if (!await saver.flush()) throw new Error('Resolva a sincronização antes de retirar do ar.');
+        const result = await adminRequest('cms/admin/article-publications/' + kind + '/' + itemId,
+          'DELETE', undefined, 'application/json', headers());
+        articleRevision = result._state.revision;
         withdraw.hidden = true;
         publish.textContent = 'Publicar ' + noun;
         status.textContent = 'Publicação retirada. O rascunho continua disponível.';

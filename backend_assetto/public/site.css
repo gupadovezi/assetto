@@ -332,3 +332,6 @@ html:has(.commercial-dialog[open]) { overflow: hidden; }
   .public-nav .mega-card:hover, .mega-card:hover > span:last-child, #solutions-menu[inert] { transform: none; }
 }
 [data-structure-hidden] { display: none !important; }
+@media (scripting: enabled) {
+  body[data-service-pending] .public-footer { visibility: hidden; }
+}

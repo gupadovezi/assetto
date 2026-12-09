@@ -3,6 +3,30 @@ import pytest
 from app.config import Settings, get_settings
 
 
+def test_invalid_login_does_not_reflect_password(client):
+    password = "secret-marker-" * 100
+    response = client.post(
+        "/api/admin-auth/login", json={"email": "fixture@example.com", "password": password},
+    )
+    assert response.status_code == 422
+    assert "secret-marker" not in response.text
+    assert response.headers["cache-control"] == "private, no-store"
+
+
+def test_logout_revokes_provider_session_and_disallows_cache(client, monkeypatch):
+    calls = []
+    monkeypatch.setattr("app.routers.admin_auth.admin_user", lambda token: {})
+    monkeypatch.setattr(
+        "app.routers.admin_auth.auth_request",
+        lambda method, path, **kwargs: calls.append((method, path, kwargs)),
+    )
+    assert client.post("/api/admin-auth/logout").status_code == 401
+    response = client.post("/api/admin-auth/logout", headers={"Authorization": "Bearer test"})
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "private, no-store"
+    assert calls == [("POST", "logout", {"token": "test", "params": {"scope": "local"}})]
+
+
 def test_admin_role_is_read_from_trusted_metadata(client, monkeypatch):
     monkeypatch.setattr(
         "app.services.admin_auth.auth_request",

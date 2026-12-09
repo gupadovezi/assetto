@@ -192,3 +192,9 @@ Complementação administrativa — comunicação, Blog, Cases, SEO e marca
 - Marca administrativa e de login disponível na Identidade visual. A equipe ainda precisa entregar os arquivos oficiais.
 - Os cinco erros de tipagem dos testes foram corrigidos. Próxima etapa: validação consolidada e auditoria final, incluindo convites, recuperação, e-mail, RLS e grants, e PostgreSQL descartável.
 - Na Vercel, a homepage precisava de um arquivo-base separado do índice estático para usar o renderizador de SEO. Após observar o limite do Supavisor em modo sessão, o backend de produção passou a usar o endpoint de transação no mesmo host, sem alterar credenciais ou políticas do banco.
+
+Auditoria e estabilização
+
+- Reversão: c88728e713c47967d36519dd641f373dbf33d921, deployment dpl_CahQ1h4ZFT1JAGkDBSyCophXd4ux.
+- Ver docs/TECHNICAL_AUDIT.md para evidências, limites e pendências. PostgreSQL descartável validado com migrações, concorrência, restauração e histórico de mídia.
+- Próxima etapa: validação consolidada com a equipe conforme docs/ADMIN_ACCEPTANCE_CHECKLIST.md. Nenhuma etapa nova iniciada.

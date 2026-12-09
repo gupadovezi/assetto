@@ -41,21 +41,36 @@ function adminHeaders() {
   return { Authorization: 'Bearer ' + accessToken };
 }
 
-async function auth(endpoint, method = 'GET', body) {
+async function auth(endpoint, method = 'GET', body, signal) {
   const response = await fetch(apiBase + '/api/admin-auth/' + endpoint, {
     method,
     headers: { 'Content-Type': 'application/json', ...(accessToken ? adminHeaders() : {}) },
     body: body ? JSON.stringify(body) : undefined,
     cache: 'no-store',
+    signal,
   });
   const result = await response.json().catch(() => null);
   if (!response.ok || !result) {
+    if ([401, 403].includes(response.status) && ['me', 'password'].includes(endpoint)) {
+      invalidateAdminSession();
+    }
     const fallback = response.status >= 500 || response.ok
       ? 'O serviço de autenticação não respondeu normalmente. Tente novamente mais tarde.'
       : 'Confira os dados informados.';
     throw new Error(typeof result?.detail === 'string' ? result.detail : fallback);
   }
   return result;
+}
+
+function invalidateAdminSession() {
+  accessToken = '';
+  if (workspace.hidden) {
+    passwordForm.hidden = true;
+    loginForm.hidden = false;
+    return;
+  }
+  workspace.hidden = true;
+  location.reload();
 }
 
 async function openWorkspace() {
@@ -105,7 +120,7 @@ passwordForm.addEventListener('submit', event => {
     return;
   }
   runAuth(async () => {
-    await auth('password', 'PUT', Object.fromEntries(new FormData(passwordForm)));
+    await auth('password', 'PUT', { password: value });
     passwordForm.reset();
     await openWorkspace();
     authStatus.textContent = 'Senha atualizada.';
@@ -119,9 +134,16 @@ inviteForm.addEventListener('submit', event => {
     authStatus.textContent = 'Convite enviado.';
   }, event.submitter);
 });
-document.querySelector('#admin-logout').onclick = async () => {
-  await flushWorkspace();
-  location.reload();
+document.querySelector('#admin-logout').onclick = async event => {
+  event.currentTarget.disabled = true;
+  try {
+    await flushWorkspace();
+    await auth('logout', 'POST', undefined, AbortSignal.timeout(5000));
+  } catch {
+    // Local logout must also work if the provider has expired or cannot be reached.
+  } finally {
+    invalidateAdminSession();
+  }
 };
 emailForm.addEventListener('submit', event => {
   event.preventDefault();

@@ -1,6 +1,25 @@
 from tests.test_media import upload
 
 
+def test_withdraw_article_keeps_history_and_removes_public_route(client, admin_headers):
+    article_id = "3" * 32
+    route = f"/api/cms/admin/article-publications/blog/{article_id}"
+    fields = {
+        "title": "Artigo teste",
+        "slug": "artigo-retirado",
+        "excerpt": "Resumo",
+        "content_markdown": "Conteúdo",
+    }
+    assert client.put(route, json={"fields": fields}, headers=admin_headers).status_code == 200
+    assert (
+        client.delete(route, headers={**admin_headers, "X-CMS-Revision": "new"}).status_code == 409
+    )
+    assert client.delete(route, headers=admin_headers).status_code == 200
+    assert client.get("/blog/artigo-retirado").status_code == 404
+    history = client.get(f"/api/cms/admin/history/article:blog:{article_id}", headers=admin_headers)
+    assert history.json()["versions"][0]["operation"] == "withdraw"
+
+
 def test_seo_uses_only_published_metadata_and_keeps_sharing_image_private(client, admin_headers):
     image_id = upload(client, admin_headers).json()["id"]
     route = "/api/cms/admin/pages/inicio"
