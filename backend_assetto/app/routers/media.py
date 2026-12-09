@@ -33,6 +33,7 @@ from app.services.versions import record as record_version
 router = APIRouter(prefix="/api/cms", tags=["media"])
 admin = [Depends(require_admin)]
 Variant = Literal["display", "thumbnail"]
+PUBLIC_IMAGE_CACHE = "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400"
 
 
 class Metadata(BaseModel):
@@ -277,4 +278,5 @@ def read_image(
 ) -> Response:
     if image_id not in used_images(db, public_only=True):
         raise HTTPException(404, "Imagem não encontrada.")
-    return image_response(image_id, db, "public, no-cache", variant, private=False)
+    # Image ids are immutable: a replaced logo gets a new id, so caching is safe.
+    return image_response(image_id, db, PUBLIC_IMAGE_CACHE, variant, private=False)

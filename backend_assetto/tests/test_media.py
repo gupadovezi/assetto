@@ -129,7 +129,9 @@ def test_library_reuses_metadata_and_preserves_draft_references(client, admin_he
         client.put(theme, headers=admin_headers, json={**identity, "publish": True}).status_code
         == 200
     )
-    assert client.get(f"/api/cms/images/{image_id}?variant=thumbnail").status_code == 200
+    published = client.get(f"/api/cms/images/{image_id}?variant=thumbnail")
+    assert published.status_code == 200
+    assert "s-maxage" in published.headers["cache-control"]
     restored = {**identity, "appearance": {}}
     assert client.put(theme, headers=admin_headers, json=restored).status_code == 200
     assert client.delete(f"{endpoint}/{image_id}", headers=admin_headers).status_code == 409
