@@ -48,7 +48,7 @@ function paintMediaImage(image, placement, url = mediaSource(placement.image_id)
   const crop = placement.crop;
   const position = (placement.x ?? 50) + '% ' + (placement.y ?? 50) + '%';
   const px = key => placement[key] ? placement[key] + 'px' : '';
-  image.src = url;
+  if (image.getAttribute('src') !== url) image.src = url;
   image.alt = placement.decorative ? '' : placement.alt || '';
   if (placement.intrinsic_width && placement.intrinsic_height) {
     image.width = placement.intrinsic_width;
@@ -77,6 +77,10 @@ function paintMediaImage(image, placement, url = mediaSource(placement.image_id)
 function paintMediaTarget(node, placement, kind, overlay) {
   const settings = validMediaPlacement(placement) ? placement : null;
   let layer = mediaTargets.get(node);
+  if (!layer && kind === 'logo' && node.hasAttribute('data-brand-slot')) {
+    layer = node.querySelector(':scope > [data-media-layer="logo"]');
+    if (layer) mediaTargets.set(node, layer);
+  }
   if (!settings) {
     if (layer) {
       layer.remove();
@@ -133,5 +137,6 @@ function paintFavicon(placement) {
     link.dataset.mediaFavicon = '';
     document.head.append(link);
   }
-  link.href = mediaSource(placement.image_id, 'thumbnail');
+  const url = mediaSource(placement.image_id, 'thumbnail');
+  if (link.getAttribute('href') !== url) link.href = url;
 }

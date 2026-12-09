@@ -524,7 +524,7 @@ registerStructureGroup('site.catalogo', [...document.querySelectorAll('[data-pre
 registerStructureGroup('servico-ia', [...ai.querySelectorAll('[data-preview-section^="service."]')],
   node => node.dataset.previewSection);
 render();
-request('cms/pages').then(data => {
+request('cms/pages', { cache: 'no-cache' }).then(data => {
   publishedPages = data;
   for (const [slug, { bindings }] of Object.entries(layouts)) {
     applyLayoutContent(bindings, data[slug]);

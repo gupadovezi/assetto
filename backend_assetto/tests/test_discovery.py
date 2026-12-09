@@ -1,4 +1,47 @@
-from tests.test_media import upload
+from tests.test_media import raster, upload
+
+
+def test_initial_html_contains_only_published_brand_and_honors_variants(client, admin_headers):
+    def image(width):
+        return upload(client, admin_headers, raster(size=(width, 60))).json()["id"]
+
+    default, header, custom_footer, icon, draft = (image(width) for width in range(100, 105))
+    theme = "/api/cms/admin/pages/site.identidade"
+    identity = {
+        "title": "Identidade visual",
+        "visual_only": True,
+        "appearance": {
+            "logo": {"media": {"image_id": default}},
+            "logo-header": {"media": {"image_id": header, "width": 130}},
+            "favicon": {"media": {"image_id": icon}},
+        },
+    }
+    assert client.put(theme, headers=admin_headers, json={**identity, "publish": True}).is_success
+    assert client.put(theme, headers=admin_headers, json={
+        **identity, "appearance": {"logo": {"media": {"image_id": draft}}},
+    }).is_success
+    assert client.put("/api/cms/admin/pages/rodape-site", headers=admin_headers, json={
+        "title": "Rodapé", "publish": True,
+        "appearance": {"image:shared.logo": {"media": {"image_id": custom_footer}}},
+    }).is_success
+    for route in ("/", "/solucoes", "/solucoes/sites", "/paginas/sobre", "/paginas/contato"):
+        response = client.get(route)
+        assert response.is_success
+        assert f'{header}?variant=display' in response.text
+        assert f'{custom_footer}?variant=display' in response.text
+        assert f'{icon}?variant=thumbnail' in response.text
+        assert 'data-brand-slot="header" data-media-active="logo"' in response.text
+        assert 'data-brand-slot="footer" data-media-active="logo"' in response.text
+        assert 'style="width:130px;' in response.text
+        assert draft not in response.text
+        assert response.headers["cache-control"] == "no-cache"
+    preview = client.get("/admin-preview?page=/")
+    assert header not in preview.text and icon not in preview.text
+    assert client.get(f"/api/cms/images/{draft}").status_code == 404
+    assert client.put(theme, headers=admin_headers, json={
+        **identity, "appearance": {"logo": {"media": {"image_id": default}}}, "publish": True,
+    }).is_success
+    assert f'{default}?variant=thumbnail' in client.get("/").text
 
 
 def test_withdraw_article_keeps_history_and_removes_public_route(client, admin_headers):

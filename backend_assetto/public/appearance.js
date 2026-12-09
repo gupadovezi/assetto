@@ -386,6 +386,7 @@ function registerCommercialStyle(channels, whatsapp, options) {
 const appearanceRoot = { element: document.documentElement, originals: new Map() };
 function applyAppearance(pages) {
   appearancePages = pages;
+  document.documentElement.removeAttribute('data-brand-pending');
   const body = pages['site.identidade']?.appearance?.body || {};
   const identity = pages['site.identidade']?.appearance;
   const favicon = identity?.favicon?.media || identity?.logo?.media;

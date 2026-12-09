@@ -19,6 +19,7 @@
 }
 [data-media-layer="background"]::after { background: var(--media-overlay); opacity: var(--media-overlay-opacity); }
 [data-media-active="image"] > [data-media-original], [data-media-active="logo"] > .brand-mark { display: none; }
+[data-brand-pending] [data-brand-slot] > .brand-mark { visibility: hidden; }
 [data-media-layer="image"] { margin: 0; max-width: 100%; }
 [data-media-layer="image"] img { display: block; }
 [data-media-layer="logo"] img { display: block; max-inline-size: min(150px, 30vw); max-block-size: 48px; }
