@@ -214,6 +214,7 @@ function renderNavigation() {
   link(content, 'inicio', 'page', 'Página inicial');
   link(content, 'site.catalogo', 'page');
   link(content, 'site.identidade', 'settings');
+  link(content, 'site.seo', 'settings', 'SEO');
   link(content, 'site.midia', 'page');
   subgroup(content, 'Páginas de serviços', 'service', solutionCatalog.map(item => 'servico-' + item.slug)
     .filter(key => Object.hasOwn(pageCatalog, key)));
@@ -371,6 +372,7 @@ function snapshotPage() {
     visual_content: pageVisual,
     appearance: pageAppearance,
     structure: pageStructure,
+    seo: pageSeo,
     visual_only: pageVisualOnly,
     ...(isHome ? { layout_enabled: !layout.hidden, semantic_content: semantic } : {}),
     blocks: [...blocks.children].map(block => ({
@@ -550,6 +552,7 @@ function openPage(route) {
   pageVisual = { ...draft.visual_content };
   pageAppearance = { ...draft.appearance };
   pageStructure = draft.structure || null;
+  renderPageSeo(route, draft.seo);
   pageVisualOnly = isCatalog || isIdentity || (draft.visual_only ?? Boolean(!entry && !localDraft &&
     Object.hasOwn(contentSchema?.visual || {}, route)));
   const hasHero = route === contentSchema?.page;
@@ -777,7 +780,7 @@ function showScreen() {
   const route = rawRoute || 'painel';
   const isPage = Object.hasOwn(pageCatalog, route) || Object.hasOwn(entries, route) ||
     route === 'nova-pagina' || route === 'site.catalogo' || route === 'site.identidade';
-  const showDashboard = !isPage && !['conta', 'site.configuracoes', 'site.canais', 'site.midia'].includes(route);
+  const showDashboard = !isPage && !['conta', 'site.configuracoes', 'site.canais', 'site.midia', 'site.seo'].includes(route);
   document.querySelector('#dashboard').hidden = !showDashboard;
   if (showDashboard) renderDashboard();
   document.querySelector('#account-panel').hidden = route !== 'conta';
@@ -791,6 +794,12 @@ function showScreen() {
   markActive();
   navigationToggle.setAttribute('aria-expanded', 'false');
   if (isPage || route === 'site.canais') openPage(route);
+  if (!isPage) seoPanel.hidden = true;
+  seoDirectory.hidden = route !== 'site.seo';
+  if (route === 'site.seo') {
+    title.textContent = 'Configurações de SEO';
+    renderSeoDirectory();
+  }
   document.querySelector('#media-screen').hidden = route !== 'site.midia';
   historyPanel.hidden = !isPage && !['site.canais', 'site.midia'].includes(route);
   historyPanel.open = false;
@@ -852,6 +861,11 @@ const commonArticleFields = [
   ['title', 'Título', 220, true],
   ['content_markdown', 'Conteúdo', 100000, true],
   ['cover_image_url', 'Endereço da imagem de capa', 500],
+  ['seo_title', 'Título SEO', 100], ['seo_description', 'Descrição SEO', 300],
+  ['seo_canonical', 'Caminho canônico', 200], ['seo_index', 'Indexação', 5],
+  ['seo_share_title', 'Título de compartilhamento', 100],
+  ['seo_share_description', 'Descrição de compartilhamento', 300],
+  ['seo_image_id', 'Imagem de compartilhamento', 32],
 ];
 const articleFields = {
   blog: [...commonArticleFields, ['excerpt', 'Resumo', 400, true], ['author_name', 'Autor', 120]],
@@ -899,19 +913,31 @@ async function loadCollection(kind, itemId, revision) {
     const allowed = articleFields[kind];
     for (const [name, caption, limit, required] of allowed) {
       const label = make('label', caption, form);
-      const input = make(limit > 220 && name !== 'cover_image_url' ? 'textarea' : 'input', '', label);
+      const input = make(name === 'seo_index' ? 'select' :
+        limit > 220 && name !== 'cover_image_url' ? 'textarea' : 'input', '', label);
+      if (name === 'seo_index') {
+        for (const [value, text] of [['', 'Usar padrão'], ['true', 'Permitir indexação'], ['false', 'Não indexar']]) {
+          make('option', text, input).value = value;
+        }
+      }
       input.name = name;
       input.maxLength = limit;
       input.required = Boolean(required);
       input.value = initial[name] || '';
       if (required) input.minLength = name === 'content_markdown' ? 1 : 2;
       if (input.tagName === 'TEXTAREA') input.rows = name === 'content_markdown' ? 9 : 3;
-      if (name === 'cover_image_url') {
-        mediaButton(form, 'Selecionar capa da biblioteca', () => chooseMedia(item => {
+      if (['cover_image_url', 'seo_image_id'].includes(name)) {
+        if (name === 'seo_image_id') input.readOnly = true;
+        mediaButton(form, name === 'seo_image_id' ? 'Selecionar imagem de compartilhamento' :
+          'Selecionar capa da biblioteca', () => chooseMedia(item => {
           if (!input.isConnected) return;
-          input.value = '/api/cms/images/' + item.id;
+          input.value = name === 'seo_image_id' ? item.id : '/api/cms/images/' + item.id;
           input.dispatchEvent(new Event('input', { bubbles: true }));
         }));
+        if (name === 'seo_image_id') mediaButton(form, 'Remover imagem de compartilhamento', () => {
+          input.value = '';
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
       }
       if (name === 'slug') {
         input.pattern = '[a-z0-9]+(?:\\x2D[a-z0-9]+)*';
@@ -938,6 +964,7 @@ async function loadCollection(kind, itemId, revision) {
     const headers = () => ({ 'X-CMS-Revision': baseRevision && baseRevision !== historyData.state.revision
       ? baseRevision : articleRevision });
     const snapshot = () => Object.fromEntries(allowed.map(([name]) => [name, form.elements[name].value]));
+    mediaButton(actions, 'Pré-visualizar conteúdo', () => previewArticle(kind, snapshot()));
     const saver = autosave(localKey, status, async fields => {
       const { _state } = await adminRequest(endpoint, 'PUT', { fields }, 'application/json', headers());
       articleRevision = _state.revision;

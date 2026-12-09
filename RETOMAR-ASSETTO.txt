@@ -184,3 +184,10 @@ Etapas 5.4 e 6 — Estrutura, publicação e histórico
 - Estrutura integrada aos renderizadores existentes. As áreas indispensáveis permanecem protegidas e ocultação preserva conteúdo, aparência e mídia. A revisão antes de publicar e a consulta de versões usam o mesmo CMS.
 - O histórico guarda até 20 registros por entidade, em chaves reservadas do JSON existente. A revisão otimista é verificada sob a trava de transação do Postgres. Retenção protege mídias referenciadas e restaurar grava somente o rascunho.
 - Próxima entrega: Etapa 7, evolução dos canais de comunicação. Usar o checklist atualizado em docs/ADMIN_ACCEPTANCE_CHECKLIST.md para validação manual consolidada.
+
+Complementação administrativa — comunicação, Blog, Cases, SEO e marca
+
+- Reversão: 16f6662a24264e86184b783ace3e0256d5ada815, deployment dpl_EFg7Tgjg9jZTD8ZiB3HuZFHWrAfu.
+- Formulários opcionais com configuração publicada e limites de abuso. Blog e Cases têm prévia individual e histórica. SEO compartilhado e por página produz metadados no HTML, sitemap e robots.
+- Marca administrativa e de login disponível na Identidade visual. A equipe ainda precisa entregar os arquivos oficiais.
+- Os cinco erros de tipagem dos testes foram corrigidos. Próxima etapa: validação consolidada e auditoria final, incluindo convites, recuperação, e-mail, RLS e grants, e PostgreSQL descartável.

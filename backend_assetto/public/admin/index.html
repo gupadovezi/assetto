@@ -7,28 +7,29 @@
   <meta name="assetto-api" content="">
   <title>Administração | ASSETTO</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/admin/admin.css?v=536">
+  <link rel="stylesheet" href="/admin/admin.css?v=537">
   <script src="/content.js?v=531" defer></script>
   <script src="/admin/admin.js?v=51" defer></script>
   <script src="/contact-dialog.js?v=5211" defer></script>
-  <script src="/admin/page-sections.js?v=536" defer></script>
-  <script src="/admin/preview.js?v=536" defer></script>
-  <script src="/admin/channels.js?v=536" defer></script>
-  <script src="/admin/cms.js?v=536" defer></script>
-  <script src="/appearance-icons.js?v=536" defer></script>
-  <script src="/media.js?v=536" defer></script>
-  <script src="/appearance.js?v=536" defer></script>
-  <script src="/admin/color-picker.js?v=536" defer></script>
-  <script src="/admin/appearance-editor.js?v=536" defer></script>
-  <script src="/admin/media-library.js?v=536" defer></script>
-  <script src="/admin/media-editor.js?v=536" defer></script>
-  <script src="/admin/visual-editor.js?v=536" defer></script>
-  <script src="/admin/version-history.js?v=536" defer></script>
+  <script src="/admin/page-sections.js?v=537" defer></script>
+  <script src="/admin/preview.js?v=537" defer></script>
+  <script src="/admin/channels.js?v=537" defer></script>
+  <script src="/admin/cms.js?v=537" defer></script>
+  <script src="/appearance-icons.js?v=537" defer></script>
+  <script src="/media.js?v=537" defer></script>
+  <script src="/appearance.js?v=537" defer></script>
+  <script src="/admin/color-picker.js?v=537" defer></script>
+  <script src="/admin/appearance-editor.js?v=537" defer></script>
+  <script src="/admin/media-library.js?v=537" defer></script>
+  <script src="/admin/media-editor.js?v=537" defer></script>
+  <script src="/admin/visual-editor.js?v=537" defer></script>
+  <script src="/admin/version-history.js?v=537" defer></script>
+  <script src="/admin/seo.js?v=537" defer></script>
 </head>
 <body>
   <main>
     <div id="auth-panel" class="auth-panel">
-      <p class="brand">ASSETTO</p>
+      <p class="brand" data-admin-brand="login">ASSETTO</p>
       <h1>Painel administrativo</h1>
       <form id="admin-login">
         <label>E-mail <input name="email" type="email" autocomplete="username" required></label>
@@ -47,7 +48,7 @@
     </div>
     <div id="admin-workspace" hidden>
       <header class="admin-header">
-        <a class="brand" href="#painel">ASSETTO <span>Administração</span></a>
+        <a class="brand" href="#painel" data-admin-brand="admin">ASSETTO <span>Administração</span></a>
         <div class="header-actions">
           <a id="header-account" href="#conta">Minha conta</a>
           <a class="site-link" href="/" target="_blank" rel="noopener">Abrir site ↗</a>
@@ -61,6 +62,15 @@
         <div class="admin-content">
           <h1 id="screen-title" tabindex="-1"></h1>
           <p id="workspace-status" role="status"></p>
+          <section id="seo-directory" class="surface" hidden>
+            <h2>Metadados por página</h2>
+            <div id="seo-targets"></div>
+          </section>
+          <details id="seo-editor" class="surface" hidden>
+            <summary>Configurações de SEO</summary>
+            <p>Os metadados entram em vigor com a publicação da página.</p>
+            <div id="seo-fields"></div>
+          </details>
           <details id="version-history" class="surface" hidden>
             <summary>Histórico de versões</summary>
             <button id="history-refresh" type="button" class="secondary">Atualizar histórico</button>

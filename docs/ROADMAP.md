@@ -18,12 +18,12 @@
 | 5.4 · Estrutura | Implementada | Ordem e visibilidade de seções compatíveis e de blocos gerenciados, com prévia privada. |
 | 6 · Histórico | Implementada | Revisão de publicação, histórico privado, comparação, restauração, auditoria e controle otimista. |
 | 8 · Biblioteca de mídia | Implementada e validada | Grade e lista, upload, organização, deduplicação, miniaturas, privacidade, referências e remoção segura. |
-| 7 · Canais de comunicação | Próxima etapa | Evoluir canais, destinos e mensagens sobre o fluxo versionado existente. |
-| Blog, Cases e SEO | Pendente | As capas podem usar a biblioteca. Evolução das telas e metadados de SEO seguem no escopo anterior. |
-| 9 · Validação final | Pendente | Confirmar RLS e grants, executar testes em PostgreSQL descartável e auditar autenticação e CI. |
+| 7 · Canais de comunicação | Implementada | Contato e agendamento versionados e proteção contra abuso. |
+| Blog, Cases e SEO | Implementada | Prévia individual e histórica, metadados, sitemap e robots. |
+| 9 · Validação final | Próxima etapa | Validar autenticação, RLS, grants, entrega de e-mail e PostgreSQL descartável. |
 | 10 · Evolução das páginas internas | Pendente | Evolução visual e de conteúdo após revisão da homepage e das interações. |
 
-Pendências técnicas: cinco erros de tipagem em arquivos de teste em `mypy .`, revisão de RLS e grants, testes com PostgreSQL descartável, configuração de `SUPABASE_SECRET_KEY` para convites, recuperação de senha, SMTP, auditoria completa de acessibilidade, Core Web Vitals, número comercial definitivo e Instagram institucional. O login real confirmado pela equipe não substitui a auditoria. A CI mantém `mypy app`.
+Pendências técnicas incluem a revisão de RLS e grants, PostgreSQL descartável, provisionamento da chave de convites, validação de recuperação de senha e SMTP, acessibilidade e desempenho. Os erros de tipagem dos testes foram corrigidos. A nova marca aguarda os arquivos oficiais.
 
 ## Requisitos aprovados para as próximas subetapas
 

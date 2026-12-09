@@ -115,3 +115,13 @@ O rascunho altera ordem e visibilidade pelo canal privado da prévia. Publicar r
 O histórico privado guarda até 20 registros por entidade em chaves reservadas de managed_pages, com data, operação, responsável e snapshot por referência. A restauração cria um rascunho novo. A retenção também conta restaurações, retiradas e salvaguardas de rascunho, portanto versões antigas saem da janela após novas operações. Referências históricas bloqueiam a exclusão de imagens enquanto forem restauráveis. A exclusão de mídia sem referências registra o ID, a operação e o responsável sem guardar o binário.
 
 Páginas, identidade, canais e publicações de Blog e Cases feitas pelo editor têm registros próprios. A prévia histórica renderiza páginas e configurações compartilhadas compatíveis, inclusive Canais. O detalhe histórico de um artigo pode ser comparado e restaurado no editor da coleção. O histórico começa nas operações registradas por esta etapa, com a publicação anterior preservada na primeira substituição quando disponível.
+
+### Comunicação, conteúdo editorial, SEO e marca
+
+Contato e Agendamento têm disponibilidades independentes, instruções e mensagens editáveis em Canais de atendimento. A agenda HTTPS é opcional. O destinatário interno fica fora da API pública e da prévia. Notificações dependem do Resend configurado. A validação de campos, o campo-armadilha e os limites compartilhados de 4 por e-mail, 12 por endereço de conexão e 120 no total por dez minutos protegem os formulários.
+
+Blog e Cases oferecem prévia individual do rascunho e de versões históricas no iframe isolado. Capas internas de rascunho passam pelo painel autenticado. Os links legados continuam válidos. Os endereços diretos de artigos e cases só funcionam quando publicados. Blog e newsletter continuam fora da navegação pública.
+
+Site e conteúdo → SEO reúne metadados globais e por página ou artigo. Título, descrição, canônico local, indexação, Open Graph, Twitter Cards e imagem social usam rascunho, histórico e publicação. O servidor injeta os metadados publicados no HTML e oferece sitemap.xml e robots.txt. Os slugs existentes permanecem reservados.
+
+Com os arquivos oficiais, abra Identidade visual → Editar e selecione Logotipo principal, variantes do cabeçalho e rodapé, Favicon, Marca do painel e Marca da tela de login. Use uma versão horizontal com margens equilibradas e escolha a arte social na área SEO. Os arquivos oficiais ainda estão pendentes.

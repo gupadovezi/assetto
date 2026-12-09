@@ -16,6 +16,16 @@ let previewTimeout;
 let previewHandshake;
 let previewWidth = 1440;
 let previewInert = [];
+let articlePreview = null;
+
+function previewArticle(kind, fields, historical = false) {
+  const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fields.slug || '') ? fields.slug : 'rascunho';
+  articlePreview = { kind, fields: { ...fields, slug, title: fields.title || 'Rascunho' }, historical };
+  setVisualInteraction(false);
+  previewVersion.value = 'draft';
+  refreshPreview();
+  previewPanel.scrollIntoView({ block: 'start' });
+}
 
 function pathForPreview(route) {
   if (['inicio', 'cabecalho-site', 'rodape-site', 'site.canais', 'site.identidade'].includes(route)) return '/';
@@ -102,7 +112,8 @@ async function refreshPreview() {
   resetPreviewFrame();
   if (!previewPath) return;
   const route = previewRoute;
-  const path = previewPath;
+  const article = previewVersion.value === 'draft' && articlePreview?.kind === route ? articlePreview : null;
+  const path = article ? '/#' + route + '/' + article.fields.slug : previewPath;
   const usingDraft = previewVersion.value === 'draft';
   const versionName = usingDraft ? 'Rascunho' : 'Publicado';
   previewStatus.textContent = 'Carregando ' + versionName.toLowerCase() + '…';
@@ -114,12 +125,13 @@ async function refreshPreview() {
     if (revision !== previewRevision) return;
     const historical = usingDraft && historicalPage?.route === route;
     const draft = usingDraft && (historical ? (route === 'site.canais' ? null : historicalPage.snapshot) : previewDraftFor(route));
-    const collectionKey = ['blog', 'cases'].includes(route) ? route : null;
+    const collectionKey = !article && ['blog', 'cases'].includes(route) ? route : null;
     const channels = usingDraft && channelDraftForPreview(
       historical && route === 'site.canais' ? historicalPage.snapshot : undefined);
     const theme = usingDraft && route !== 'site.identidade'
       ? readLocal('page:site.identidade') || entries['site.identidade']?.draft : null;
-    const privateIds = [...new Set([...referencedMedia(draft), ...referencedMedia(theme)])];
+    const coverId = article?.fields.cover_image_url?.match(/^\/api\/cms\/images\/([a-f0-9]{32})$/)?.[1];
+    const privateIds = [...new Set([...referencedMedia(draft), ...referencedMedia(theme), ...coverId ? [coverId] : []])];
     const [pages, site, images, collection] = await Promise.all([
       readPreviewSource('cms/pages'),
       readPreviewSource('site'),
@@ -142,8 +154,10 @@ async function refreshPreview() {
     frame.title = 'Pré-visualização do site · ' + versionName;
     frame.setAttribute('sandbox', 'allow-scripts');
     frame.referrerPolicy = 'no-referrer';
-    const data = { type: 'content', path, scope: route, allowEdit: usingDraft && !historical, pages, site, images: images.filter(Boolean), collection };
-    const message = historical ? 'Versão histórica · somente visualização' : usingDraft && !draft && !channels
+    const data = { type: 'content', path, scope: route, allowEdit: usingDraft && !historical && !article,
+      pages, site, images: images.filter(Boolean), collection, article: article?.fields || null };
+    const message = historical || article?.historical ? 'Versão histórica · somente visualização' :
+      article ? 'Prévia individual · rascunho' : usingDraft && !draft && !channels
       ? 'Sem rascunho nesta página. Exibindo a versão publicada.' : versionName;
     previewFrame = frame;
     function teardown() {
@@ -203,6 +217,7 @@ async function refreshPreview() {
 }
 
 function openPagePreview(route) {
+  articlePreview = null;
   historicalPage = null;
   previewRoute = route;
   previewPath = pathForPreview(route);

@@ -1,15 +1,20 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "fastapi",
+  "headers": [
+    { "source": "/admin", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/admin/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/api/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+  ],
   "functions": {
     "app/server.py": {
       "includeFiles": "public/{index.html,service-pages.js,service-copy.js,service-demos.js,service-illustrations.js}"
     }
   },
   "rewrites": [
-    { "source": "/", "destination": "/index.html" },
-    { "source": "/solucoes", "destination": "/index.html" },
-    { "source": "/solucoes/:slug(sites|sistemas|aplicativos|ia|automacao|integracoes|dados|cloud|consultoria)", "destination": "/index.html" },
+    { "source": "/", "destination": "/public-render/home" },
+    { "source": "/solucoes", "destination": "/public-render/catalog" },
+    { "source": "/solucoes/:slug(sites|sistemas|aplicativos|ia|automacao|integracoes|dados|cloud|consultoria)", "destination": "/public-render/service/:slug" },
     { "source": "/admin", "destination": "/admin/index.html" }
   ]
 }

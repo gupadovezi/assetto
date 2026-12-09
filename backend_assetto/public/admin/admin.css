@@ -336,3 +336,4 @@ dialog::backdrop { background: #0c182cc9; }
 #publish-review::backdrop { background: #0b1524bb; }
 #section-inventory [draggable="true"] { cursor: grab; }
 #section-inventory button + button { margin-inline-start: .35rem; }
+.admin-brand-image { width: auto; height: auto; max-width: min(11rem, 55vw); max-height: 3rem; object-fit: contain; vertical-align: middle; }

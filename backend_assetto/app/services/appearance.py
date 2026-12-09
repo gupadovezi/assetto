@@ -130,6 +130,7 @@ PROPERTIES = {
 GLOBAL_TYPES = {
     "body": "body", "heading": "heading", "button": "button", "card": "card",
     "logo": "image", "logo-header": "image", "logo-footer": "image", "favicon": "image",
+    "logo-admin": "image", "logo-login": "image",
 }
 TARGET = re.compile(
     r"(text|heading|button|card|section|page|effect|icon|image):([a-z0-9.-]{1,120})"

@@ -76,6 +76,8 @@ def lock_media(db: Session) -> None:
 
 
 def image_references(content: dict) -> Iterator[tuple[str, str]]:
+    if image_id := (content.get("seo") or {}).get("image_id"):
+        yield image_id, "imagem de compartilhamento"
     for index, block in enumerate(content.get("blocks") or [], 1):
         if image_id := block.get("image_id"):
             yield image_id, f"bloco {index}"
@@ -83,6 +85,9 @@ def image_references(content: dict) -> Iterator[tuple[str, str]]:
         if style.get("media"):
             yield style["media"]["image_id"], key
     fields = content.get("fields") or content
+    article_image = fields.get("seo_image_id")
+    if isinstance(article_image, str) and re.fullmatch(r"[a-f0-9]{32}", article_image):
+        yield article_image, "imagem de compartilhamento"
     match = re.fullmatch(
         r"\s*/api/cms/images/([a-f0-9]{32})(?:\?[^#]*)?\s*", fields.get("cover_image_url") or ""
     )

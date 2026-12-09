@@ -21,3 +21,5 @@
 - Antes de publicar, confira o commit ativo e o deployment de reversão. Depois, confira o SHA associado ao domínio oficial e faça testes de leitura.
 
 Consulte [contexto do projeto](docs/PROJECT_CONTEXT.md), [marca e copy](docs/BRAND_AND_COPY.md) e [roadmap](docs/ROADMAP.md). Atualize o resumo de retomada ao final de cada etapa.
+
+- Use somente metadados publicados no HTML, no sitemap e nas imagens sociais. Preserve os slugs existentes. Atualize a marca com os arquivos oficiais na Identidade visual.

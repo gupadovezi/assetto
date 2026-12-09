@@ -20,13 +20,24 @@ const channelGroups = [
     ['form_label', 'Texto da chamada', 'text', 80],
     ['form_destination', 'Destino da chamada', 'select'],
     ['form_recipient', 'Destinatário da notificação', 'email', 254, true],
+    ['form_instructions', 'Instruções', 'textarea', 400, true],
+    ['form_success', 'Mensagem de confirmação', 'text', 220, true],
+    ['form_error', 'Mensagem de erro', 'text', 220, true],
+  ]],
+  ['Agendamento', 'page', 'O formulário registra a solicitação. A agenda HTTPS é opcional.', [
+    ['booking_enabled', 'Agendamento disponível', 'checkbox'],
+    ['booking_url', 'Endereço HTTPS da agenda', 'url', 500, true],
+    ['booking_recipient', 'Destinatário das notificações de agenda', 'email', 254, true],
+    ['booking_instructions', 'Instruções de agendamento', 'textarea', 400, true],
+    ['booking_success', 'Mensagem de confirmação', 'text', 220, true],
+    ['booking_error', 'Mensagem de erro', 'text', 220, true],
   ]],
 ];
 let channelState;
 
 function channelDraftForPreview(snapshot = channelState?.draft) {
   if (!snapshot) return null;
-  const { form_recipient: _recipient, ...publicDraft } = snapshot;
+  const { form_recipient: _recipient, booking_recipient: _bookingRecipient, ...publicDraft } = snapshot;
   return publicDraft;
 }
 
@@ -42,6 +53,7 @@ function channelSnapshot() {
     .map(({ slug }) => [slug, contactForm.elements['service-message-' + slug].value.trim()])
     .filter(([, text]) => text));
   values.form_recipient ||= null;
+  values.booking_recipient ||= null;
   return values;
 }
 
@@ -167,6 +179,7 @@ async function setupChannels() {
     try {
       if (publish && !await reviewPublication('settings:commercial', {
         ...settings, form_recipient: settings.form_recipient ? '•••' : '',
+        booking_recipient: settings.booking_recipient ? '•••' : '',
       })) return;
       const revision = (readLocal('channels') && readLocal('channels:revision')) || channelState.state?.revision || 'new';
       syncChannelForm(await adminRequest('site/admin/channels', 'PUT', { settings, publish },

@@ -2,6 +2,7 @@
 
 import re
 from typing import Annotated, Literal
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 from sqlalchemy.orm import Session
@@ -13,8 +14,15 @@ from app.models.site_content import SiteContentRecord
 COMMERCIAL_KEY = "settings:commercial"
 DEFAULT_MESSAGE = "Olá! Conheci a ASSETTO pelo site e gostaria de conversar sobre {servico}."
 Service = Literal[
-    "sites", "sistemas", "aplicativos", "ia", "automacao",
-    "integracoes", "dados", "cloud", "consultoria",
+    "sites",
+    "sistemas",
+    "aplicativos",
+    "ia",
+    "automacao",
+    "integracoes",
+    "dados",
+    "cloud",
+    "consultoria",
 ]
 Message = Annotated[str, Field(min_length=1, max_length=500)]
 
@@ -37,6 +45,35 @@ class CommercialChannels(BaseModel):
     form_label: str = Field(default="Formulário de contato", min_length=1, max_length=80)
     form_destination: Literal["/#contato", "/#agendar"] = "/#contato"
     form_recipient: EmailStr | None = None
+    form_instructions: str = Field(default="", max_length=400)
+    form_success: str = Field(
+        default="Solicitação recebida. Vamos retornar por e-mail.", max_length=220
+    )
+    form_error: str = Field(default="Não foi possível enviar. Tente novamente.", max_length=220)
+    booking_enabled: bool = True
+    booking_instructions: str = Field(default="", max_length=400)
+    booking_success: str = Field(
+        default="Solicitação recebida. Vamos retornar por e-mail.", max_length=220
+    )
+    booking_error: str = Field(default="Não foi possível enviar. Tente novamente.", max_length=220)
+    booking_recipient: EmailStr | None = None
+    booking_url: str = Field(default="", max_length=500)
+
+    @field_validator("booking_url")
+    @classmethod
+    def safe_booking_url(cls, value: str) -> str:
+        if value:
+            parsed = urlsplit(value)
+            if (
+                parsed.scheme != "https"
+                or not parsed.hostname
+                or "." not in parsed.hostname
+                or parsed.username
+                or parsed.password
+                or re.search(r"[\s\\]", value)
+            ):
+                raise ValueError("Informe um endereço HTTPS válido para a agenda.")
+        return value
 
     @field_validator("whatsapp_country", "whatsapp_area", "whatsapp_number")
     @classmethod
@@ -54,7 +91,14 @@ class CommercialChannels(BaseModel):
         ):
             raise ValueError("Use a URL HTTPS do perfil em instagram.com.")
         if value.rstrip("/").rsplit("/", 1)[-1].lower() in {
-            "accounts", "direct", "explore", "p", "reel", "reels", "stories", "tv",
+            "accounts",
+            "direct",
+            "explore",
+            "p",
+            "reel",
+            "reels",
+            "stories",
+            "tv",
         }:
             raise ValueError("Informe a URL de um perfil institucional.")
         return value
@@ -69,13 +113,14 @@ class CommercialChannels(BaseModel):
         ):
             raise ValueError("Confira o código do país, o DDD e o número de WhatsApp.")
         if self.whatsapp_country == "55" and not re.fullmatch(
-            r"[1-9][1-9](?:[2-5][0-9]{7}|9[0-9]{8})", self.whatsapp_area + self.whatsapp_number,
+            r"[1-9][1-9](?:[2-5][0-9]{7}|9[0-9]{8})",
+            self.whatsapp_area + self.whatsapp_number,
         ):
             raise ValueError("Informe um DDD e um número brasileiro válidos.")
         return self
 
     def for_public(self) -> dict:
-        return self.model_dump(exclude={"form_recipient"})
+        return self.model_dump(exclude={"form_recipient", "booking_recipient"})
 
 
 def default_channels(db: Session) -> CommercialChannels:
@@ -86,7 +131,8 @@ def default_channels(db: Session) -> CommercialChannels:
     number: dict[str, str] = {}
     if re.fullmatch(r"[1-9][1-9](?:[2-5][0-9]{7}|9[0-9]{8})", national):
         number = {
-            "whatsapp_country": "55", "whatsapp_area": national[:2],
+            "whatsapp_country": "55",
+            "whatsapp_area": national[:2],
             "whatsapp_number": national[2:],
         }
     elif phone.startswith("+") and re.fullmatch(r"[1-9][0-9]{7,14}", digits):
@@ -95,8 +141,9 @@ def default_channels(db: Session) -> CommercialChannels:
         if explicit and explicit[1] != "55" and len(digits) - len(explicit[1] + explicit[2]) >= 4:
             offset, area = len(explicit[1]), len(explicit[2])
         number = {
-            "whatsapp_country": digits[:offset], "whatsapp_area": digits[offset:offset + area],
-            "whatsapp_number": digits[offset + area:],
+            "whatsapp_country": digits[:offset],
+            "whatsapp_area": digits[offset : offset + area],
+            "whatsapp_number": digits[offset + area :],
         }
     values = {
         "email": old.email if old else "contato@assetto.com.br",

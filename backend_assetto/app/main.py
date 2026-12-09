@@ -17,6 +17,7 @@ from app.routers import (
     cases,
     cms,
     contact,
+    discovery,
     health,
     media,
     newsletter,
@@ -80,12 +81,13 @@ app.include_router(admin_auth.router)
 backend_root = Path(__file__).resolve().parents[1]
 frontend = backend_root / "public"
 if (frontend / "index.html").is_file():
+    app.include_router(discovery.router)
     @app.get("/admin-preview", include_in_schema=False)
     def preview_shell() -> HTMLResponse:
         source = (frontend / "index.html").read_bytes().decode("utf-8")
         source = source.replace(
             '<script src="/api.js?v=521" defer>',
-            '<script src="/preview-frame.js?v=536" defer></script>'
+            '<script src="/preview-frame.js?v=537" defer></script>'
             '<script src="/api.js?v=521" defer>',
             1,
         )
@@ -112,18 +114,5 @@ if (frontend / "index.html").is_file():
             "Access-Control-Allow-Origin": "*",
             "X-Content-Type-Options": "nosniff",
         })
-
-    @app.get("/solucoes", include_in_schema=False)
-    def solutions_page() -> FileResponse:
-        return FileResponse(frontend / "index.html")
-
-    @app.get("/solucoes/{slug}", include_in_schema=False)
-    def service_page(slug: str) -> FileResponse:
-        if slug not in {
-            "sites", "sistemas", "aplicativos", "ia", "automacao",
-            "integracoes", "dados", "cloud", "consultoria",
-        }:
-            raise HTTPException(status_code=404, detail="Serviço indisponível.")
-        return solutions_page()
 
     app.mount("/", StaticFiles(directory=frontend, html=True), name="frontend")

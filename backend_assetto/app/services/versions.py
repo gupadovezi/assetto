@@ -90,7 +90,7 @@ def compare(before: Any, after: Any, path: str = "") -> list[dict]:
     if isinstance(before, dict) and isinstance(after, dict):
         changes = []
         for key in sorted(before.keys() | after.keys()):
-            if key == "form_recipient":
+            if key in {"form_recipient", "booking_recipient"}:
                 if before.get(key) != after.get(key):
                     changes.append(
                         {"field": "Destinatário interno", "before": "•••", "after": "•••"}

@@ -1,11 +1,13 @@
 from io import BytesIO
+from pathlib import Path
+from typing import Any
 
 import pytest
 from PIL import Image
 
 
 def test_manage_page_and_image(client, admin_headers):
-    payload = {"title": "Nova página", "blocks": [{"text": "Primeira versão"}]}
+    payload: dict[str, Any] = {"title": "Nova página", "blocks": [{"text": "Primeira versão"}]}
     assert client.put("/api/cms/admin/pages/nova-pagina", json=payload).status_code == 401
     assert client.put(
         "/api/cms/admin/pages/nova-pagina", json=payload, headers=admin_headers
@@ -63,8 +65,9 @@ def test_preview_shell_contains_no_private_content(client, admin_headers):
     assert "connect-src 'none'" in policy
     assert "form-action 'none'" in policy
     assert "frame-ancestors 'self'" in policy
-    public = client.get("/").text
-    tag = '<script src="/preview-frame.js?v=536" defer></script>'
+    path = Path(__file__).resolve().parents[1] / "public/index.html"
+    public = path.read_bytes().decode("utf-8")
+    tag = '<script src="/preview-frame.js?v=537" defer></script>'
     entry = '<script src="/api.js?v=521"'
     assert shell.text == public.replace(entry, tag + entry, 1)
     assert "private-preview-test" not in shell.text

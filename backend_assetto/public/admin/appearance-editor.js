@@ -110,7 +110,8 @@ function editStyle(property, value, coalesce = true, group = property) {
 
 function restoreTheme(values) {
   pageAppearance = values;
-  for (const key of ['body', 'heading', 'button', 'card', 'logo', 'logo-header', 'logo-footer', 'favicon']) sendStyle(key, values[key] || {});
+  for (const key of ['body', 'heading', 'button', 'card', 'logo', 'logo-header', 'logo-footer',
+    'favicon', 'logo-admin', 'logo-login']) sendStyle(key, values[key] || {});
   stagePage(true);
 }
 
@@ -135,7 +136,10 @@ function acceptAppearanceSelection(target, hasContent) {
 function openIdentityInspector() {
   identityControls.replaceChildren();
   const select = make('select', '', make('label', 'Padrões compartilhados', identityControls));
-  for (const [value, label] of [['body', 'Site e paleta'], ['heading', 'Títulos'], ['button', 'Botões'], ['card', 'Cards'], ['logo', 'Logotipo principal'], ['logo-header', 'Logotipo do cabeçalho'], ['logo-footer', 'Logotipo do rodapé'], ['favicon', 'Favicon']]) {
+  for (const [value, label] of [['body', 'Site e paleta'], ['heading', 'Títulos'], ['button', 'Botões'],
+    ['card', 'Cards'], ['logo', 'Logotipo principal'], ['logo-header', 'Logotipo do cabeçalho'],
+    ['logo-footer', 'Logotipo do rodapé'], ['favicon', 'Favicon'], ['logo-admin', 'Marca do painel'],
+    ['logo-login', 'Marca da tela de login']]) {
     make('option', label, select).value = value;
   }
   const reset = make('button', 'Restaurar identidade original', identityControls);
@@ -154,7 +158,8 @@ function openIdentityInspector() {
   const show = () => {
     identityGroup = select.value;
     inspectorTarget = {
-      key: identityGroup, role: ['logo', 'logo-header', 'logo-footer', 'favicon'].includes(identityGroup) ? 'image' : identityGroup, defaults: identityDefaults,
+      key: identityGroup, role: identityGroup.startsWith('logo') || identityGroup === 'favicon'
+        ? 'image' : identityGroup, defaults: identityDefaults,
       inherited: {}, icon: ['card', 'button'].includes(identityGroup), motion: identityGroup === 'card',
     };
     visualNote.textContent = 'Escopo global · elementos que herdam estes padrões.';

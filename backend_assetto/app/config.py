@@ -35,6 +35,7 @@ class Settings(BaseSettings):
 
     booking_scheduling_link: str = ""
     public_instagram_url: str = ""
+    public_site_url: str = "https://assetto-three.vercel.app"
 
     @property
     def development_admin_auth_enabled(self) -> bool:

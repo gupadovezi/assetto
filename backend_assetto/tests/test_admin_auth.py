@@ -45,11 +45,11 @@ def test_supabase_roles_still_have_admin_access(client, monkeypatch, role):
 def test_no_default_or_placeholder_development_key(monkeypatch, key):
     monkeypatch.delenv("ENVIRONMENT", raising=False)
     monkeypatch.delenv("ADMIN_API_KEY", raising=False)
-    settings = Settings(_env_file=None)
+    settings = Settings(_env_file=None)  # type: ignore[call-arg]
     assert settings.environment == "production"
     assert settings.admin_api_key == ""
     assert not Settings(
-        _env_file=None, environment="development", admin_api_key=key
+        _env_file=None, environment="development", admin_api_key=key  # type: ignore[call-arg]
     ).development_admin_auth_enabled
 
 

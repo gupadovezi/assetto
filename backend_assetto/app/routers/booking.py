@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -8,21 +8,26 @@ from app.schemas.booking import BookingRequestCreate, BookingRequestOut, Booking
 from app.services.booking import get_scheduling_link
 from app.services.commercial import published_channels
 from app.services.email import send_notification_email
+from app.services.form_limits import limit_submission
 
 router = APIRouter(prefix="/api/booking", tags=["booking"])
 
 
 @router.post("", response_model=BookingRequestResponse, status_code=status.HTTP_201_CREATED)
 def create_booking_request(
-    payload: BookingRequestCreate, db: Session = Depends(get_db)
+    payload: BookingRequestCreate, request: Request, db: Session = Depends(get_db)
 ) -> BookingRequestResponse:
-    booking = BookingRequest(**payload.model_dump())
+    channels = published_channels(db)
+    if not channels.booking_enabled:
+        raise HTTPException(403, "Agendamento indisponível.")
+    limit_submission(db, request, payload.email, payload.website)
+    booking = BookingRequest(**payload.model_dump(exclude={"website"}))
     db.add(booking)
     db.commit()
     db.refresh(booking)
 
     notified = send_notification_email(
-        recipient=published_channels(db).form_recipient,
+        recipient=channels.booking_recipient or channels.form_recipient,
         subject=f"Nova solicitação de conversa: {booking.name}",
         body=(
             f"Nome: {booking.name}\n"
@@ -40,7 +45,7 @@ def create_booking_request(
 
     return BookingRequestResponse(
         booking=BookingRequestOut.model_validate(booking),
-        scheduling_link=get_scheduling_link(),
+        scheduling_link=channels.booking_url or get_scheduling_link(),
     )
 
 

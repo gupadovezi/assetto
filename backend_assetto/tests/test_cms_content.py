@@ -94,8 +94,8 @@ def test_unpublished_home_is_absent_and_layout_choice_preserves_legacy(client, a
     payload = {"title": "Início", "layout_text": {PRIMARY_ALIAS: "Inédito"}}
     assert client.put(endpoint, json=payload, headers=admin_headers).status_code == 200
     assert client.get("/api/cms/pages").json() == {}
-    payload = {"title": "Início", "layout_enabled": False, "publish": True}
-    assert client.put(endpoint, json=payload, headers=admin_headers).status_code == 200
+    published_payload = {"title": "Início", "layout_enabled": False, "publish": True}
+    assert client.put(endpoint, json=published_payload, headers=admin_headers).status_code == 200
     public = client.get("/api/cms/pages").json()["inicio"]
     assert public["layout_enabled"] is False
     assert public["layout_text"][PRIMARY_ALIAS] == "Inédito"

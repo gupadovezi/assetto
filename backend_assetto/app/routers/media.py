@@ -60,19 +60,30 @@ def used_images(db: Session, *, public_only: bool = False) -> dict[str, list[dic
             if not public_only:
                 for version in (row[2] or {}).get("versions", []):
                     for image_id, target in image_references(version["snapshot"]):
-                        uses[image_id].append({
-                            "page": row[2]["scope"], "target": target, "version": "history",
-                        })
+                        uses[image_id].append(
+                            {
+                                "page": row[2]["scope"],
+                                "target": target,
+                                "version": "history",
+                            }
+                        )
             continue
         for version, record in zip(("published", "draft"), row[1:], strict=False):
             for image_id, target in image_references(record or {}):
                 uses[image_id].append({"page": row[0], "target": target, "version": version})
     for model, kind in ((BlogPost, "blog"), (CaseStudy, "cases")):
-        query = select(model.slug, model.cover_image_url, model.published)
+        query = select(model.id, model.slug, model.cover_image_url, model.published)
         if public_only:
             query = query.where(model.published.is_(True))
-        for slug, cover, published in db.execute(query.where(model.cover_image_url.is_not(None))):
-            for image_id, target in image_references({"cover_image_url": cover}):
+        for item_id, slug, cover, published in db.execute(query):
+            refs = {"cover_image_url": cover}
+            if public_only:
+                article = db.get(ManagedPage, f"article:{kind}:{item_id.hex}")
+                if article and article.published:
+                    refs["seo_image_id"] = (article.published.get("fields") or {}).get(
+                        "seo_image_id"
+                    )
+            for image_id, target in image_references(refs):
                 uses[image_id].append(
                     {
                         "page": f"{kind}/{slug}",
@@ -205,7 +216,9 @@ def update_metadata(image_id: ImageId, payload: Metadata, db: Session = Depends(
 
 @router.delete("/admin/images/{image_id}", dependencies=admin)
 def delete_image(
-    image_id: ImageId, db: Session = Depends(get_db), actor: str = Depends(require_admin),
+    image_id: ImageId,
+    db: Session = Depends(get_db),
+    actor: str = Depends(require_admin),
 ) -> dict:
     lock_media(db)
     image = db.get(MediaImage, image_id)

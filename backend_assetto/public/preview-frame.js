@@ -48,6 +48,7 @@ const previewRuntime = (() => {
 
   function validChannels(value) {
     return value == null || (object(value) && !Object.hasOwn(value, 'form_recipient') &&
+      !Object.hasOwn(value, 'booking_recipient') &&
       ['whatsapp_enabled', 'email_enabled', 'instagram_enabled', 'form_enabled']
         .every(key => typeof value[key] === 'boolean') &&
       ['whatsapp_country', 'whatsapp_area', 'whatsapp_number'].every(key =>
@@ -61,6 +62,7 @@ const previewRuntime = (() => {
   }
 
   const validPage = path === '/' ||
+    /^\/#(?:blog|cases)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path || '') ||
     /^\/#(?:sobre|setores|contato|agendar|blog|cases|pagina\/[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(path || '') ||
     /^\/solucoes(?:\/(sites|sistemas|aplicativos|ia|automacao|integracoes|dados|cloud|consultoria))?$/.test(path || '');
   let receiveContent;
@@ -212,6 +214,9 @@ const previewRuntime = (() => {
         (data.collection == null || (['/#blog', '/#cases'].includes(path) &&
           Array.isArray(data.collection) && data.collection.every(item => object(item) &&
             typeof item.title === 'string' && typeof item.slug === 'string'))) &&
+        (data.article == null || (/^\/#(?:blog|cases)\/[a-z0-9-]+$/.test(path) &&
+          object(data.article) && textMap(data.article) &&
+          typeof data.article.title === 'string' && typeof data.article.slug === 'string')) &&
         Array.isArray(data.images) && data.images.every(entry => Array.isArray(entry) && entry.length === 2 &&
           typeof entry[0] === 'string' && /^[0-9a-f]{32}$/.test(entry[0]) && entry[1] instanceof Blob &&
           /^image\/(png|jpeg|webp|avif|gif)$/.test(entry[1].type) && entry[1].size <= 2 * 1024 * 1024)) {
@@ -320,12 +325,14 @@ const previewRuntime = (() => {
       (variant ? '?variant=' + variant : ''),
     async request(endpoint, options) {
       const isCollection = (endpoint === 'blog' || endpoint === 'cases') && path === '/#' + endpoint;
+      const isArticle = /^(?:blog|cases)\/[a-z0-9-]+$/.test(endpoint) && path === '/#' + endpoint;
       if ((options?.method && options.method !== 'GET') ||
-          (!isCollection && !['site', 'cms/pages'].includes(endpoint))) {
+          (!isArticle && !isCollection && !['site', 'cms/pages'].includes(endpoint))) {
         throw new Error('Ação indisponível na prévia.');
       }
       const resolved = await content;
       if (isCollection) return resolved.collection || [];
+      if (isArticle && resolved.article) return resolved.article;
       return endpoint === 'site' ? resolved.site : resolved.pages;
     },
   };

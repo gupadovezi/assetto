@@ -18,7 +18,9 @@ export function renderService(mount, solution) {
   const data = serviceCopy[solution.slug];
   const route = 'servico-' + solution.slug;
   const property = (key, node) => bindVisual(route, key, node);
-  document.title = solution.title + ' | ASSETTO';
+  if (!document.querySelector('meta[name="assetto-custom-title"]')) {
+    document.title = solution.title + ' | ASSETTO';
+  }
   const root = add(mount, 'article', '', 'service-detail service-' + data.layout);
   registerPageAppearance(route, root);
   root.dataset.contentId = 'solutions.' + solution.slug;

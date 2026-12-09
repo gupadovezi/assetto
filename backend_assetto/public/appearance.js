@@ -158,7 +158,7 @@ function ensureAppearanceIcons() {
   if (typeof appearanceIcons !== 'undefined') return Promise.resolve();
   appearanceIconLoad ||= new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = '/appearance-icons.js?v=536';
+    script.src = '/appearance-icons.js?v=537';
     script.onload = resolve;
     script.onerror = reject;
     document.head.append(script);
@@ -424,7 +424,8 @@ function updateLiveAppearance(route, key, style) {
   const targets = appearanceTargets.get(route);
   const target = targets?.get(key);
   if (!target && !(route === 'site.identidade' &&
-      ['body', 'heading', 'card', 'button', 'logo', 'logo-header', 'logo-footer', 'favicon'].includes(key))) return;
+      ['body', 'heading', 'card', 'button', 'logo', 'logo-header', 'logo-footer', 'favicon',
+        'logo-admin', 'logo-login'].includes(key))) return;
   if (!style || typeof style !== 'object' || Array.isArray(style)) return;
   const record = appearancePages[route] || {};
   appearancePages = { ...appearancePages, [route]: { ...record, appearance: { ...record.appearance, [key]: style } } };

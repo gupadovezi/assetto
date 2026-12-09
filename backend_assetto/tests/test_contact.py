@@ -40,6 +40,7 @@ def test_create_contact_lead_requires_message(client):
 
 def test_notification_provider_failure_does_not_log_personal_data(client, caplog, monkeypatch):
     monkeypatch.setattr(get_settings(), "email_provider", "resend")
+    monkeypatch.setattr(get_settings(), "resend_api_key", "isolated-test-key")
     payload = {
         "name": "Maria Silva",
         "email": "maria@example.com",

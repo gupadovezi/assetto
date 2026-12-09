@@ -120,11 +120,21 @@ function updateCommercialChannels(parent, data, solution) {
 function updateContactFormLinks(root, data) {
   const channels = data.channels;
   if (!channels) return;
-  for (const anchor of root.querySelectorAll('a[href="#contato"], a[href="/#contato"]')) {
-    anchor.hidden = !channels.form_enabled;
-    if (channels.form_destination !== '/#contato') anchor.href = channels.form_destination;
+  for (const anchor of root.querySelectorAll('a[href="#contato"], a[href="/#contato"], a[data-form-call]')) {
+    anchor.hidden = !formDestinationAvailable(channels);
+    if (channels.form_destination !== '/#contato' || anchor.hasAttribute('data-form-call')) {
+      anchor.href = channels.form_destination;
+    }
     if (anchor.hasAttribute('data-form-call')) anchor.textContent = channels.form_label;
   }
+  for (const anchor of root.querySelectorAll('a[href="#agendar"], a[href="/#agendar"]')) {
+    if (channels.booking_enabled === false) anchor.hidden = true;
+  }
+}
+
+function formDestinationAvailable(channels) {
+  return channels?.form_enabled !== false &&
+    (channels?.form_destination !== '/#agendar' || channels?.booking_enabled !== false);
 }
 
 function updateManagedCommercialLink(anchor, destinations) {
@@ -195,11 +205,14 @@ async function collection(kind, slug) {
       element('h2', data.title, results);
       const details = [data.author_name, data.client_name, data.service_category].filter(Boolean);
       if (details.length) element('p', details.join(' · '), results);
+      const privateId = data.cover_image_url?.match(/^\/api\/cms\/images\/([a-f0-9]{32})$/)?.[1];
       const cover = data.cover_image_url && URL.parse(data.cover_image_url, location.href);
       if (cover && ['http:', 'https:'].includes(cover.protocol)) {
-        const image = element('img', '', results);
-        image.alt = '';
-        image.src = cover.href;
+        if (typeof previewRuntime === 'undefined' || privateId) {
+          const image = element('img', '', results);
+          image.alt = '';
+          image.src = typeof previewRuntime === 'undefined' ? cover.href : previewRuntime.image(privateId);
+        }
       }
       const summary = data.summary || data.excerpt;
       if (summary) element('p', summary, results);
@@ -211,7 +224,8 @@ async function collection(kind, slug) {
     } else {
       for (const item of data) {
         const card = element('article', '', results);
-        link(item.title, '#' + kind + '/' + encodeURIComponent(item.slug), element('h2', '', card));
+        const href = typeof previewRuntime === 'undefined' ? '/' + kind + '/' : '#' + kind + '/';
+        link(item.title, href + encodeURIComponent(item.slug), element('h2', '', card));
         if (item.summary || item.excerpt) element('p', item.summary || item.excerpt, card);
       }
     }
@@ -260,7 +274,8 @@ function render({ navigate = false } = {}) {
   const pathname = publicPath.replace(/\/$/, '');
   if (pathname === '/solucoes') return;
   const directService = /^\/solucoes\/([a-z-]+)$/.exec(pathname)?.[1];
-  const fragment = typeof previewRuntime === 'undefined' ? location.hash.slice(1) : previewRuntime.fragment;
+  const fragment = typeof previewRuntime === 'undefined'
+    ? location.hash.slice(1) || document.body.dataset.publicRoute || '' : previewRuntime.fragment;
   if (navigate && fragment === 'conteudo') return;
   const section = homeSections.get(fragment);
   const wasHome = !home.hidden;
@@ -310,7 +325,7 @@ function render({ navigate = false } = {}) {
     mount.dataset.service = solution.slug;
     page.classList.add('service-page-shell');
     const renderer = typeof previewRuntime === 'undefined'
-      ? '/service-pages.js?v=536' : new URL('/preview-modules/service-pages.js?v=536', location.href).href;
+      ? '/service-pages.js?v=537' : new URL('/preview-modules/service-pages.js?v=537', location.href).href;
     import(renderer).then(({ renderService }) => {
       if (mount.isConnected) {
         renderService(mount, solution);
@@ -372,16 +387,26 @@ function render({ navigate = false } = {}) {
 
 function renderInquiry(kind) {
   const form = inquiry(kind);
+  const trap = element('input', '', form);
+  trap.name = 'website';
+  trap.tabIndex = -1;
+  trap.autocomplete = 'off';
+  trap.hidden = true;
   registerAppearance(kind, 'section', 'page.form', form);
   registerAppearance(kind, 'button', 'contact.form', form.querySelector('button'));
-  if (kind === 'contato') {
-    siteContent.then(data => {
-      if (form.isConnected && data.channels?.form_enabled === false) {
-        form.hidden = true;
-        element('p', 'Formulário de contato indisponível.', form.parentElement);
-      }
-    });
-  }
+  const prefix = kind === 'contato' ? 'form' : 'booking';
+  siteContent.then(data => {
+    if (!form.isConnected) return;
+    if (data.channels?.[prefix + '_enabled'] === false) {
+      form.hidden = true;
+      element('p', kind === 'contato' ? 'Formulário de contato indisponível.' : 'Agendamento indisponível.', form.parentElement);
+      return;
+    }
+    const instructions = data.channels?.[prefix + '_instructions'];
+    if (instructions) form.prepend(element('p', instructions, form));
+    form.dataset.success = data.channels?.[prefix + '_success'] || '';
+    form.dataset.error = data.channels?.[prefix + '_error'] || '';
+  });
 }
 
 const menuOpen = () => menuToggle.getAttribute('aria-expanded') === 'true';
@@ -421,7 +446,8 @@ document.addEventListener('submit', async event => {
   status.textContent = 'Enviando…';
   try {
     const result = await send(endpoint, data);
-    status.textContent = endpoint.startsWith('newsletter') ? 'Inscrição confirmada.' : 'Solicitação recebida. Vamos retornar por e-mail.';
+    status.textContent = endpoint.startsWith('newsletter') ? 'Inscrição confirmada.' :
+      form.dataset.success || 'Solicitação recebida. Vamos retornar por e-mail.';
     const schedule = typeof result.scheduling_link === 'string' ? URL.parse(result.scheduling_link) : null;
     if (schedule?.protocol === 'https:') {
       status.append(' ');
@@ -429,7 +455,8 @@ document.addEventListener('submit', async event => {
     }
     form.reset();
   } catch (error) {
-    status.textContent = error instanceof TypeError ? 'Não foi possível enviar. Tente novamente.' : error.message;
+    status.textContent = form.dataset.error || (error instanceof TypeError ?
+      'Não foi possível enviar. Tente novamente.' : error.message);
   } finally {
     button.disabled = false;
   }
@@ -464,7 +491,7 @@ siteContent.then(data => {
       location.hash.match(/^#servicos\/([a-z-]+)$/)?.[1];
     const destinations = contactDestinations(data, solutionCatalog.find(item => item.slug === slug));
     if (!destinations.whatsapp && !destinations.email && !destinations.instagram) {
-      if (data.channels?.form_enabled === false) event.preventDefault();
+      if (!formDestinationAvailable(data.channels)) event.preventDefault();
       return;
     }
     event.preventDefault();
@@ -472,7 +499,7 @@ siteContent.then(data => {
   });
   if (header && !destinations.whatsapp && !destinations.email && !destinations.instagram) {
     header.removeAttribute('aria-haspopup');
-    header.hidden = data.channels?.form_enabled === false;
+    header.hidden = !formDestinationAvailable(data.channels);
   }
 });
 registerStructureGroup('inicio', [...home.querySelectorAll('[data-cms-section]')], node => node.dataset.cmsSection);
@@ -515,7 +542,7 @@ request('cms/pages').then(data => {
       }
       if (destinations.whatsapp || destinations.email || destinations.instagram) {
         connectContactAction(cta, destinations, destinations.whatsapp ? 'whatsapp' : 'options');
-      } else if (channels.channels?.form_enabled === false) {
+      } else if (!formDestinationAvailable(channels.channels)) {
         cta.hidden = true;
       }
     }

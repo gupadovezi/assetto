@@ -25,7 +25,7 @@ def send_notification_email(subject: str, body: str, *, recipient: str | None = 
     """
     settings = get_settings()
 
-    if settings.email_provider == "resend":
+    if settings.email_provider == "resend" and settings.resend_api_key:
         try:
             import resend
 

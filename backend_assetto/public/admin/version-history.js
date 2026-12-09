@@ -49,7 +49,7 @@ async function reviewPublication(scope, next) {
   const changes = next ? Object.entries(next).filter(([key, value]) =>
     JSON.stringify(data.draft?.[key]) !== JSON.stringify(value))
     .map(([field, after]) => ({ field,
-      before: field === 'form_recipient' ? '•••' : data.draft?.[field], after })) : [];
+      before: ['form_recipient', 'booking_recipient'].includes(field) ? '•••' : data.draft?.[field], after })) : [];
   renderChanges(area, [...data.changes, ...changes]);
   return new Promise(resolve => {
     historyDialog.addEventListener('close', () => resolve(historyDialog.returnValue === 'publish'), { once: true });
@@ -115,6 +115,9 @@ async function loadHistory() {
       const date = new Date(version.at).toLocaleString('pt-BR');
       make('summary', (operationNames[version.operation] || version.operation) + ' · ' + date, details);
       make('p', scope + ' · ' + (version.actor || 'Responsável indisponível') + ' · ' + version.id.slice(0, 8), details);
+      if (scope.startsWith('article:')) mediaButton(details, 'Visualizar esta versão', () => {
+        previewArticle(scope.split(':')[1], version.snapshot.fields || {}, true);
+      });
       if (page || scope === 'settings:commercial') mediaButton(details, 'Visualizar esta versão', () => {
         historicalPage = { route: page ? scope : 'site.canais', snapshot: version.snapshot };
         setVisualInteraction(false);

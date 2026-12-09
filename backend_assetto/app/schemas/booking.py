@@ -5,6 +5,8 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class BookingRequestCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    website: str = Field(default="", max_length=200)
     name: str = Field(min_length=2, max_length=160)
     email: EmailStr
     phone: str | None = Field(default=None, max_length=40)

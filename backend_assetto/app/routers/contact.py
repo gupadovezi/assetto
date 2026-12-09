@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -6,16 +6,19 @@ from app.models.contact import ContactLead
 from app.schemas.contact import ContactLeadCreate, ContactLeadOut
 from app.services.commercial import published_channels
 from app.services.email import send_notification_email
+from app.services.form_limits import limit_submission
 
 router = APIRouter(prefix="/api/contact", tags=["contact"])
 
 
 @router.post("", response_model=ContactLeadOut, status_code=status.HTTP_201_CREATED)
-def create_contact_lead(payload: ContactLeadCreate, db: Session = Depends(get_db)) -> ContactLead:
+def create_contact_lead(payload: ContactLeadCreate, request: Request,
+                        db: Session = Depends(get_db)) -> ContactLead:
     channels = published_channels(db)
     if not channels.form_enabled:
         raise HTTPException(403, "Formulário de contato indisponível.")
-    lead = ContactLead(**payload.model_dump())
+    limit_submission(db, request, payload.email, payload.website)
+    lead = ContactLead(**payload.model_dump(exclude={"website"}))
     db.add(lead)
     db.commit()
     db.refresh(lead)

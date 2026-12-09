@@ -26,8 +26,10 @@ from app.services.appearance import IDENTITY, PROPERTIES, Appearance, validate_s
 from app.services.appearance_icons import ICON_NAMES
 from app.services.cms_content import HOME_PAGE, SCHEMA, add_semantic_content, valid_field_value
 from app.services.commercial import COMMERCIAL_KEY
+from app.services.form_limits import FORM_GUARD
 from app.services.media import MEDIA_PREFIX, lock_media, validate_image_references
 from app.services.page_structure import Structure, structure_rules, validate_structure
+from app.services.seo import SeoSettings
 from app.services.versions import (
     VERSION_PREFIX,
     check_revision,
@@ -72,6 +74,7 @@ class PageContent(BaseModel):
     visual_only: bool | None = None
     appearance: dict[str, Appearance] | None = Field(default=None, max_length=400)
     structure: Structure | None = None
+    seo: SeoSettings | None = None
 
     @field_serializer("appearance")
     def serialize_appearance(self, value: dict[str, Appearance] | None) -> dict | None:
@@ -94,7 +97,15 @@ class PageUpdate(PageContent):
 
 
 class ArticleDraft(BaseModel):
-    fields: dict[str, Annotated[str, StringConstraints(max_length=100000)]] = Field(max_length=12)
+    fields: dict[str, Annotated[str, StringConstraints(max_length=100000)]] = Field(max_length=24)
+
+    @model_validator(mode="after")
+    def check_seo(self) -> "ArticleDraft":
+        parts = {
+            key[4:]: value for key, value in self.fields.items() if key.startswith("seo_") and value
+        }
+        SeoSettings.model_validate(parts)
+        return self
 
 
 def store_article_draft(db: Session, kind: str, draft_id: str, payload: ArticleDraft) -> None:
@@ -219,6 +230,7 @@ def public_pages(db: Session = Depends(get_db)) -> dict[str, PageContent]:
                 ~ManagedPage.slug.startswith(MEDIA_PREFIX),
                 ~ManagedPage.slug.startswith(VERSION_PREFIX),
                 ManagedPage.slug != COMMERCIAL_KEY,
+                ManagedPage.slug != FORM_GUARD,
             )
             .order_by(ManagedPage.slug)
         )
@@ -242,6 +254,7 @@ def admin_pages(response: Response, db: Session = Depends(get_db)) -> dict[str, 
                 ~ManagedPage.slug.startswith(MEDIA_PREFIX),
                 ~ManagedPage.slug.startswith(VERSION_PREFIX),
                 ManagedPage.slug != COMMERCIAL_KEY,
+                ManagedPage.slug != FORM_GUARD,
             )
             .order_by(ManagedPage.slug)
         )
@@ -278,7 +291,7 @@ def save_page(
     page = db.get(ManagedPage, slug)
     check_revision(request, state(page, journal(db, slug)))
     previous = page.draft if page is not None else {}
-    for key in ("visual_content", "visual_only", "appearance", "structure"):
+    for key in ("visual_content", "visual_only", "appearance", "structure", "seo"):
         if key not in payload.model_fields_set and key in previous:
             content[key] = previous[key]
     if slug == HOME_PAGE:
@@ -384,7 +397,7 @@ Scope = Annotated[str, StringConstraints(pattern=r"^[a-z0-9.:-]{1,100}$")]
 
 @router.get("/admin/history/{scope}", dependencies=admin)
 def read_history(scope: Scope, response: Response, db: Session = Depends(get_db)) -> dict:
-    if scope.startswith((VERSION_PREFIX, MEDIA_PREFIX)):
+    if scope == FORM_GUARD or scope.startswith((VERSION_PREFIX, MEDIA_PREFIX)):
         raise HTTPException(404)
     response.headers["Cache-Control"] = "private, no-store"
     row = db.get(ManagedPage, scope)
@@ -408,7 +421,7 @@ def restore_history(
     db: Session = Depends(get_db),
     actor: str = Depends(require_admin),
 ) -> dict:
-    if scope.startswith((VERSION_PREFIX, MEDIA_PREFIX)):
+    if scope == FORM_GUARD or scope.startswith((VERSION_PREFIX, MEDIA_PREFIX)):
         raise HTTPException(404)
     lock_media(db)
     row = db.get(ManagedPage, scope)
