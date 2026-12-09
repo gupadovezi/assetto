@@ -7,19 +7,22 @@
   <meta name="assetto-api" content="">
   <title>Administração | ASSETTO</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/admin/admin.css?v=533">
+  <link rel="stylesheet" href="/admin/admin.css?v=534">
   <script src="/content.js?v=531" defer></script>
   <script src="/admin/admin.js?v=51" defer></script>
   <script src="/contact-dialog.js?v=5211" defer></script>
   <script src="/admin/page-sections.js?v=531" defer></script>
-  <script src="/admin/preview.js?v=533" defer></script>
+  <script src="/admin/preview.js?v=534" defer></script>
   <script src="/admin/channels.js?v=531" defer></script>
-  <script src="/admin/cms.js?v=533" defer></script>
-  <script src="/appearance-icons.js?v=533" defer></script>
-  <script src="/appearance.js?v=533" defer></script>
-  <script src="/admin/color-picker.js?v=533" defer></script>
-  <script src="/admin/appearance-editor.js?v=533" defer></script>
-  <script src="/admin/visual-editor.js?v=533" defer></script>
+  <script src="/admin/cms.js?v=534" defer></script>
+  <script src="/appearance-icons.js?v=534" defer></script>
+  <script src="/media.js?v=534" defer></script>
+  <script src="/appearance.js?v=534" defer></script>
+  <script src="/admin/color-picker.js?v=534" defer></script>
+  <script src="/admin/appearance-editor.js?v=534" defer></script>
+  <script src="/admin/media-library.js?v=534" defer></script>
+  <script src="/admin/media-editor.js?v=534" defer></script>
+  <script src="/admin/visual-editor.js?v=534" defer></script>
 </head>
 <body>
   <main>
@@ -58,6 +61,28 @@
           <h1 id="screen-title" tabindex="-1"></h1>
           <p id="workspace-status" role="status"></p>
           <section id="dashboard" aria-label="Resumo administrativo" hidden></section>
+          <section id="media-screen" class="surface" aria-label="Biblioteca de mídia" hidden>
+            <div id="media-library" hidden>
+              <div id="media-drop" class="media-drop">
+                <label>Enviar imagens <input type="file" id="media-files" multiple accept="image/jpeg,image/png,image/webp,image/avif,image/gif"></label>
+                <p>Arraste arquivos ou selecione imagens de até 2 MiB.</p>
+              </div>
+              <p id="media-status" role="status"></p>
+              <div class="media-filter">
+                <label>Pesquisar por nome <input type="search" id="media-search"></label>
+                <label>Categoria <select id="media-category"><option value="">Todas as categorias</option></select></label>
+                <label>Ordenar por <select id="media-order"><option value="date">Data</option><option value="name">Nome</option><option value="size">Tamanho</option></select></label>
+                <label>Visualizar em <select id="media-view"><option value="grid">Grade</option><option value="list">Lista</option></select></label>
+              </div>
+              <div class="media-library-layout">
+                <div id="media-items" aria-label="Arquivos"></div>
+                <section id="media-detail" aria-label="Imagem selecionada" hidden>
+                  <div id="media-details"></div>
+                  <div id="media-actions"></div>
+                </section>
+              </div>
+            </div>
+          </section>
           <section id="account-panel" class="surface" hidden>
             <p id="admin-account"></p>
             <button id="admin-logout" type="button" class="secondary">Sair</button>
@@ -168,5 +193,12 @@
       </div>
     </div>
   </main>
+  <dialog id="media-dialog" aria-labelledby="media-dialog-title">
+    <div class="media-dialog-header">
+      <h2 id="media-dialog-title">Selecionar imagem</h2>
+      <form method="dialog"><button class="secondary">Fechar</button></form>
+    </div>
+    <div id="media-dialog-content"></div>
+  </dialog>
 </body>
 </html>

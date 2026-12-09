@@ -9,6 +9,7 @@ let pendingStyles = new Map();
 let styleFrame = 0;
 
 const appearanceLabels = {
+  media: 'Imagem',
   color: 'Cor do texto', background: 'Fundo', border_color: 'Cor da borda',
   hover_background: 'Fundo ao passar o cursor', glow: 'Brilho', accent: 'Destaque',
   title_color: 'Cor do título', description_color: 'Cor do texto secundário',
@@ -64,7 +65,7 @@ function sendStyle(key, style) {
     styleFrame = 0;
     for (const [target, update] of pendingStyles) {
       if (update.port && update.port === previewPort) {
-        previewPort.postMessage({ type: 'appearance-value', key: target, style: update.style });
+        sendMediaAppearance(target, update.style, update.port);
       }
     }
     pendingStyles.clear();
@@ -80,7 +81,7 @@ function writeStyle(key, style) {
   }
 }
 
-function editStyle(property, value, coalesce = true) {
+function editStyle(property, value, coalesce = true, group = property) {
   const target = inspectorTarget;
   if (!target || !pageSave) return;
   const before = pageAppearance[target.key] || {};
@@ -93,11 +94,12 @@ function editStyle(property, value, coalesce = true) {
   const history = visualHistory();
   const last = history.undo.at(-1);
   const now = performance.now();
-  if (coalesce && last?.style && last.key === target.key && last.property === property && now - last.at < 650) {
+  if (coalesce && last?.style && last.coalesce && last.key === target.key &&
+      last.group === group && now - last.at < 650) {
     last.after = after;
     last.at = now;
   } else {
-    history.undo.push({ key: target.key, style: true, property, before, after, at: now });
+    history.undo.push({ key: target.key, style: true, coalesce, group, before, after, at: now });
     if (history.undo.length > 100) history.undo.shift();
   }
   history.redo.length = 0;
@@ -108,7 +110,7 @@ function editStyle(property, value, coalesce = true) {
 
 function restoreTheme(values) {
   pageAppearance = values;
-  for (const key of ['body', 'heading', 'button', 'card']) sendStyle(key, values[key] || {});
+  for (const key of ['body', 'heading', 'button', 'card', 'logo', 'logo-header', 'logo-footer', 'favicon']) sendStyle(key, values[key] || {});
   stagePage(true);
 }
 
@@ -133,7 +135,7 @@ function acceptAppearanceSelection(target, hasContent) {
 function openIdentityInspector() {
   identityControls.replaceChildren();
   const select = make('select', '', make('label', 'Padrões compartilhados', identityControls));
-  for (const [value, label] of [['body', 'Site e paleta'], ['heading', 'Títulos'], ['button', 'Botões'], ['card', 'Cards']]) {
+  for (const [value, label] of [['body', 'Site e paleta'], ['heading', 'Títulos'], ['button', 'Botões'], ['card', 'Cards'], ['logo', 'Logotipo principal'], ['logo-header', 'Logotipo do cabeçalho'], ['logo-footer', 'Logotipo do rodapé'], ['favicon', 'Favicon']]) {
     make('option', label, select).value = value;
   }
   const reset = make('button', 'Restaurar identidade original', identityControls);
@@ -152,7 +154,7 @@ function openIdentityInspector() {
   const show = () => {
     identityGroup = select.value;
     inspectorTarget = {
-      key: identityGroup, role: identityGroup, defaults: identityDefaults,
+      key: identityGroup, role: ['logo', 'logo-header', 'logo-footer', 'favicon'].includes(identityGroup) ? 'image' : identityGroup, defaults: identityDefaults,
       inherited: {}, icon: ['card', 'button'].includes(identityGroup), motion: identityGroup === 'card',
     };
     visualNote.textContent = 'Escopo global · elementos que herdam estes padrões.';
@@ -171,7 +173,7 @@ function listedStyles() {
   for (const property of declared) {
     if (!Object.hasOwn(appearanceLabels, property)) continue;
     if (property === 'gap' && inspectorTarget.gap === false) continue;
-    const group = property.startsWith('icon') ? 'icons' : motionProperties.has(property) ? 'motion'
+    const group = property === 'media' ? 'media' : property.startsWith('icon') ? 'icons' : motionProperties.has(property) ? 'motion'
       : layoutProperties.has(property) ? 'layout' : 'appearance';
     if (group === 'icons' && !inspectorTarget.icon || group === 'motion' && !inspectorTarget.motion) continue;
     (tabs[group] ||= []).push(property);
@@ -184,7 +186,7 @@ function renderInspectorTabs() {
   appearanceTabs.replaceChildren();
   if (inspectorHasContent) tabs.content = [];
   if (!Object.hasOwn(tabs, inspectorTab)) inspectorTab = Object.keys(tabs)[0];
-  const names = { content: 'Conteúdo', appearance: 'Aparência', icons: 'Ícones', layout: 'Layout', motion: 'Animações' };
+  const names = { content: 'Conteúdo', media: 'Imagem', appearance: 'Aparência', icons: 'Ícones', layout: 'Layout', motion: 'Animações' };
   for (const key of Object.keys(names).filter(key => Object.hasOwn(tabs, key))) {
     const button = make('button', names[key], appearanceTabs);
     button.type = 'button';
@@ -211,6 +213,7 @@ function renderStyleTab() {
   visualFields.hidden = inspectorTab !== 'content';
   appearanceFields.replaceChildren();
   if (!inspectorTarget || inspectorTab === 'content') return;
+  if (inspectorTab === 'media') { renderMediaInspector(appearanceFields, inspectorTarget); return; }
   const properties = listedStyles()[inspectorTab] || [];
   if (!properties.length) return;
   if (inspectorTab === 'appearance') make('p', '', appearanceFields).id = 'appearance-contrast';

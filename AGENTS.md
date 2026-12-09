@@ -1,6 +1,7 @@
 # Desenvolvimento na ASSETTO
 
-- A Etapa 4.1 foi aprovada visualmente. Preserve os padrões públicos e use o próprio renderizador no editor. A mídia e a reorganização de seções seguem nas próximas etapas.
+- A Etapa 4.1 foi aprovada visualmente. Preserve os padrões públicos e use o próprio renderizador no editor. A reorganização de seções segue na Etapa 5.4.
+- Mídia usa IDs tipados em vez de caminhos fornecidos pelo usuário. Valide formato e integridade, mantenha os arquivos privados até existir referência publicada e cheque todas as referências antes de excluir. Use o checklist consolidado em `docs/ADMIN_ACCEPTANCE_CHECKLIST.md`.
 - Armazene aparência como propriedades tipadas e registre alvos estáveis. Preserve a precedência original → identidade publicada → personalização individual publicada. No modo Rascunho, use os valores do CMS ou do backup local. SVGs editáveis vêm do catálogo Lucide local.
 - Registre propriedades contextuais por escopo, chave semântica e tipo validado no servidor. O iframe recebe dados pelo canal privado e aplica texto e destinos permitidos. O token permanece no painel. Preserve o rascunho antes de qualquer publicação.
 - Mantenha os canais comerciais em Comunicação → Canais de atendimento. Publicação substitui os valores legados para os canais gerenciados. Alterações em rascunho e desativações explícitas não devem vazar por fallback.

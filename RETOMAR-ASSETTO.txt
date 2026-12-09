@@ -169,3 +169,11 @@ Etapas 5.3.2 e 5.3.3 — Aparência e identidade visual
 - Configurações são tipadas e usam o JSON existente de managed_pages. O tema usa site.identidade. A publicação do código não executa migration nem edita conteúdo real. Testes com escrita usam SQLite descartável e atuação simulada.
 - Ruff, mypy app, 99 testes Python, 17 JavaScript e sintaxe passaram. Chrome isolado validou as onze renderizações, edição de card, gradientes, ícones, herança, histórico, autosave, privacidade e prévia em 1440, 768 e 390 px.
 - Permanecem pendentes mídia, logos, imagens de fundo, valores específicos por viewport, ordenação de seções e histórico persistente. Preservadas as pendências técnicas anteriores.
+
+Etapas 5.3.4 e 8 — Editor de imagens e biblioteca de mídia
+
+- Referência de reversão: 6d815e603c4a48dfbd59e281de1a3351e7d3a58b, deployment dpl_6YFGK7HMM1Aj33m3ZWrmU4LgZAxD. A direção geral já foi aprovada pela equipe. A validação manual consolidada está em docs/ADMIN_ACCEPTANCE_CHECKLIST.md.
+- A biblioteca usa media_images e os metadados reservados media:<id> em managed_pages, sem migrations, serviços pagos ou arquivos persistidos na Vercel. No Supabase de produção, a consulta de leitura confirmou RLS ativa e nenhuma política de SELECT nas duas tabelas. A etapa não alterou RLS nem grants.
+- As versões de página e identidade mantêm referências tipadas. Aplicações publicadas tornam a imagem acessível pela API pública enquanto a referência existir. Os originais ficam sob autenticação para imagens novas. Miniaturas WebP e versões para exibição são geradas sob demanda. Exclusão exige confirmação e é recusada se houver referência em rascunho ou publicado.
+- O editor aplica imagens de bloco, fundos, recortes, ponto focal, logos e favicon no mesmo iframe isolado. As ilustrações, demonstrativos e componentes autorais continuam em código. O teto da biblioteca é 100 MiB de originais. O upload de 2 MiB por arquivo aceita JPEG, PNG, WebP, AVIF e GIF estáticos, até 4096 px por lado e 12 MP.
+- Ruff, mypy app, 107 testes Python, 19 JavaScript e sintaxe passaram. Escritas, publicação e exclusão de teste usam dados descartáveis e sessão simulada. A próxima etapa é 5.4, estrutura de seções. Permanecem valores específicos por dispositivo, evolução de Blog, Cases e SEO, auditoria final e histórico persistente.

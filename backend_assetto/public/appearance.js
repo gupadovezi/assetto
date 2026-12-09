@@ -93,6 +93,7 @@ function validAppearanceStyle(style) {
     motion: ['on', 'off'],
   };
   return Object.entries(style).every(([key, value]) => {
+    if (key === 'media') return validMediaPlacement(value);
     if (Object.hasOwn(colorsForStyle, key) || ['primary', 'secondary', 'surface', 'glow'].includes(key)) {
       return Boolean(cssColor(value));
     }
@@ -118,6 +119,10 @@ function selectedAppearance(target) {
   const elementIcon = Boolean(node.querySelector('svg, :scope > span[aria-hidden="true"]'));
   return {
     key: target.key, role: target.role, individual, inherited,
+    originalMedia: target.role === 'image' && node.querySelector('[data-media-original]') ? {
+      image_id: node.querySelector('[data-media-original]').dataset.mediaOriginal,
+      alt: node.querySelector('[data-media-original]').alt,
+    } : null,
     gap: /(?:flex|grid)/.test(css.display),
     defaults: {
       color: css.color, background: css.backgroundColor, border_color: css.borderTopColor,
@@ -153,7 +158,7 @@ function ensureAppearanceIcons() {
   if (typeof appearanceIcons !== 'undefined') return Promise.resolve();
   appearanceIconLoad ||= new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = '/appearance-icons.js?v=533';
+    script.src = '/appearance-icons.js?v=534';
     script.onload = resolve;
     script.onerror = reject;
     document.head.append(script);
@@ -204,6 +209,11 @@ function effectiveAppearance(target) {
   const global = appearancePages['site.identidade']?.appearance || {};
   const individual = appearancePages[target.route]?.appearance?.[target.key] || {};
   const inherited = { ...global[target.role] };
+  if (target.role === 'image' && target.key.endsWith(':shared.logo')) {
+    const variant = target.route === 'cabecalho-site' ? 'logo-header' : 'logo-footer';
+    inherited.media = global[variant]?.media || global.logo?.media;
+    if (!inherited.media) delete inherited.media;
+  }
   if (target.role === 'icon') {
     const name = target.key.slice('icon:'.length);
     const card = appearanceTargets.get(target.route)?.get('card:' + name);
@@ -238,6 +248,11 @@ function updateAppearanceTarget(target) {
   const { combined } = effectiveAppearance(target);
   const rules = styleDeclarations(combined);
   const node = target.element;
+  const mediaKind = target.role === 'image'
+    ? (target.key.endsWith(':shared.logo') ? 'logo' : 'image') : 'background';
+  if (combined.media || node.hasAttribute('data-media-active')) {
+    paintMediaTarget(node, combined.media, mediaKind, cssBackground(combined.background));
+  }
   const custom = Object.keys(rules).length > 0 || combined.icon || combined.motion || combined.speed ||
     typeof combined.intensity === 'number' || combined.glow;
   if (custom) node.dataset.appearanceStyled = target.role;
@@ -347,6 +362,8 @@ function discoverAppearance() {
   registerAppearance('cabecalho-site', 'section', 'shared.header', document.querySelector('.public-header'));
   registerAppearance('cabecalho-site', 'section', 'shared.mega', document.querySelector('#solutions-menu'));
   registerAppearance('rodape-site', 'section', 'shared.footer', document.querySelector('.public-footer'));
+  registerAppearance('cabecalho-site', 'image', 'shared.logo', document.querySelector('.public-header .public-brand'));
+  registerAppearance('rodape-site', 'image', 'shared.logo', document.querySelector('.public-footer .public-brand'));
   for (const [name, selector] of [
     ['contact.whatsapp', '#vamos-conversar [data-whatsapp]'],
     ['contact.options', '#vamos-conversar [data-contact-options]'],
@@ -369,6 +386,11 @@ const appearanceRoot = { element: document.documentElement, originals: new Map()
 function applyAppearance(pages) {
   appearancePages = pages;
   const body = pages['site.identidade']?.appearance?.body || {};
+  const favicon = pages['site.identidade']?.appearance?.favicon?.media;
+  if (body.media || document.body?.hasAttribute('data-media-active')) {
+    paintMediaTarget(document.body, body.media, 'background', cssBackground(body.background));
+  }
+  if (favicon || document.querySelector('link[data-media-favicon]')) paintFavicon(favicon);
   const rules = {};
   for (const [key, variable] of Object.entries({
     color: '--public-ink', description_color: '--public-copy', accent: '--public-accent',
@@ -401,7 +423,8 @@ function applyAppearance(pages) {
 function updateLiveAppearance(route, key, style) {
   const targets = appearanceTargets.get(route);
   const target = targets?.get(key);
-  if (!target && !(route === 'site.identidade' && ['body', 'heading', 'card', 'button'].includes(key))) return;
+  if (!target && !(route === 'site.identidade' &&
+      ['body', 'heading', 'card', 'button', 'logo', 'logo-header', 'logo-footer', 'favicon'].includes(key))) return;
   if (!style || typeof style !== 'object' || Array.isArray(style)) return;
   const record = appearancePages[route] || {};
   appearancePages = { ...appearancePages, [route]: { ...record, appearance: { ...record.appearance, [key]: style } } };

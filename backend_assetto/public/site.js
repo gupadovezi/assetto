@@ -239,11 +239,15 @@ function renderBlocks(managed, parent = page, route = '') {
     }
     if (block.image_id) {
       const image = element('img', '', section);
+      image.dataset.mediaOriginal = block.image_id;
       image.src = typeof previewRuntime === 'undefined'
         ? apiBase + '/api/cms/images/' + encodeURIComponent(block.image_id)
         : previewRuntime.image(block.image_id);
       image.alt = block.alt;
       image.loading = 'lazy';
+    }
+    if (route && block.visual_id) {
+      registerAppearance(route, 'image', 'managed.block.' + block.visual_id + '.image', section);
     }
   }
 }
@@ -302,7 +306,7 @@ function render({ navigate = false } = {}) {
     mount.dataset.service = solution.slug;
     page.classList.add('service-page-shell');
     const renderer = typeof previewRuntime === 'undefined'
-      ? '/service-pages.js?v=533' : new URL('/preview-modules/service-pages.js?v=533', location.href).href;
+      ? '/service-pages.js?v=534' : new URL('/preview-modules/service-pages.js?v=534', location.href).href;
     import(renderer).then(({ renderService }) => {
       if (mount.isConnected) {
         renderService(mount, solution);

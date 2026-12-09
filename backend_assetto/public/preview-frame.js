@@ -210,7 +210,7 @@ const previewRuntime = (() => {
             typeof item.title === 'string' && typeof item.slug === 'string'))) &&
         Array.isArray(data.images) && data.images.every(entry => Array.isArray(entry) && entry.length === 2 &&
           typeof entry[0] === 'string' && /^[0-9a-f]{32}$/.test(entry[0]) && entry[1] instanceof Blob &&
-          /^image\/(png|jpeg|webp)$/.test(entry[1].type) && entry[1].size <= 2 * 1024 * 1024)) {
+          /^image\/(png|jpeg|webp|avif|gif)$/.test(entry[1].type) && entry[1].size <= 2 * 1024 * 1024)) {
       initialized = true;
       contentScope = matchingScope(data.scope) ? data.scope : null;
       mayEdit = data.allowEdit === true;
@@ -227,6 +227,11 @@ const previewRuntime = (() => {
     } else if (initialized && editing && data.type === 'visual-value' &&
                typeof data.key === 'string' && typeof data.value === 'string' && data.value.length <= 10000) {
       applyPreviewProperty(scopedProperties(), data.key, data.value);
+    } else if (initialized && editing && data.type === 'media-blob' &&
+               typeof data.id === 'string' && /^[a-f0-9]{32}$/.test(data.id) &&
+               data.blob instanceof Blob && /^image\/(png|jpeg|webp|avif|gif)$/.test(data.blob.type) &&
+               data.blob.size <= 2 * 1024 * 1024) {
+      if (!imageUrls.has(data.id)) imageUrls.set(data.id, URL.createObjectURL(data.blob));
     } else if (initialized && editing && data.type === 'appearance-value' &&
                typeof data.key === 'string' && data.key.length <= 150 && validAppearanceStyle(data.style)) {
       if (data.style.icon) {
@@ -303,7 +308,8 @@ const previewRuntime = (() => {
     path: validPage ? path.split('#')[0] : '/',
     fragment: validPage ? (path.split('#')[1] || '') : '',
     returnToHome: () => channel.port1.postMessage({ type: 'navigate', path: '/' }),
-    image: id => imageUrls.get(id) || '/api/cms/images/' + encodeURIComponent(id),
+    image: (id, variant) => imageUrls.get(id) || '/api/cms/images/' + encodeURIComponent(id) +
+      (variant ? '?variant=' + variant : ''),
     async request(endpoint, options) {
       const isCollection = (endpoint === 'blog' || endpoint === 'cases') && path === '/#' + endpoint;
       if ((options?.method && options.method !== 'GET') ||

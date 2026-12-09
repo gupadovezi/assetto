@@ -1,8 +1,7 @@
-import re
 from typing import Annotated, Any
-from uuid import UUID, uuid4
+from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import (
     BaseModel,
     Field,
@@ -19,13 +18,14 @@ from app.database import get_db
 from app.dependencies import require_admin
 from app.models.blog import BlogPost
 from app.models.case_study import CaseStudy
-from app.models.cms import ManagedPage, MediaImage
+from app.models.cms import ManagedPage
 from app.schemas.blog import BlogPostCreate
 from app.schemas.case_study import CaseStudyCreate
 from app.services.appearance import IDENTITY, PROPERTIES, Appearance, validate_styles
 from app.services.appearance_icons import ICON_NAMES
 from app.services.cms_content import HOME_PAGE, SCHEMA, add_semantic_content, valid_field_value
 from app.services.commercial import COMMERCIAL_KEY
+from app.services.media import MEDIA_PREFIX, lock_media, validate_image_references
 from app.services.visual_content import VISUAL_FIELDS, valid_visual_value, visual_schema
 
 router = APIRouter(prefix="/api/cms", tags=["cms"])
@@ -86,6 +86,8 @@ class ArticleDraft(BaseModel):
 
 
 def store_article_draft(db: Session, kind: str, draft_id: str, payload: ArticleDraft) -> None:
+    lock_media(db)
+    validate_image_references(db, payload.model_dump())
     key = f"article:{kind}:{draft_id}"
     row = db.get(ManagedPage, key)
     if row is None:
@@ -130,6 +132,8 @@ def publish_article(
         db.get(BlogPost, article_id) if model is BlogPost else db.get(CaseStudy, article_id)
     )
     data = fields.model_dump(exclude={"published"})
+    lock_media(db)
+    validate_image_references(db, data)
     if article is None:
         article = model(id=article_id, **data, published=True)
         db.add(article)
@@ -168,6 +172,7 @@ def public_pages(db: Session = Depends(get_db)) -> dict[str, PageContent]:
             select(ManagedPage)
             .where(
                 ~ManagedPage.slug.startswith("article:"),
+                ~ManagedPage.slug.startswith(MEDIA_PREFIX),
                 ManagedPage.slug != COMMERCIAL_KEY,
             )
             .order_by(ManagedPage.slug)
@@ -188,6 +193,7 @@ def admin_pages(response: Response, db: Session = Depends(get_db)) -> dict[str, 
             select(ManagedPage)
             .where(
                 ~ManagedPage.slug.startswith("article:"),
+                ~ManagedPage.slug.startswith(MEDIA_PREFIX),
                 ManagedPage.slug != COMMERCIAL_KEY,
             )
             .order_by(ManagedPage.slug)
@@ -213,9 +219,7 @@ def save_page(slug: Slug, payload: PageUpdate, db: Session = Depends(get_db)) ->
     for key, value in (payload.visual_content or {}).items():
         if not valid_visual_value(slug, key, value):
             raise HTTPException(422, f"Valor inválido para o campo visual {key[:100]}.")
-    for block in payload.blocks:
-        if block.image_id and db.get(MediaImage, block.image_id) is None:
-            raise HTTPException(422, "Imagem indisponível.")
+    lock_media(db)
     content = payload.model_dump(exclude={"publish"})
     page = db.get(ManagedPage, slug)
     previous = page.draft if page is not None else {}
@@ -245,6 +249,21 @@ def save_page(slug: Slug, payload: PageUpdate, db: Session = Depends(get_db)) ->
                 },
             }
         )
+    active_images = {
+        f"image:managed.block.{block['visual_id']}.image" for block in content["blocks"]
+    }
+    if content.get("appearance"):
+        content["appearance"] = {
+            key: style for key, style in content["appearance"].items()
+            if not key.startswith("image:managed.") or key in active_images
+        }
+    validate_image_references(db, content)
+    if payload.publish:
+        for key, style in (payload.appearance or {}).items():
+            if key.startswith("image:managed.") and style.media and not (
+                style.media.decorative or style.media.alt.strip()
+            ):
+                raise HTTPException(422, "Informe o texto alternativo da imagem.")
     saved = PageContent.model_validate(content)
     if page is None:
         page = ManagedPage(slug=slug)
@@ -257,6 +276,9 @@ def save_page(slug: Slug, payload: PageUpdate, db: Session = Depends(get_db)) ->
                 block
                 for block in content["blocks"]
                 if block["heading"].strip() or block["text"].strip() or block["image_id"]
+                or (content.get("appearance") or {}).get(
+                    f"image:managed.block.{block['visual_id']}.image", {}
+                ).get("media")
             ],
         }
     db.commit()
@@ -265,64 +287,10 @@ def save_page(slug: Slug, payload: PageUpdate, db: Session = Depends(get_db)) ->
 
 @router.post("/admin/pages/{slug}/unpublish", dependencies=admin)
 def unpublish_page(slug: Slug, db: Session = Depends(get_db)) -> dict[str, bool]:
+    lock_media(db)
     page = db.get(ManagedPage, slug)
     if page is None:
         raise HTTPException(404, "Página não encontrada.")
     page.published = None
     db.commit()
     return {"published": False}
-
-
-@router.post("/admin/images", status_code=201, dependencies=admin)
-async def upload_image(request: Request, db: Session = Depends(get_db)) -> dict[str, str]:
-    content_type = request.headers.get("content-type", "")
-    signatures = {
-        "image/png": rb"\x89PNG\r\n\x1a\n",
-        "image/jpeg": rb"\xff\xd8\xff",
-        "image/webp": rb"RIFF....WEBP",
-    }
-    if content_type not in signatures:
-        raise HTTPException(415, "Use PNG, JPEG ou WebP.")
-    content = bytearray()
-    async for chunk in request.stream():
-        if len(content) + len(chunk) > 2 * 1024 * 1024:
-            raise HTTPException(413, "A imagem deve ter até 2 MB.")
-        content.extend(chunk)
-    if not re.match(signatures[content_type], content, re.DOTALL):
-        raise HTTPException(415, "Arquivo de imagem inválido.")
-    image = MediaImage(id=uuid4().hex, content_type=content_type, content=bytes(content))
-    db.add(image)
-    db.commit()
-    return {"id": image.id}
-
-
-def image_response(image_id: ImageId, db: Session, cache: str) -> Response:
-    image = db.get(MediaImage, image_id)
-    if image is None:
-        raise HTTPException(404, "Imagem não encontrada.")
-    return Response(
-        image.content,
-        media_type=image.content_type,
-        headers={
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": cache,
-        },
-    )
-
-
-@router.get("/admin/images/{image_id}", dependencies=admin)
-def admin_image(image_id: ImageId, db: Session = Depends(get_db)) -> Response:
-    return image_response(image_id, db, "private, no-store")
-
-
-@router.get("/images/{image_id}")
-def read_image(image_id: ImageId, db: Session = Depends(get_db)) -> Response:
-    published = db.scalars(select(ManagedPage.published).where(ManagedPage.published.is_not(None)))
-    if not any(
-        block.get("image_id") == image_id
-        for page in published
-        if page
-        for block in page.get("blocks", [])
-    ):
-        raise HTTPException(404, "Imagem não encontrada.")
-    return image_response(image_id, db, "public, no-cache")

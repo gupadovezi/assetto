@@ -7,7 +7,7 @@ const collectionPanel = document.querySelector('#collection-panel');
 const headings = {
   painel: 'Dashboard', conta: 'Minha conta', 'site.configuracoes': 'Configurações do site',
   'nova-pagina': 'Nova página', 'site.catalogo': 'Catálogo de soluções',
-  'site.canais': 'Canais de atendimento', 'site.identidade': 'Identidade visual',
+  'site.canais': 'Canais de atendimento', 'site.identidade': 'Identidade visual', 'site.midia': 'Biblioteca de mídia',
 };
 const mainPages = ['inicio', 'sobre', 'setores', 'cases', 'blog', 'contato', 'agendar'];
 const sharedPages = ['cabecalho-site', 'rodape-site'];
@@ -71,9 +71,9 @@ function navLink(label, href, parent) {
   return node;
 }
 
-async function adminRequest(endpoint, method = 'GET', body, type = 'application/json') {
+async function adminRequest(endpoint, method = 'GET', body, type = 'application/json', extraHeaders = {}) {
   const response = await fetch(apiBase + '/api/' + endpoint, {
-    method, cache: 'no-store', headers: { ...adminHeaders(), 'Content-Type': type },
+    method, cache: 'no-store', headers: { ...adminHeaders(), 'Content-Type': type, ...extraHeaders },
     body: type === 'application/json' && body !== undefined ? JSON.stringify(body) : body,
   });
   if (!response.ok) {
@@ -203,6 +203,7 @@ function renderNavigation() {
   link(content, 'inicio', 'page', 'Página inicial');
   link(content, 'site.catalogo', 'page');
   link(content, 'site.identidade', 'settings');
+  link(content, 'site.midia', 'page');
   subgroup(content, 'Páginas de serviços', 'service', solutionCatalog.map(item => 'servico-' + item.slug)
     .filter(key => Object.hasOwn(pageCatalog, key)));
   subgroup(content, 'Cabeçalho e rodapé', 'layout', sharedPages);
@@ -278,11 +279,12 @@ function editableBlock(data = {}) {
     <legend>Bloco de conteúdo</legend>
     <label>Título do bloco <input name="heading" maxlength="180"></label>
     <label>Texto <textarea name="text" rows="4" maxlength="10000"></textarea></label>
-    <label>Imagem <input name="image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+    <label>Imagem <input name="image" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif"></label>
     <label>Descrição da imagem <input name="alt" maxlength="350"></label>
     <p class="image-status"></p>
     <div class="editor-actions"><button type="button" class="secondary" data-action="up">Subir</button>
     <button type="button" class="secondary" data-action="down">Descer</button>
+    <button type="button" class="secondary" data-action="library">Usar da biblioteca</button>
     <button type="button" class="secondary" data-action="image">Remover imagem</button>
     <button type="button" class="secondary" data-action="block">Remover bloco</button></div>`;
   for (const key of ['heading', 'text', 'alt']) fieldset.querySelector(`[name="${key}"]`).value = data[key] || '';
@@ -290,9 +292,22 @@ function editableBlock(data = {}) {
   blocks.append(fieldset);
 }
 
-async function privateImage(id) {
+const privateImageRequests = new Map();
+function privateImage(id, variant) {
+  const key = [storagePrefix, id, variant].join(':');
+  if (privateImageRequests.has(key)) return privateImageRequests.get(key);
+  const promise = requestPrivateImage(id, variant).catch(error => {
+    privateImageRequests.delete(key);
+    throw error;
+  });
+  privateImageRequests.set(key, promise);
+  if (privateImageRequests.size > 14) privateImageRequests.delete(privateImageRequests.keys().next().value);
+  return promise;
+}
+
+async function requestPrivateImage(id, variant) {
   if (!/^[0-9a-f]{32}$/.test(id)) throw new Error('Imagem inválida.');
-  const response = await fetch(apiBase + '/api/cms/admin/images/' + id, {
+  const response = await fetch(apiBase + '/api/cms/admin/images/' + id + (variant ? '?variant=' + variant : ''), {
     headers: adminHeaders(), cache: 'no-store',
   });
   if (!response.ok) throw new Error('Imagem indisponível.');
@@ -613,6 +628,17 @@ blocks.addEventListener('click', event => {
   if (button.dataset.action === 'up') block.previousElementSibling?.before(block);
   if (button.dataset.action === 'down') block.nextElementSibling?.after(block);
   if (button.dataset.action === 'block') block.remove();
+  if (button.dataset.action === 'library') {
+    chooseMedia(item => {
+      if (!block.isConnected) return;
+      block.dataset.image = item.id;
+      block.querySelector('[name="alt"]').value = item.alt || '';
+      showImage(block);
+      stagePage(true);
+      refreshPreview();
+    });
+    return;
+  }
   if (button.dataset.action === 'image') {
     block.dataset.image = '';
     showImage(block);
@@ -631,8 +657,7 @@ blocks.addEventListener('change', async event => {
   input.disabled = true;
   indicator.textContent = 'Enviando imagem…';
   try {
-    if (file.size > 2 * 1024 * 1024) throw new Error('Selecione uma imagem de até 2 MB.');
-    const image = await adminRequest('cms/admin/images', 'POST', file, file.type);
+    const image = await uploadMedia(file);
     if (!block.isConnected) return;
     block.dataset.image = image.id;
     input.value = '';
@@ -719,7 +744,7 @@ function showScreen() {
   const route = rawRoute || 'painel';
   const isPage = Object.hasOwn(pageCatalog, route) || Object.hasOwn(entries, route) ||
     route === 'nova-pagina' || route === 'site.catalogo' || route === 'site.identidade';
-  const showDashboard = !isPage && !['conta', 'site.configuracoes', 'site.canais'].includes(route);
+  const showDashboard = !isPage && !['conta', 'site.configuracoes', 'site.canais', 'site.midia'].includes(route);
   document.querySelector('#dashboard').hidden = !showDashboard;
   if (showDashboard) renderDashboard();
   document.querySelector('#account-panel').hidden = route !== 'conta';
@@ -733,6 +758,8 @@ function showScreen() {
   markActive();
   navigationToggle.setAttribute('aria-expanded', 'false');
   if (isPage || route === 'site.canais') openPage(route);
+  document.querySelector('#media-screen').hidden = route !== 'site.midia';
+  if (route === 'site.midia') { moveLibrary(); loadMedia(); }
   openPagePreview(route);
   if (!collectionPanel.hidden) loadCollection(route, itemId, collectionRevision);
   title.focus();
@@ -844,6 +871,13 @@ async function loadCollection(kind, itemId, revision) {
       input.value = initial[name] || '';
       if (required) input.minLength = name === 'content_markdown' ? 1 : 2;
       if (input.tagName === 'TEXTAREA') input.rows = name === 'content_markdown' ? 9 : 3;
+      if (name === 'cover_image_url') {
+        mediaButton(form, 'Selecionar capa da biblioteca', () => chooseMedia(item => {
+          if (!input.isConnected) return;
+          input.value = '/api/cms/images/' + item.id;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        }));
+      }
       if (name === 'slug') {
         input.pattern = '[a-z0-9]+(?:\\x2D[a-z0-9]+)*';
         input.readOnly = Boolean(record);

@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from app.services.media import MediaPlacement
 from app.services.visual_content import VISUAL_FIELDS
 
 IDENTITY = "site.identidade"
@@ -35,6 +36,7 @@ class Gradient(BaseModel):
 
 class Appearance(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    media: MediaPlacement | None = None
     color: Color | None = None
     background: Color | Gradient | None = None
     border_color: Color | None = None
@@ -97,7 +99,7 @@ LAYOUT = {
     "align",
 }
 ICON = {"icon", "icon_color", "icon_size", "icon_stroke", "icon_opacity"}
-SURFACE = LAYOUT | {"background"}
+SURFACE = LAYOUT | {"background", "media"}
 EFFECTS = {"motion", "speed", "intensity", "glow"}
 PROPERTIES = {
     "text": TEXT,
@@ -111,6 +113,7 @@ PROPERTIES = {
     "page": SURFACE,
     "effect": EFFECTS,
     "icon": ICON,
+    "image": {"media"},
     "body": {
         "font",
         "background",
@@ -121,11 +124,16 @@ PROPERTIES = {
         "primary",
         "secondary",
         "surface",
-        "institutional_gradient",
+        "institutional_gradient", "media",
     },
 }
-GLOBAL_TYPES = {"body": "body", "heading": "heading", "button": "button", "card": "card"}
-TARGET = re.compile(r"(text|heading|button|card|section|page|effect|icon):([a-z0-9.-]{1,120})")
+GLOBAL_TYPES = {
+    "body": "body", "heading": "heading", "button": "button", "card": "card",
+    "logo": "image", "logo-header": "image", "logo-footer": "image", "favicon": "image",
+}
+TARGET = re.compile(
+    r"(text|heading|button|card|section|page|effect|icon|image):([a-z0-9.-]{1,120})"
+)
 
 
 def style_role(route: str, key: str) -> str | None:
@@ -136,6 +144,11 @@ def style_role(route: str, key: str) -> str | None:
         return None
     role, name = match.groups()
     if role == "page" and name == "root":
+        return role
+    if role == "image" and (
+        re.fullmatch(r"managed\.block\.[0-9a-f]{32}\.image", name)
+        or (route, name) in {("cabecalho-site", "shared.logo"), ("rodape-site", "shared.logo")}
+    ):
         return role
     known = VISUAL_FIELDS.get(route, set())
     if role in {"card", "icon"} and any(

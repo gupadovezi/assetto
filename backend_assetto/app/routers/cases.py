@@ -13,6 +13,7 @@ from app.schemas.case_study import (
     CaseStudySummaryOut,
     CaseStudyUpdate,
 )
+from app.services.media import lock_media, validate_image_references
 
 router = APIRouter(prefix="/api/cases", tags=["cases"])
 
@@ -49,6 +50,8 @@ def get_case_by_slug(slug: str, db: Session = Depends(get_db)) -> CaseStudy:
     dependencies=[Depends(require_admin)],
 )
 def create_case(payload: CaseStudyCreate, db: Session = Depends(get_db)) -> CaseStudy:
+    lock_media(db)
+    validate_image_references(db, payload.model_dump())
     if db.scalar(select(CaseStudy).where(CaseStudy.slug == payload.slug)):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Slug já existe.")
     case = CaseStudy(**payload.model_dump())
@@ -69,6 +72,8 @@ def list_all_cases(db: Session = Depends(get_db)) -> list[CaseStudy]:
 def update_case(
     case_id: uuid.UUID, payload: CaseStudyUpdate, db: Session = Depends(get_db)
 ) -> CaseStudy:
+    lock_media(db)
+    validate_image_references(db, payload.model_dump(exclude_unset=True))
     case = db.get(CaseStudy, case_id)
     if not case:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Case não encontrado.")

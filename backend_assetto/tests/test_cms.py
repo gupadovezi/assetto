@@ -1,6 +1,7 @@
-import base64
+from io import BytesIO
 
 import pytest
+from PIL import Image
 
 
 def test_manage_page_and_image(client, admin_headers):
@@ -11,10 +12,9 @@ def test_manage_page_and_image(client, admin_headers):
     ).status_code == 200
     assert client.get("/api/cms/pages").json() == {}
 
-    image = base64.b64decode(
-        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMB"
-        "/6X+Qj0AAAAASUVORK5CYII="
-    )
+    buffer = BytesIO()
+    Image.new("RGB", (16, 16)).save(buffer, "PNG")
+    image = buffer.getvalue()
     uploaded = client.post(
         "/api/cms/admin/images", content=image,
         headers={**admin_headers, "Content-Type": "image/png"},
@@ -33,7 +33,9 @@ def test_manage_page_and_image(client, admin_headers):
         headers=admin_headers,
     ).status_code == 200
     assert client.get("/api/cms/pages").json()["nova-pagina"]["blocks"][0]["image_id"] == image_id
-    assert client.get(f"/api/cms/images/{image_id}").content == image
+    public = client.get(f"/api/cms/images/{image_id}")
+    assert public.headers["content-type"] == "image/webp"
+    assert Image.open(BytesIO(public.content)).size == (16, 16)
 
     assert client.put(
         "/api/cms/admin/pages/nova-pagina", json={"title": "Rascunho"}, headers=admin_headers
@@ -62,7 +64,7 @@ def test_preview_shell_contains_no_private_content(client, admin_headers):
     assert "form-action 'none'" in policy
     assert "frame-ancestors 'self'" in policy
     public = client.get("/").text
-    tag = '<script src="/preview-frame.js?v=533" defer></script>'
+    tag = '<script src="/preview-frame.js?v=534" defer></script>'
     entry = '<script src="/api.js?v=521"'
     assert shell.text == public.replace(entry, tag + entry, 1)
     assert "private-preview-test" not in shell.text

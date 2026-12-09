@@ -10,7 +10,18 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import OperationalError
 
 from app.config import get_settings
-from app.routers import admin_auth, blog, booking, cases, cms, contact, health, newsletter, site
+from app.routers import (
+    admin_auth,
+    blog,
+    booking,
+    cases,
+    cms,
+    contact,
+    health,
+    media,
+    newsletter,
+    site,
+)
 
 settings = get_settings()
 
@@ -25,7 +36,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allow_headers=["Authorization", "Content-Type"] + (
+    allow_headers=["Authorization", "Content-Type", "X-Image-Name"] + (
         ["X-Admin-Api-Key"] if settings.development_admin_auth_enabled else []
     ),
 )
@@ -61,6 +72,7 @@ app.include_router(cases.router)
 app.include_router(booking.router)
 app.include_router(site.router)
 app.include_router(cms.router)
+app.include_router(media.router)
 app.include_router(admin_auth.router)
 
 # Serve the website when running the API directly from the repository.
@@ -72,7 +84,7 @@ if (frontend / "index.html").is_file():
         source = (frontend / "index.html").read_bytes().decode("utf-8")
         source = source.replace(
             '<script src="/api.js?v=521" defer>',
-            '<script src="/preview-frame.js?v=533" defer></script>'
+            '<script src="/preview-frame.js?v=534" defer></script>'
             '<script src="/api.js?v=521" defer>',
             1,
         )

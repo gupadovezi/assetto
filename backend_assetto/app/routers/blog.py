@@ -8,6 +8,7 @@ from app.database import get_db
 from app.dependencies import require_admin
 from app.models.blog import BlogPost
 from app.schemas.blog import BlogPostCreate, BlogPostOut, BlogPostSummaryOut, BlogPostUpdate
+from app.services.media import lock_media, validate_image_references
 
 router = APIRouter(prefix="/api/blog", tags=["blog"])
 
@@ -39,6 +40,8 @@ def get_post_by_slug(slug: str, db: Session = Depends(get_db)) -> BlogPost:
     dependencies=[Depends(require_admin)],
 )
 def create_post(payload: BlogPostCreate, db: Session = Depends(get_db)) -> BlogPost:
+    lock_media(db)
+    validate_image_references(db, payload.model_dump())
     if db.scalar(select(BlogPost).where(BlogPost.slug == payload.slug)):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Slug já existe.")
     post = BlogPost(**payload.model_dump())
@@ -57,6 +60,8 @@ def list_all_posts(db: Session = Depends(get_db)) -> list[BlogPost]:
 def update_post(
     post_id: uuid.UUID, payload: BlogPostUpdate, db: Session = Depends(get_db)
 ) -> BlogPost:
+    lock_media(db)
+    validate_image_references(db, payload.model_dump(exclude_unset=True))
     post = db.get(BlogPost, post_id)
     if not post:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post não encontrado.")

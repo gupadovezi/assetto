@@ -115,17 +115,21 @@ async function refreshPreview() {
     const draft = usingDraft && previewDraftFor(route);
     const collectionKey = ['blog', 'cases'].includes(route) ? route : null;
     const channels = usingDraft && channelDraftForPreview();
+    const theme = usingDraft && route !== 'site.identidade'
+      ? readLocal('page:site.identidade') || entries['site.identidade']?.draft : null;
+    const privateIds = [...new Set([...referencedMedia(draft), ...referencedMedia(theme)])];
     const [pages, site, images, collection] = await Promise.all([
       readPreviewSource('cms/pages'),
       readPreviewSource('site'),
-      Promise.all([...new Set((draft?.blocks || []).map(block => block.image_id).filter(Boolean))]
-        .map(async id => [id, await privateImage(id)])),
+      Promise.all(privateIds.map(async id => {
+        try { return [id, await privateImage(id, 'display')]; }
+        catch { return null; }
+      })),
       collectionKey ? readPreviewSource(collectionKey) : null,
     ]);
     if (revision !== previewRevision) return;
     if (draft) pages[route] = applyPreviewDraft(pages[route], draft);
     if (usingDraft && route !== 'site.identidade') {
-      const theme = readLocal('page:site.identidade') || entries['site.identidade']?.draft;
       if (theme) pages['site.identidade'] = applyPreviewDraft(pages['site.identidade'], theme);
     }
     if (channels) {
@@ -136,7 +140,7 @@ async function refreshPreview() {
     frame.title = 'Pré-visualização do site · ' + versionName;
     frame.setAttribute('sandbox', 'allow-scripts');
     frame.referrerPolicy = 'no-referrer';
-    const data = { type: 'content', path, scope: route, allowEdit: usingDraft, pages, site, images, collection };
+    const data = { type: 'content', path, scope: route, allowEdit: usingDraft, pages, site, images: images.filter(Boolean), collection };
     const message = usingDraft && !draft && !channels
       ? 'Sem rascunho nesta página. Exibindo a versão publicada.' : versionName;
     previewFrame = frame;
@@ -176,7 +180,7 @@ async function refreshPreview() {
       previewPort.postMessage({ type: 'visual-mode', enabled: inVisualEdit && usingDraft });
       if (inVisualEdit && usingDraft) {
         for (const [key, style] of Object.entries(pageAppearance)) {
-          previewPort.postMessage({ type: 'appearance-value', key, style });
+          sendMediaAppearance(key, style, previewPort);
         }
       }
       previewStatus.textContent = message;

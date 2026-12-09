@@ -14,12 +14,12 @@
 | 5.3.1 · Editor visual de conteúdo | Publicada | Seleção contextual, propriedades tipadas, edição imediata em rascunho, desfazer, refazer, restauração e publicação explícita. |
 | 5.3.2 · Aparência | Implementada e validada | Seletor completo de cores, gradientes, catálogo Lucide, tipografia e controles de superfícies, layout e efeitos compatíveis. |
 | 5.3.3 · Identidade visual global | Implementada e validada | Paleta, fundo, tipografia e padrões de títulos, cards e botões com herança e restauração. |
-| 5.3.4 · Imagens | Planejada | Integração com mídia, edição de imagem, logotipos, fundos e atributos responsivos. |
-| 5.4 · Estrutura | Planejada | Visibilidade, ordenação permitida e estrutura das páginas. |
+| 5.3.4 · Imagens | Implementada e validada | Mídia no editor integrado, recortes não destrutivos, ponto focal, fundos, marcas e favicon. |
+| 5.4 · Estrutura | Próxima etapa | Visibilidade, ordenação permitida e estrutura das páginas. |
 | 6 · Histórico | Planejada | Recuperação de versões e proteção contra edições concorrentes. |
-| Biblioteca de mídia | Pendente | Catálogo, reutilização e privacidade de mídia. |
+| 8 · Biblioteca de mídia | Implementada e validada | Grade e lista, upload, organização, deduplicação, miniaturas, privacidade, referências e remoção segura. |
 | 7 · Canais de comunicação | Pendente | Administração de canais, destinos e mensagens. |
-| 8 · Blog, Cases e SEO | Pendente | Evoluir as telas de Blog e Cases existentes e editar metadados de SEO. |
+| Blog, Cases e SEO | Pendente | As capas podem usar a biblioteca. Evolução das telas e metadados de SEO seguem no escopo anterior. |
 | 9 · Validação final | Pendente | Confirmar RLS e grants, executar testes em PostgreSQL descartável e auditar autenticação e CI. |
 | 10 · Evolução das páginas internas | Pendente | Evolução visual e de conteúdo após revisão da homepage e das interações. |
 
@@ -27,4 +27,4 @@ Pendências técnicas: cinco erros de tipagem em arquivos de teste em `mypy .`, 
 
 ## Requisitos aprovados para as próximas subetapas
 
-- **5.3.4:** reutilizar upload privado e mídia existentes para substituir imagens, logotipos e fundos. Prever seleção de mídia, recorte, proporção, dimensões, ponto focal, posição, preenchimento, opacidade, arredondamento, texto alternativo e atributos responsivos. A biblioteca completa continua em uma etapa própria.
+- **5.4:** editar apenas seções suportadas pelo renderizador, preservar identificadores existentes e manter o fluxo de rascunho e publicação. Acrescentar cenários ao checklist consolidado em `docs/ADMIN_ACCEPTANCE_CHECKLIST.md`.
