@@ -1,5 +1,7 @@
 # Auditoria técnica da ASSETTO
 
+O [fechamento técnico](FINAL_ACCEPTANCE_MATRIX.md) registra as verificações posteriores e substitui as estimativas desta auditoria sobre grants, credenciais, convites e recuperação.
+
 A revisão começou no commit c88728e713c47967d36519dd641f373dbf33d921, referência de reversão. As verificações de produção foram de leitura. Os testes com gravação usaram dados descartáveis.
 
 | Área | Evidência e resultado |
@@ -8,7 +10,7 @@ A revisão começou no commit c88728e713c47967d36519dd641f373dbf33d921, referên
 | CMS, mídia e SEO | Cobertura automatizada de revisões, restauração, uploads, URLs, imagens privadas e HTML inicial. A retirada de artigos passou a exigir a revisão vigente e registrar a operação sem apagar o rascunho. |
 | Preview | A prévia usa iframe sem allow-same-origin, canal dedicado, dados explicitamente permitidos e CSP sem conexão direta ou envio de formulários. Os testes anteriores do editor e a checagem pública do iframe complementam a revisão de código. |
 | PostgreSQL | PostgreSQL 18.7 em binários oficiais EDB, ligado apenas a 127.0.0.1, fora de produção. Alembic até 0003. Duas gravações simultâneas com a mesma revisão resultaram em 200 e 409. Publicação, restauração e bloqueio de exclusão de mídia histórica passaram. |
-| RLS e grants | Nove tabelas públicas com RLS ativa e zero políticas. managed_pages, media_images e site_content mantêm grants de leitura e inserção para papéis da API, bloqueados pela RLS atual. Não foram encontrados views legíveis ou funções públicas SECURITY DEFINER executáveis por esses papéis. O banco ocupava aproximadamente 11,8 MB e indicava max_connections de 60 na consulta. |
+| RLS e grants | Nove tabelas com RLS ativa e zero políticas. O fechamento confirmou sete grants diretos em cada uma de managed_pages, media_images e site_content para cada papel da API. RLS restringe acesso às linhas, enquanto TRUNCATE e REFERENCES escapam da RLS. Consulte a matriz para os papéis e scripts exatos. |
 | Dependências e CI | A auditoria encontrou avisos em Starlette e python-dotenv. Atualizados apenas o framework dependente e os pacotes afetados. pip-audit sem avisos no conjunto resolvido. CI ampliada para mypy ., JavaScript e PostgreSQL descartável. |
 | Responsividade | Homepage, catálogo, Sites e entrada do painel foram medidos em 1440, 1280, 1024, 768, 390 e 360 px, sem rolagem horizontal no documento. O teste de edição autenticada com conta real continua no checklist. |
 | Acessibilidade | axe-core nas mesmas quatro rotas, sem violações automatizadas detectadas no conjunto executado. Contraste sobre fundos e gradientes pede inspeção manual. Leitor de tela e todos os estados do painel autenticado exigem validação adicional. |

@@ -33,4 +33,12 @@ Use o [painel oficial](https://assetto-three.vercel.app/admin). Registre data, p
 
 ### Separação entre testes técnicos e aceite da equipe
 
+- [x] ACL original, revogação, reversão e cenário do CMS conferidos em PostgreSQL descartável. A operação de produção aguarda autorização específica.
+- [x] Troca de senha com encerramento global e tratamento da falha de revogação verificados com respostas simuladas.
+- [ ] Provisionar a chave elevada, conferir retorno, expiração e SMTP do Supabase e aceitar convite e recuperação com caixa interna autorizada.
+- [ ] Configurar notificações do FastAPI e confirmar chegada a uma caixa interna.
+- [ ] Decidir a hospedagem comercial e fornecer os arquivos oficiais da marca.
+
+A [matriz de aceite](FINAL_ACCEPTANCE_MATRIX.md) contém prioridades, evidências e os passos de configuração.
+
 Os resultados técnicos estão em [AUDITORIA](TECHNICAL_AUDIT.md). A tabela acima é o roteiro de aceite com conta real. Use caixas internas autorizadas e conteúdo descartável. Registre como pendente qualquer cenário que dependa de autorização de publicação, configuração de SMTP ou arquivos oficiais ainda não fornecidos.

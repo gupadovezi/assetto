@@ -23,7 +23,7 @@
 | 9 · Validação final | Auditoria técnica executada | Aceite consolidado com conta real e validações externas conforme checklist e relatório técnico. |
 | 10 · Evolução das páginas internas | Pendente | Evolução visual e de conteúdo após revisão da homepage e das interações. |
 
-Pendências técnicas incluem a revisão de RLS e grants, PostgreSQL descartável, provisionamento da chave de convites, validação de recuperação de senha e SMTP, acessibilidade e desempenho. Os erros de tipagem dos testes foram corrigidos. A nova marca aguarda os arquivos oficiais.
+A [matriz de aceite](FINAL_ACCEPTANCE_MATRIX.md) registra os grants validados localmente e o fluxo de senha ajustado. O aceite de produção depende de autorização de grants, provisionamento de Auth e e-mail, decisão de hospedagem comercial e arquivos oficiais da marca.
 
 ## Requisitos aprovados para as próximas subetapas
 

@@ -3,6 +3,32 @@ import pytest
 from app.config import Settings, get_settings
 
 
+@pytest.mark.parametrize("logout_fails", [False, True])
+def test_password_change_ends_sessions_without_retrying_the_update(
+    client, monkeypatch, logout_fails
+):
+    from fastapi import HTTPException
+
+    calls = []
+    monkeypatch.setattr("app.routers.admin_auth.admin_user", lambda token: {})
+
+    def request(method, path, **kwargs):
+        calls.append((method, path, kwargs))
+        if path == "logout" and logout_fails:
+            raise HTTPException(503)
+        return {}
+
+    monkeypatch.setattr("app.routers.admin_auth.auth_request", request)
+    response = client.put(
+        "/api/admin-auth/password",
+        headers={"Authorization": "Bearer fixture"},
+        json={"password": "Isolated-Test-123"},
+    )
+    assert response.json() == {"ok": True, "sessions_revoked": not logout_fails}
+    assert [entry[:2] for entry in calls] == [("PUT", "user"), ("POST", "logout")]
+    assert calls[-1][2]["params"] == {"scope": "global"}
+
+
 def test_invalid_login_does_not_reflect_password(client):
     password = "secret-marker-" * 100
     response = client.post(

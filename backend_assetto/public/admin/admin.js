@@ -120,10 +120,12 @@ passwordForm.addEventListener('submit', event => {
     return;
   }
   runAuth(async () => {
-    await auth('password', 'PUT', { password: value });
+    const result = await auth('password', 'PUT', { password: value });
     passwordForm.reset();
-    await openWorkspace();
-    authStatus.textContent = 'Senha atualizada.';
+    invalidateAdminSession();
+    authStatus.textContent = result.sessions_revoked
+      ? 'Senha atualizada. Entre novamente.'
+      : 'Senha atualizada. Entre novamente. O encerramento das outras sessões não foi confirmado.';
   }, event.submitter);
 });
 inviteForm.addEventListener('submit', event => {

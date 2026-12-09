@@ -79,7 +79,12 @@ def logout(authorization: str = Header(default="")):
 def password(payload: PasswordInput, authorization: str = Header(default="")):
     token, _ = user_for(authorization)
     auth_request("PUT", "user", token=token, body={"password": payload.password.get_secret_value()})
-    return {"ok": True}
+    try:
+        auth_request("POST", "logout", token=token, params={"scope": "global"})
+    except HTTPException:
+        # The password is already committed at the provider.
+        return {"ok": True, "sessions_revoked": False}
+    return {"ok": True, "sessions_revoked": True}
 
 
 @router.post("/invite", status_code=201)
@@ -91,10 +96,17 @@ def invite(payload: EmailInput, authorization: str = Header(default="")):
         "POST", "invite", elevated=True, body=payload.model_dump(),
         params={"redirect_to": get_settings().admin_redirect_url},
     )
-    auth_request(
-        "PUT", "admin/users/" + invited["id"], elevated=True,
-        body={"app_metadata": {"assetto_role": "admin"}},
-    )
+    try:
+        auth_request(
+            "PUT", "admin/users/" + invited["id"], elevated=True,
+            body={"app_metadata": {"assetto_role": "admin"}},
+        )
+    except (HTTPException, KeyError) as error:
+        raise HTTPException(
+            502,
+            "O convite pode ter sido emitido. "
+            "Confira o papel da conta no Supabase antes de reenviar.",
+        ) from error
     return {"ok": True}
 
 

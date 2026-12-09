@@ -198,3 +198,8 @@ Auditoria e estabilização
 - Reversão: c88728e713c47967d36519dd641f373dbf33d921, deployment dpl_CahQ1h4ZFT1JAGkDBSyCophXd4ux.
 - Ver docs/TECHNICAL_AUDIT.md para evidências, limites e pendências. PostgreSQL descartável validado com migrações, concorrência, restauração e histórico de mídia.
 - Próxima etapa: validação consolidada com a equipe conforme docs/ADMIN_ACCEPTANCE_CHECKLIST.md. Nenhuma etapa nova iniciada.
+
+Encerramento para aceitação final
+
+- Consulte docs/FINAL_ACCEPTANCE_MATRIX.md para grants validados localmente, instruções de Auth e SMTP, custos de hospedagem e referência de reversão.
+- Referência de produção anterior ao fechamento: 3752c275905fceef529f8fc5e5a8bd8607223456, deployment dpl_5CG3UmWBWfuNaTTNYNBMW1rHQvq5.
