@@ -17,7 +17,7 @@ def test_schema_endpoint_matches_banner_markup(client):
     assert response.status_code == 200
     assert {key: response.json()[key] for key in SCHEMA} == SCHEMA
     public = Path(__file__).resolve().parents[1] / "public"
-    html = (public / "index.html").read_text(encoding="utf-8")
+    html = (public / "site-shell.html").read_text(encoding="utf-8")
     hero = html.split("<!-- HERO -->")[1].split("</section>")[0]
     for key, field in FIELDS.items():
         if field["type"] == "url":

@@ -8,9 +8,10 @@
   ],
   "functions": {
     "app/server.py": {
-      "includeFiles": "public/{index.html,service-pages.js,service-copy.js,service-demos.js,service-illustrations.js}"
+      "includeFiles": "public/{site-shell.html,service-pages.js,service-copy.js,service-demos.js,service-illustrations.js}"
     }
   },
+  "redirects": [{ "source": "/index.html", "destination": "/", "permanent": true }],
   "rewrites": [
     { "source": "/", "destination": "/public-render/home" },
     { "source": "/solucoes", "destination": "/public-render/catalog" },

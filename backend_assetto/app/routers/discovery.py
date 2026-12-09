@@ -15,7 +15,7 @@ from app.services.seo import SeoSettings, render_metadata
 from app.services.visual_content import SERVICES
 
 router = APIRouter(include_in_schema=False)
-HTML = Path(__file__).resolve().parents[2] / "public" / "index.html"
+HTML = Path(__file__).resolve().parents[2] / "public" / "site-shell.html"
 LANDINGS = {
     "inicio": ("/", "ASSETTO | Engenharia de software, IA e automação"),
     "site.catalogo": ("/solucoes", "Soluções | ASSETTO"),

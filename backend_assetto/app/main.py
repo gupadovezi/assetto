@@ -80,11 +80,11 @@ app.include_router(admin_auth.router)
 # Serve the website when running the API directly from the repository.
 backend_root = Path(__file__).resolve().parents[1]
 frontend = backend_root / "public"
-if (frontend / "index.html").is_file():
+if (frontend / "site-shell.html").is_file():
     app.include_router(discovery.router)
     @app.get("/admin-preview", include_in_schema=False)
     def preview_shell() -> HTMLResponse:
-        source = (frontend / "index.html").read_bytes().decode("utf-8")
+        source = (frontend / "site-shell.html").read_bytes().decode("utf-8")
         source = source.replace(
             '<script src="/api.js?v=521" defer>',
             '<script src="/preview-frame.js?v=537" defer></script>'

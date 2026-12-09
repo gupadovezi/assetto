@@ -41,7 +41,7 @@ test('legacy title endings are separated from the new inline highlight', () => {
 });
 
 test('homepage keeps seven stable sections and all nine service cards', () => {
-  const html = read('index.html');
+  const html = read('site-shell.html');
   assert.deepEqual([...html.matchAll(/data-cms-section="home\.([a-z]+)"/g)].map(m => m[1]),
     ['hero', 'principles', 'services', 'autonomy', 'process', 'about', 'contact']);
   assert.equal(solutionCatalog.length, 9);

@@ -41,7 +41,7 @@ Para produção, configure um PostgreSQL persistente com `DATABASE_URL`, aplique
 `alembic upgrade head` no ambiente autorizado. O padrão de `ENVIRONMENT` é
 `production`. Para usar o frontend separado, configure o proxy do host de frontend
 para encaminhar `/api/*` à API. Se acessar a API em outra origem diretamente,
-defina a URL pública HTTPS da API na meta tag `assetto-api` de `public/index.html` e
+defina a URL pública HTTPS da API na meta tag `assetto-api` de `public/site-shell.html` e
 `public/admin/index.html`. Informe origens HTTP(S) explícitas em `CORS_ORIGINS`,
 separadas por vírgulas e sem caminho ou barra final. Na mesma origem, deixe a lista vazia.
 Na Vercel, use `backend_assetto` como diretório raiz do projeto FastAPI.
