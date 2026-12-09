@@ -20,6 +20,9 @@ if uses_transaction_pooler:
     engine = create_engine(
         database_url, poolclass=NullPool, connect_args={"prepare_threshold": None}
     )
+elif database_url.get_backend_name() == "postgresql" and settings.environment == "production":
+    # Serverless workers must release connections rather than retain idle sessions.
+    engine = create_engine(database_url, poolclass=NullPool)
 else:
     engine = create_engine(database_url, pool_pre_ping=True)
 

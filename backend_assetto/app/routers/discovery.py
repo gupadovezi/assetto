@@ -4,6 +4,7 @@ from xml.sax.saxutils import escape
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from sqlalchemy import select
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -46,7 +47,15 @@ def seo_page(
     article: bool = False,
     route: str = "",
 ) -> HTMLResponse:
-    body = published(db, key)
+    degraded = False
+    try:
+        body = published(db, key)
+        base = published(db, "site.identidade").get("seo") or {}
+    except OperationalError:
+        if key not in LANDINGS:
+            raise
+        degraded = True
+        body, base = {}, {}
     values = body.get("seo") or {}
     if article:
         fields = body.get("fields") or {}
@@ -57,7 +66,7 @@ def seo_page(
         HTML.read_text(encoding="utf-8"),
         origin(),
         path,
-        published(db, "site.identidade").get("seo") or {},
+        base,
         {**values, "fallback": body.get("title") or fallback},
         index,
         article,
@@ -65,6 +74,8 @@ def seo_page(
     if route:
         html = html.replace("<body>", f'<body data-public-route="{escape(route)}">', 1)
     headers = {"X-Robots-Tag": "noindex, follow"} if not indexable else {}
+    if degraded:
+        headers["Cache-Control"] = "no-store"
     return HTMLResponse(html, headers=headers)
 
 
