@@ -33,7 +33,9 @@ from app.services.versions import record as record_version
 router = APIRouter(prefix="/api/cms", tags=["media"])
 admin = [Depends(require_admin)]
 Variant = Literal["display", "thumbnail"]
-PUBLIC_IMAGE_CACHE = "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400"
+PUBLIC_IMAGE_CACHE = "public, max-age=86400"
+# Vercel strips s-maxage from Cache-Control, so the CDN rule travels separately.
+PUBLIC_IMAGE_CDN_CACHE = "max-age=604800, stale-while-revalidate=86400"
 
 
 class Metadata(BaseModel):
@@ -261,6 +263,7 @@ def image_response(
         headers={
             "X-Content-Type-Options": "nosniff",
             "Cache-Control": cache,
+            **({} if private else {"CDN-Cache-Control": PUBLIC_IMAGE_CDN_CACHE}),
         },
     )
 
