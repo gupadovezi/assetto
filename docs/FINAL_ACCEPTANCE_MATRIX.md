@@ -4,7 +4,7 @@ Verificação de 9 de dezembro de 2026. Ambiente de aceite: [painel oficial](htt
 
 | Pendência | Situação | Correção | Evidência | Dependência externa | Ação da equipe | Prioridade |
 | --- | --- | --- | --- | --- | --- | --- |
-| Grants do CMS | Excesso em três tabelas | SQL de revogação e reversão | ACL, RLS e fluxo do CMS validados em PostgreSQL descartável | Autorização para produção | Conferir papel do backend e autorizar execução | Alta |
+| Grants do CMS | Revogados em produção após autorização específica | Removidas 48 concessões de `anon` e `authenticated` nas três tabelas | ACL efetiva, RLS, dados e APIs verificados em produção | Sessão administrativa para aceite de gravação | Entrar no painel oficial e salvar e reler um rascunho descartável | Alta |
 | Convites | Chave elevada ausente em Production | Fluxo informa falha parcial de atribuição de papel | Metadados Vercel e controle de papel no backend | Chave, retorno e SMTP | Provisionar a chave, configurar Auth e testar como owner com caixa interna | Alta |
 | Recuperação | Código ajustado, aceite real pendente | Revogação global após a troca e retorno ao login | Testes de sucesso e falha do logout | Retorno, expiração e SMTP | Validar link válido, expirado e login com conta interna | Alta |
 | Notificações | Padrão console | Configuração existente documentada | Metadados Vercel e configuração do backend | Provedor e remetente | Configurar Resend e confirmar chegada em caixa interna | Alta |
@@ -13,9 +13,31 @@ Verificação de 9 de dezembro de 2026. Ambiente de aceite: [painel oficial](htt
 
 ## Grants e RLS
 
-Em produção, `public.managed_pages`, `public.media_images` e `public.site_content` têm a mesma ACL. `anon`, `authenticated` e `service_role` recebem diretamente SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES e TRIGGER, sem opção de repasse. O proprietário `postgres` tem os sete com opção de repasse. As três tabelas têm RLS ativa, sem FORCE e sem políticas. A RLS nega acesso às linhas de papéis sujeitos à política padrão, mas TRUNCATE e REFERENCES são operações fora da RLS. A ACL amplia a exposição via conexões capazes de executá-las ou se forem adicionadas políticas no futuro. [PostgreSQL RLS](https://www.postgresql.org/docs/current/ddl-rowsecurity.html)
+Antes da revogação em produção (PostgreSQL 17.12), `public.managed_pages`, `public.media_images` e `public.site_content` tinham a mesma ACL direta. O outorgante `postgres` registrava SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER e MAINTAIN para si e para `anon`, `authenticated` e `service_role`, sem opção de repasse explícita nas entradas. Como proprietário, `postgres` tem a opção implícita de conceder privilégios. O catálogo inclui `MAINTAIN`, que ficou fora da consulta anterior. RLS está habilitada nas três tabelas, sem FORCE e sem políticas. `anon` e `authenticated` estão sujeitos à negativa padrão das operações sobre linhas. TRUNCATE e REFERENCES não passam pela RLS. [Privilégios do PostgreSQL](https://www.postgresql.org/docs/17/ddl-priv.html) · [RLS](https://www.postgresql.org/docs/17/ddl-rowsecurity.html)
 
-O FastAPI conecta via SQLAlchemy e `DATABASE_URL`. Precisa ler e persistir páginas, ler, inserir e excluir registros de mídia e ler, inserir e atualizar conteúdo do site. Para essas tabelas, o CMS não depende de grants a `anon` ou `authenticated`. A proposta preserva proprietário, `service_role` e RLS. Após autorização específica, conferir papel efetivo do backend e ACL vigente, executar [revogação](sql/assetto-cms-revoke-api-grants.sql) e validar login, leitura pública e escrita controlada no CMS. Se necessário, executar [reversão](sql/assetto-cms-restore-api-grants.sql), que repõe os 42 grants verificados. Foram verificadas ACL inicial, revogação e restauração em PostgreSQL 18.7 local, além do teste de concorrência de revisões, publicação, restauração e proteção de mídia após revogar. Produção foi consultada em leitura.
+Em 9 de dezembro de 2026, leituras de `/api/site` e `/api/cms/pages` no domínio oficial geraram incrementos nas consultas de `site_content` e `managed_pages` atribuídas a `postgres` em `pg_stat_statements`. O código usa a mesma sessão SQLAlchemy, configurada por `DATABASE_URL`, para as três tabelas. `postgres` é proprietário e tem BYPASSRLS. A revogação de `anon` e `authenticated` preserva o acesso usado pelo CMS. A consulta também confirmou ausência de grants de coluna, grants a PUBLIC e papéis herdados por `anon` ou `authenticated`. O teste anterior em PostgreSQL descartável cobriu concorrência de revisões, publicação, restauração e proteção de mídia após a revogação. Nesta revisão, a revogação e a reversão com MAINTAIN foram executadas em PostgreSQL 18.7 descartável. A comparação das entradas da ACL restaurada reproduziu as 96 entradas iniciais.
+
+### Aplicação e reversão
+
+1. Após autorização específica, abrir o SQL Editor do projeto Supabase de produção. Registrar a ACL via `pg_class.relacl` e `aclexplode`, bem como proprietário, RLS e políticas. Se a ACL divergir deste inventário, reavaliar os scripts antes de prosseguir.
+2. Executar em uma única operação o [script de revogação](sql/assetto-cms-revoke-api-grants.sql). Confirmar que `anon` e `authenticated` perderam os oito privilégios nas três tabelas e que `postgres`, `service_role`, RLS e políticas mantiveram o estado inicial.
+3. No domínio oficial, conferir `/api/site`, `/api/cms/pages`, login e leitura do editor. Com conta e dados descartáveis autorizados, salvar rascunho e confirmar a releitura no painel. Registrar o resultado sem publicar conteúdo de teste.
+4. Se a checagem indicar regressão, executar como `postgres` o [script de reversão](sql/assetto-cms-restore-api-grants.sql), que repõe os 48 grants diretos observados, inclusive MAINTAIN. Repetir a comparação da ACL e as verificações do painel.
+
+### Registro da execução em produção
+
+Em 9 de dezembro de 2026, a revogação autorizada foi executada em uma transação no projeto Supabase `assetto` (`lylghepdaxowlvwrkrtv`), conectado ao FastAPI do domínio oficial. O deployment de referência antes da operação servia `16ef9d275d845e21c164766f42d546f94ffd079a`. As consultas do CMS e de conteúdo voltaram a identificar `postgres` por `pg_stat_statements`.
+
+| Papel | Privilégios efetivos antes | Privilégios efetivos depois |
+| --- | ---: | ---: |
+| `anon` | 24 | 0 |
+| `authenticated` | 24 | 0 |
+| `postgres` | 24 | 24 |
+| `service_role` | 24 | 24 |
+
+O inventário anterior nesta seção registra os oito privilégios por tabela e papel. A ACL após a alteração contém exclusivamente as entradas esperadas de `postgres` e `service_role`, com proprietário `postgres`, RLS habilitada sem FORCE e zero políticas, como antes. Contagens e assinaturas das linhas das três tabelas coincidiram antes e depois, inclusive a linha de `managed_pages`. `/api/site`, `/api/cms/pages` e `/admin` retornaram 200 com corpos idênticos. Sem sessão, `/api/admin-auth/me`, `/api/cms/admin/pages`, `/api/cms/admin/images` e `/api/site/admin/channels` retornaram 401 com os mesmos corpos.
+
+As verificações disponíveis não indicaram regressão. O aceite de leitura e gravação autenticadas pela interface ainda requer sessão administrativa autorizada. A equipe deve revisar a biblioteca, salvar e reler um rascunho descartável no painel oficial. A operação não alterou rascunhos.
 
 ## Convites e recuperação
 
@@ -25,7 +47,7 @@ O FastAPI conecta via SQLAlchemy e `DATABASE_URL`. Precisa ler e persistir pági
 4. Com caixa interna autorizada, um `owner` envia o convite e confere `app_metadata.assetto_role=admin` no Supabase. O backend impede convites por `admin` e acesso de contas sem papel aceito. Se o convite puder ter sido enviado sem atribuição de papel, verifique o registro antes de repetir.
 5. Na recuperação, teste recebimento, retorno, link válido e expirado, senha nova e rejeição da anterior com uma conta de teste interna. O painel remove o token do fragmento antes de usá-lo e a API valida o Bearer e o papel antes de trocar a senha. A revogação global invalida tokens de renovação. JWTs já emitidos podem continuar válidos até expirar. O logout cotidiano usa escopo local. [Sessões Supabase](https://supabase.com/docs/guides/auth/sessions) · [Logout](https://supabase.com/docs/reference/javascript/auth-signout)
 
-As URLs permitidas, os templates, a expiração e o SMTP efetivos exigem conferência no painel Supabase. Os testes de Auth usaram respostas simuladas.
+Na nova consulta aos metadados de Production, `SUPABASE_PUBLISHABLE_KEY` está cadastrada. `SUPABASE_SECRET_KEY`, `SUPABASE_URL` e `ADMIN_REDIRECT_URL` estão ausentes. O backend usa o projeto Supabase padrão e o retorno oficial descrito acima. As URLs permitidas, os templates, a expiração e o SMTP efetivos exigem conferência no painel Supabase. O conector disponível fornece acesso ao catálogo SQL e não expõe a configuração do Supabase Auth. Os testes anteriores de Auth usaram respostas simuladas.
 
 ## Notificações do FastAPI
 

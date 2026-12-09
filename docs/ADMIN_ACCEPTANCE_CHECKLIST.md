@@ -33,7 +33,8 @@ Use o [painel oficial](https://assetto-three.vercel.app/admin). Registre data, p
 
 ### Separação entre testes técnicos e aceite da equipe
 
-- [x] ACL original, revogação, reversão e cenário do CMS conferidos em PostgreSQL descartável. A operação de produção aguarda autorização específica.
+- [x] ACL original, revogação, reversão e cenário do CMS conferidos em PostgreSQL descartável. Revogação autorizada e aplicada em produção, com ACL, dados e APIs verificados.
+- [ ] Aceitar leitura da biblioteca e salvar e reler um rascunho descartável com sessão administrativa no painel oficial.
 - [x] Troca de senha com encerramento global e tratamento da falha de revogação verificados com respostas simuladas.
 - [ ] Provisionar a chave elevada, conferir retorno, expiração e SMTP do Supabase e aceitar convite e recuperação com caixa interna autorizada.
 - [ ] Configurar notificações do FastAPI e confirmar chegada a uma caixa interna.
