@@ -1,7 +1,16 @@
+import tomllib
 from io import BytesIO
+from pathlib import Path
 
 import pytest
 from PIL import Image
+
+
+def test_vercel_and_local_install_manifests_match():
+    root = Path(__file__).resolve().parents[1]
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    requirements = (root / "requirements.txt").read_text(encoding="utf-8")
+    assert set(project["project"]["dependencies"]) == set(requirements.splitlines())
 
 
 def raster(kind="PNG", size=(400, 240)):
