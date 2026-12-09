@@ -138,8 +138,8 @@ def test_library_reuses_metadata_and_preserves_draft_references(client, admin_he
         == 200
     )
     assert client.get(f"/api/cms/images/{image_id}").status_code == 404
-    assert client.delete(f"{endpoint}/{image_id}", headers=admin_headers).status_code == 200
-    assert client.put(theme, headers=admin_headers, json=identity).status_code == 422
+    assert client.delete(f"{endpoint}/{image_id}", headers=admin_headers).status_code == 409
+    assert client.put(theme, headers=admin_headers, json=identity).status_code == 200
 
 
 def test_crop_bounds_and_accessible_publication(client, admin_headers):

@@ -331,3 +331,4 @@ html:has(.commercial-dialog[open]) { overflow: hidden; }
   #solutions-menu, .solutions-chevron, #solutions-menu *, .catalog-card { transition: none !important; }
   .public-nav .mega-card:hover, .mega-card:hover > span:last-child, #solutions-menu[inert] { transform: none; }
 }
+[data-structure-hidden] { display: none !important; }

@@ -15,10 +15,10 @@
 | 5.3.2 · Aparência | Implementada e validada | Seletor completo de cores, gradientes, catálogo Lucide, tipografia e controles de superfícies, layout e efeitos compatíveis. |
 | 5.3.3 · Identidade visual global | Implementada e validada | Paleta, fundo, tipografia e padrões de títulos, cards e botões com herança e restauração. |
 | 5.3.4 · Imagens | Implementada e validada | Mídia no editor integrado, recortes não destrutivos, ponto focal, fundos, marcas e favicon. |
-| 5.4 · Estrutura | Próxima etapa | Visibilidade, ordenação permitida e estrutura das páginas. |
-| 6 · Histórico | Planejada | Recuperação de versões e proteção contra edições concorrentes. |
+| 5.4 · Estrutura | Implementada | Ordem e visibilidade de seções compatíveis e de blocos gerenciados, com prévia privada. |
+| 6 · Histórico | Implementada | Revisão de publicação, histórico privado, comparação, restauração, auditoria e controle otimista. |
 | 8 · Biblioteca de mídia | Implementada e validada | Grade e lista, upload, organização, deduplicação, miniaturas, privacidade, referências e remoção segura. |
-| 7 · Canais de comunicação | Pendente | Administração de canais, destinos e mensagens. |
+| 7 · Canais de comunicação | Próxima etapa | Evoluir canais, destinos e mensagens sobre o fluxo versionado existente. |
 | Blog, Cases e SEO | Pendente | As capas podem usar a biblioteca. Evolução das telas e metadados de SEO seguem no escopo anterior. |
 | 9 · Validação final | Pendente | Confirmar RLS e grants, executar testes em PostgreSQL descartável e auditar autenticação e CI. |
 | 10 · Evolução das páginas internas | Pendente | Evolução visual e de conteúdo após revisão da homepage e das interações. |
@@ -27,4 +27,4 @@ Pendências técnicas: cinco erros de tipagem em arquivos de teste em `mypy .`, 
 
 ## Requisitos aprovados para as próximas subetapas
 
-- **5.4:** editar apenas seções suportadas pelo renderizador, preservar identificadores existentes e manter o fluxo de rascunho e publicação. Acrescentar cenários ao checklist consolidado em `docs/ADMIN_ACCEPTANCE_CHECKLIST.md`.
+- **7:** evoluir os canais preservando o fluxo versionado e acrescentar cenários ao checklist consolidado em `docs/ADMIN_ACCEPTANCE_CHECKLIST.md`.

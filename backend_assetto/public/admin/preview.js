@@ -112,9 +112,11 @@ async function refreshPreview() {
       if (!['owner', 'admin'].includes(user.role)) throw new Error('A prévia de rascunho exige acesso administrativo.');
     }
     if (revision !== previewRevision) return;
-    const draft = usingDraft && previewDraftFor(route);
+    const historical = usingDraft && historicalPage?.route === route;
+    const draft = usingDraft && (historical ? (route === 'site.canais' ? null : historicalPage.snapshot) : previewDraftFor(route));
     const collectionKey = ['blog', 'cases'].includes(route) ? route : null;
-    const channels = usingDraft && channelDraftForPreview();
+    const channels = usingDraft && channelDraftForPreview(
+      historical && route === 'site.canais' ? historicalPage.snapshot : undefined);
     const theme = usingDraft && route !== 'site.identidade'
       ? readLocal('page:site.identidade') || entries['site.identidade']?.draft : null;
     const privateIds = [...new Set([...referencedMedia(draft), ...referencedMedia(theme)])];
@@ -140,8 +142,8 @@ async function refreshPreview() {
     frame.title = 'Pré-visualização do site · ' + versionName;
     frame.setAttribute('sandbox', 'allow-scripts');
     frame.referrerPolicy = 'no-referrer';
-    const data = { type: 'content', path, scope: route, allowEdit: usingDraft, pages, site, images: images.filter(Boolean), collection };
-    const message = usingDraft && !draft && !channels
+    const data = { type: 'content', path, scope: route, allowEdit: usingDraft && !historical, pages, site, images: images.filter(Boolean), collection };
+    const message = historical ? 'Versão histórica · somente visualização' : usingDraft && !draft && !channels
       ? 'Sem rascunho nesta página. Exibindo a versão publicada.' : versionName;
     previewFrame = frame;
     function teardown() {
@@ -201,6 +203,7 @@ async function refreshPreview() {
 }
 
 function openPagePreview(route) {
+  historicalPage = null;
   previewRoute = route;
   previewPath = pathForPreview(route);
   if (!previewPath && previewPanel.classList.contains('preview-expanded')) expandPreview(false);

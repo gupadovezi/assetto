@@ -61,10 +61,31 @@ function sectionsForPage(route, fields, schema) {
 
 function renderPageSections(route, fields) {
   const panel = document.querySelector('#section-inventory');
-  const sections = sectionsForPage(route, fields, contentSchema);
+  let sections = sectionsForPage(route, fields, contentSchema);
+  const rules = rulesForStructure(route);
+  const order = pageStructure?.order?.length ? pageStructure.order : rules.order;
+  if (rules.managed) {
+    sections = order.map((key, index) => {
+      const block = [...blocks.children].find(node => 'block.' + node.dataset.visualBlock === key);
+      return [block?.querySelector('[name="heading"]')?.value || 'Bloco ' + (index + 1), editableText, key];
+    });
+  } else if (order.length) {
+    const byKey = new Map(sections.map(row => [row[2], row]));
+    sections = order.flatMap(key => {
+      const list = byKey.has(key) ? [byKey.get(key)] : [];
+      const embedded = earlyDemoServices.has(route.slice(8))
+        ? { 'service.argument': 'service.demo', 'service.approach': 'service.illustration' }
+        : { 'service.approach': 'service.demo', 'service.argument': 'service.illustration' };
+      if (byKey.has(embedded[key])) list.push(byKey.get(embedded[key]));
+      return list;
+    });
+  }
   panel.hidden = !sections.length;
   const list = panel.querySelector('ol');
   list.replaceChildren();
+  const reset = panel.querySelector('#structure-restore');
+  reset.hidden = !pageStructure || !rules.order.length;
+  reset.onclick = () => writeStructure(null, route, fields);
   for (const [title, description, key] of sections) {
     const row = make('li', '', list);
     if (key) {
@@ -76,6 +97,86 @@ function renderPageSections(route, fields) {
     } else {
       make('strong', title, row);
     }
-    make('span', description, row);
+    const hidden = Boolean(pageStructure?.hidden?.includes(key));
+    make('span', description + (hidden ? ' · Oculta' : ''), row);
+    if (!rules.movable.includes(key) && !rules.hideable.includes(key)) make('small', 'Posição protegida', row);
+    const changeOrder = destination => {
+      const order = [...(pageStructure?.order?.length ? pageStructure.order : rules.order)];
+      const i = order.indexOf(key);
+      const j = order.indexOf(destination);
+      if (i < 0 || j < 0 || !rules.movable.includes(order[j])) return;
+      [order[i], order[j]] = [order[j], order[i]];
+      writeStructure({ order, hidden: pageStructure?.hidden || [] }, route, fields);
+    };
+    if (rules.movable.includes(key)) {
+      row.draggable = true;
+      row.ondragstart = event => event.dataTransfer.setData('application/x-assetto-section', key);
+      row.ondragover = event => event.preventDefault();
+      row.ondrop = event => {
+        event.preventDefault();
+        const source = event.dataTransfer.getData('application/x-assetto-section');
+        if (!rules.movable.includes(source)) return;
+        const order = [...(pageStructure?.order?.length ? pageStructure.order : rules.order)];
+        const i = order.indexOf(key), j = order.indexOf(source);
+        if (i < 0 || j < 0) return;
+        [order[i], order[j]] = [order[j], order[i]];
+        writeStructure({ order, hidden: pageStructure?.hidden || [] }, route, fields);
+      };
+      for (const [label, offset] of [['Subir', -1], ['Descer', 1]]) {
+        const button = make('button', label, row);
+        button.type = 'button';
+        button.setAttribute('aria-label', label + ' ' + title);
+        const neighbor = order[order.indexOf(key) + offset];
+        button.disabled = !rules.movable.includes(neighbor);
+        button.onclick = () => changeOrder(neighbor);
+      }
+    }
+    if (rules.hideable.includes(key)) {
+      const toggle = make('button', hidden ? 'Reexibir' : 'Ocultar', row);
+      toggle.type = 'button';
+      toggle.onclick = () => {
+        const hiddenKeys = new Set(pageStructure?.hidden || []);
+        if (hidden) hiddenKeys.delete(key);
+        else hiddenKeys.add(key);
+        writeStructure({ order: pageStructure?.order || [], hidden: [...hiddenKeys] }, route, fields);
+      };
+    }
   }
+}
+
+function rulesForStructure(route) {
+  if (route === 'inicio' && !document.querySelector('#use-layout').checked && !pageVisualOnly) {
+    return { order: [], movable: [], hideable: [] };
+  }
+  if ((route === 'inicio' || route.startsWith('servico-')) &&
+      (pageVisualOnly || document.querySelector('#use-layout').checked)) {
+    return contentSchema?.structure?.[route] || { order: [], movable: [], hideable: [] };
+  }
+  if (!pageVisualOnly && !['cabecalho-site', 'rodape-site', 'site.canais', 'site.identidade', 'site.catalogo'].includes(route)) {
+    const keys = [...blocks.children].map(node => 'block.' + node.dataset.visualBlock);
+    if (keys.length && (entries[route]?.draft?.blocks?.length || editedPage)) {
+      return { order: keys, movable: keys, hideable: keys, managed: true };
+    }
+  }
+  return { order: [], movable: [], hideable: [] };
+}
+
+let pageStructure = null;
+function writeStructure(value, route, fields) {
+  const before = pageStructure;
+  const history = visualHistory();
+  history.undo.push({ structure: true, before, after: value });
+  history.redo.length = 0;
+  applyEditorStructure(value, route, fields);
+  updateVisualHistoryControls();
+}
+
+function applyEditorStructure(value, route, fields) {
+  pageStructure = value;
+  stagePage(true);
+  if (previewVersion.value !== 'draft') {
+    previewVersion.value = 'draft';
+    refreshPreview();
+  } else previewPort?.postMessage({ type: 'structure-value', structure: value });
+  renderPageSections(route, fields);
 }

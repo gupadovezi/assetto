@@ -36,7 +36,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allow_headers=["Authorization", "Content-Type", "X-Image-Name"] + (
+    expose_headers=["X-CMS-State"],
+    allow_headers=["Authorization", "Content-Type", "X-Image-Name", "X-CMS-Revision"] + (
         ["X-Admin-Api-Key"] if settings.development_admin_auth_enabled else []
     ),
 )
@@ -84,7 +85,7 @@ if (frontend / "index.html").is_file():
         source = (frontend / "index.html").read_bytes().decode("utf-8")
         source = source.replace(
             '<script src="/api.js?v=521" defer>',
-            '<script src="/preview-frame.js?v=534" defer></script>'
+            '<script src="/preview-frame.js?v=536" defer></script>'
             '<script src="/api.js?v=521" defer>',
             1,
         )

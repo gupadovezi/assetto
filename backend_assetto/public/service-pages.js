@@ -67,4 +67,6 @@ export function renderService(mount, solution) {
   for (const region of [hero, story, examples, approach, footer]) {
     registerAppearance(route, 'section', 'service.' + region.dataset.contentField, region);
   }
+  registerStructureGroup(route, [...root.children].filter(node => node.tagName === 'SECTION' ||
+    node.dataset.contentField === 'hero'), node => node.dataset.contentField && 'service.' + node.dataset.contentField);
 }

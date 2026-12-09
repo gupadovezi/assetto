@@ -158,7 +158,7 @@ function ensureAppearanceIcons() {
   if (typeof appearanceIcons !== 'undefined') return Promise.resolve();
   appearanceIconLoad ||= new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = '/appearance-icons.js?v=534';
+    script.src = '/appearance-icons.js?v=536';
     script.onload = resolve;
     script.onerror = reject;
     document.head.append(script);

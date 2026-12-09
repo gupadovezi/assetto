@@ -27,6 +27,8 @@ from app.services.media import (
     lock_media,
     rendition,
 )
+from app.services.versions import VERSION_PREFIX
+from app.services.versions import record as record_version
 
 router = APIRouter(prefix="/api/cms", tags=["media"])
 admin = [Depends(require_admin)]
@@ -52,6 +54,16 @@ def used_images(db: Session, *, public_only: bool = False) -> dict[str, list[dic
         )
     )
     for row in db.execute(select(*columns).where(~ManagedPage.slug.startswith(MEDIA_PREFIX))):
+        if public_only and row[0].startswith("article:"):
+            continue
+        if row[0].startswith(VERSION_PREFIX):
+            if not public_only:
+                for version in (row[2] or {}).get("versions", []):
+                    for image_id, target in image_references(version["snapshot"]):
+                        uses[image_id].append({
+                            "page": row[2]["scope"], "target": target, "version": "history",
+                        })
+            continue
         for version, record in zip(("published", "draft"), row[1:], strict=False):
             for image_id, target in image_references(record or {}):
                 uses[image_id].append({"page": row[0], "target": target, "version": version})
@@ -96,6 +108,7 @@ def library(response: Response, db: Session = Depends(get_db)) -> dict:
     ):
         metadata = records.get(image_id, {})
         references = uses.get(image_id, [])
+        statuses = {ref["version"] for ref in references}
         images.append(
             {
                 "id": image_id,
@@ -109,9 +122,10 @@ def library(response: Response, db: Session = Depends(get_db)) -> dict:
                 "width": metadata.get("width"),
                 "height": metadata.get("height"),
                 "references": references,
-                "state": "published"
-                if any(ref["version"] == "published" for ref in references)
-                else ("draft" if references else "private"),
+                "state": next(
+                    (name for name in ("published", "draft", "history") if name in statuses),
+                    "private",
+                ),
             }
         )
         total += size
@@ -190,7 +204,9 @@ def update_metadata(image_id: ImageId, payload: Metadata, db: Session = Depends(
 
 
 @router.delete("/admin/images/{image_id}", dependencies=admin)
-def delete_image(image_id: ImageId, db: Session = Depends(get_db)) -> dict:
+def delete_image(
+    image_id: ImageId, db: Session = Depends(get_db), actor: str = Depends(require_admin),
+) -> dict:
     lock_media(db)
     image = db.get(MediaImage, image_id)
     if image is None:
@@ -200,6 +216,7 @@ def delete_image(image_id: ImageId, db: Session = Depends(get_db)) -> dict:
     if record := metadata_row(db, image_id):
         db.delete(record)
     db.delete(image)
+    record_version(db, "media-deletions", actor, "delete", {"id": image_id})
     db.commit()
     return {"deleted": True}
 

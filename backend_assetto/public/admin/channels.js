@@ -24,9 +24,9 @@ const channelGroups = [
 ];
 let channelState;
 
-function channelDraftForPreview() {
-  if (!channelState?.draft) return null;
-  const { form_recipient: _recipient, ...publicDraft } = channelState.draft;
+function channelDraftForPreview(snapshot = channelState?.draft) {
+  if (!snapshot) return null;
+  const { form_recipient: _recipient, ...publicDraft } = snapshot;
   return publicDraft;
 }
 
@@ -152,7 +152,12 @@ async function setupChannels() {
   }
   contactForm.addEventListener('input', () => {
     showChannelStates();
-    try { localStorage.setItem(storagePrefix + 'channels', JSON.stringify(channelSnapshot())); } catch {}
+    try {
+      if (!readLocal('channels')) {
+        localStorage.setItem(storagePrefix + 'channels:revision', JSON.stringify(channelState.state?.revision || 'new'));
+      }
+      localStorage.setItem(storagePrefix + 'channels', JSON.stringify(channelSnapshot()));
+    } catch {}
     status.textContent = 'Edição local. Salve o rascunho para conferir na prévia.';
   });
   async function save(publish) {
@@ -160,9 +165,15 @@ async function setupChannels() {
     const settings = channelSnapshot();
     contactForm.inert = true;
     try {
-      syncChannelForm(await adminRequest('site/admin/channels', 'PUT', { settings, publish }));
+      if (publish && !await reviewPublication('settings:commercial', {
+        ...settings, form_recipient: settings.form_recipient ? '•••' : '',
+      })) return;
+      const revision = (readLocal('channels') && readLocal('channels:revision')) || channelState.state?.revision || 'new';
+      syncChannelForm(await adminRequest('site/admin/channels', 'PUT', { settings, publish },
+        'application/json', { 'X-CMS-Revision': revision }));
       try {
         localStorage.removeItem(storagePrefix + 'channels');
+        localStorage.removeItem(storagePrefix + 'channels:revision');
         localStorage.removeItem(storagePrefix + 'contact');
       } catch {}
       status.textContent = publish ? 'Canais publicados no site.' :

@@ -10,11 +10,11 @@ from app.services.admin_auth import admin_user
 
 def require_admin(
     authorization: str = Header(default=""), x_admin_api_key: str = Header(default="")
-) -> None:
+) -> str:
     """Validate the Supabase session and the user's administrative role."""
     if authorization.startswith("Bearer "):
-        admin_user(authorization.removeprefix("Bearer "))
-        return
+        user = admin_user(authorization.removeprefix("Bearer "))
+        return str(user.get("email") or user.get("id") or "")
     settings = get_settings()
     # Keep the shared-key fixture usable in local development only.
     if (
@@ -26,3 +26,4 @@ def require_admin(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Entre com uma conta de administrador.",
         )
+    return "admin local"

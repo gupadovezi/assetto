@@ -128,7 +128,9 @@ function moveVisualHistory(from, to, value) {
   const entry = history[from].pop();
   if (!entry) return;
   history[to].push({ ...entry, typing: false });
-  if (entry.theme) {
+  if (entry.structure) {
+    applyEditorStructure(entry[value], visualScope, originalLayouts[visualScope] || []);
+  } else if (entry.theme) {
     restoreTheme(entry[value]);
     renderStyleTab();
   } else if (entry.style) {
@@ -210,8 +212,10 @@ function acceptVisualSelection(message) {
 visualView.onclick = () => setVisualInteraction(false);
 visualEdit.onclick = () => {
   if (inVisualEdit) return;
+  const wasHistorical = Boolean(historicalPage);
+  historicalPage = null;
   const needsBlockIds = entries[visualScope]?.draft?.blocks?.some(block => !block.visual_id);
-  if (previewVersion.value === 'draft' && !needsBlockIds) setVisualInteraction(true);
+  if (previewVersion.value === 'draft' && !needsBlockIds && !wasHistorical) setVisualInteraction(true);
   else {
     setVisualInteraction(true);
     previewVersion.value = 'draft';

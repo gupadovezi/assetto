@@ -1,7 +1,8 @@
+from json import dumps
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import (
     BaseModel,
     Field,
@@ -26,6 +27,16 @@ from app.services.appearance_icons import ICON_NAMES
 from app.services.cms_content import HOME_PAGE, SCHEMA, add_semantic_content, valid_field_value
 from app.services.commercial import COMMERCIAL_KEY
 from app.services.media import MEDIA_PREFIX, lock_media, validate_image_references
+from app.services.page_structure import Structure, structure_rules, validate_structure
+from app.services.versions import (
+    VERSION_PREFIX,
+    check_revision,
+    compare,
+    journal,
+    record,
+    remember_previous,
+    state,
+)
 from app.services.visual_content import VISUAL_FIELDS, valid_visual_value, visual_schema
 
 router = APIRouter(prefix="/api/cms", tags=["cms"])
@@ -60,6 +71,7 @@ class PageContent(BaseModel):
     visual_content: dict[str, str] | None = Field(default=None, max_length=250)
     visual_only: bool | None = None
     appearance: dict[str, Appearance] | None = Field(default=None, max_length=400)
+    structure: Structure | None = None
 
     @field_serializer("appearance")
     def serialize_appearance(self, value: dict[str, Appearance] | None) -> dict | None:
@@ -105,16 +117,33 @@ def article_drafts(kind: ArticleKind, db: Session = Depends(get_db)) -> dict[str
 
 @router.put("/admin/article-drafts/{kind}/{draft_id}", dependencies=admin)
 def save_article_draft(
-    kind: ArticleKind, draft_id: ImageId, payload: ArticleDraft, db: Session = Depends(get_db)
+    kind: ArticleKind,
+    draft_id: ImageId,
+    payload: ArticleDraft,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    actor: str = Depends(require_admin),
 ) -> ArticleDraft:
+    scope = f"article:{kind}:{draft_id}"
+    lock_media(db)
+    check_revision(request, state(db.get(ManagedPage, scope), journal(db, scope)))
     store_article_draft(db, kind, draft_id, payload)
+    record(db, scope, actor, "save")
     db.commit()
+    response.headers["X-CMS-State"] = dumps(state(db.get(ManagedPage, scope), journal(db, scope)))
     return payload
 
 
 @router.put("/admin/article-publications/{kind}/{draft_id}", dependencies=admin)
 def publish_article(
-    kind: ArticleKind, draft_id: ImageId, payload: ArticleDraft, db: Session = Depends(get_db)
+    kind: ArticleKind,
+    draft_id: ImageId,
+    payload: ArticleDraft,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    actor: str = Depends(require_admin),
 ) -> dict[str, str]:
     schema: type[BlogPostCreate] | type[CaseStudyCreate]
     model: type[BlogPost | CaseStudy]
@@ -133,6 +162,9 @@ def publish_article(
     )
     data = fields.model_dump(exclude={"published"})
     lock_media(db)
+    scope = f"article:{kind}:{draft_id}"
+    row = db.get(ManagedPage, scope)
+    check_revision(request, state(row, journal(db, scope)))
     validate_image_references(db, data)
     if article is None:
         article = model(id=article_id, **data, published=True)
@@ -144,10 +176,16 @@ def publish_article(
         article.published = True
     try:
         store_article_draft(db, kind, draft_id, payload)
+        row = db.get(ManagedPage, scope)
+        if row is not None:
+            remember_previous(db, scope, row.published)
+            row.published = payload.model_dump()
+            record(db, scope, actor, "publish", row.published)
         db.commit()
     except IntegrityError as error:
         db.rollback()
         raise HTTPException(409, "Já existe um conteúdo com esse endereço.") from error
+    response.headers["X-CMS-State"] = dumps(state(row, journal(db, scope)))
     return {"id": str(article_id)}
 
 
@@ -156,6 +194,12 @@ def content_schema() -> dict[str, Any]:
     return {
         **SCHEMA,
         "visual": visual_schema(),
+        "structure": {
+            slug: {"order": order, "movable": sorted(movable), "hideable": sorted(hideable)}
+            for slug in VISUAL_FIELDS
+            for order, movable, hideable in [structure_rules(slug, {"visual_only": True})]
+            if order
+        },
         "appearance": {
             "properties": {key: sorted(values) for key, values in PROPERTIES.items()},
         },
@@ -173,6 +217,7 @@ def public_pages(db: Session = Depends(get_db)) -> dict[str, PageContent]:
             .where(
                 ~ManagedPage.slug.startswith("article:"),
                 ~ManagedPage.slug.startswith(MEDIA_PREFIX),
+                ~ManagedPage.slug.startswith(VERSION_PREFIX),
                 ManagedPage.slug != COMMERCIAL_KEY,
             )
             .order_by(ManagedPage.slug)
@@ -188,12 +233,14 @@ def admin_pages(response: Response, db: Session = Depends(get_db)) -> dict[str, 
         page.slug: {
             "draft": add_semantic_content(page.draft) if page.slug == HOME_PAGE else page.draft,
             "published": page.published is not None,
+            "state": state(page, journal(db, page.slug)),
         }
         for page in db.scalars(
             select(ManagedPage)
             .where(
                 ~ManagedPage.slug.startswith("article:"),
                 ~ManagedPage.slug.startswith(MEDIA_PREFIX),
+                ~ManagedPage.slug.startswith(VERSION_PREFIX),
                 ManagedPage.slug != COMMERCIAL_KEY,
             )
             .order_by(ManagedPage.slug)
@@ -202,7 +249,14 @@ def admin_pages(response: Response, db: Session = Depends(get_db)) -> dict[str, 
 
 
 @router.put("/admin/pages/{slug}", dependencies=admin)
-def save_page(slug: Slug, payload: PageUpdate, db: Session = Depends(get_db)) -> PageContent:
+def save_page(
+    slug: Slug,
+    payload: PageUpdate,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    actor: str = Depends(require_admin),
+) -> PageContent:
     if slug != HOME_PAGE and (
         payload.semantic_content is not None or payload.layout_enabled is not None
     ):
@@ -222,8 +276,9 @@ def save_page(slug: Slug, payload: PageUpdate, db: Session = Depends(get_db)) ->
     lock_media(db)
     content = payload.model_dump(exclude={"publish"})
     page = db.get(ManagedPage, slug)
+    check_revision(request, state(page, journal(db, slug)))
     previous = page.draft if page is not None else {}
-    for key in ("visual_content", "visual_only", "appearance"):
+    for key in ("visual_content", "visual_only", "appearance", "structure"):
         if key not in payload.model_fields_set and key in previous:
             content[key] = previous[key]
     if slug == HOME_PAGE:
@@ -254,14 +309,22 @@ def save_page(slug: Slug, payload: PageUpdate, db: Session = Depends(get_db)) ->
     }
     if content.get("appearance"):
         content["appearance"] = {
-            key: style for key, style in content["appearance"].items()
+            key: style
+            for key, style in content["appearance"].items()
             if not key.startswith("image:managed.") or key in active_images
         }
+    if content.get("structure"):
+        structure = Structure.model_validate(content["structure"])
+        if not validate_structure(slug, content, structure):
+            raise HTTPException(422, "A estrutura inclui seções protegidas ou inválidas.")
     validate_image_references(db, content)
     if payload.publish:
+        remember_previous(db, slug, page.published if page else None)
         for key, style in (payload.appearance or {}).items():
-            if key.startswith("image:managed.") and style.media and not (
-                style.media.decorative or style.media.alt.strip()
+            if (
+                key.startswith("image:managed.")
+                and style.media
+                and not (style.media.decorative or style.media.alt.strip())
             ):
                 raise HTTPException(422, "Informe o texto alternativo da imagem.")
     saved = PageContent.model_validate(content)
@@ -275,22 +338,109 @@ def save_page(slug: Slug, payload: PageUpdate, db: Session = Depends(get_db)) ->
             "blocks": [
                 block
                 for block in content["blocks"]
-                if block["heading"].strip() or block["text"].strip() or block["image_id"]
-                or (content.get("appearance") or {}).get(
-                    f"image:managed.block.{block['visual_id']}.image", {}
-                ).get("media")
+                if block["heading"].strip()
+                or block["text"].strip()
+                or block["image_id"]
+                or (content.get("appearance") or {})
+                .get(f"image:managed.block.{block['visual_id']}.image", {})
+                .get("media")
             ],
         }
+    record(
+        db,
+        slug,
+        actor,
+        "publish" if payload.publish else "save",
+        page.published if payload.publish else None,
+    )
     db.commit()
+    response.headers["X-CMS-State"] = dumps(state(page, journal(db, slug)))
     return saved
 
 
 @router.post("/admin/pages/{slug}/unpublish", dependencies=admin)
-def unpublish_page(slug: Slug, db: Session = Depends(get_db)) -> dict[str, bool]:
+def unpublish_page(
+    slug: Slug,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    actor: str = Depends(require_admin),
+) -> dict[str, bool]:
     lock_media(db)
     page = db.get(ManagedPage, slug)
     if page is None:
         raise HTTPException(404, "Página não encontrada.")
+    check_revision(request, state(page, journal(db, slug)))
+    if page.published:
+        record(db, slug, actor, "withdraw", page.published)
     page.published = None
     db.commit()
+    response.headers["X-CMS-State"] = dumps(state(page, journal(db, slug)))
     return {"published": False}
+
+
+Scope = Annotated[str, StringConstraints(pattern=r"^[a-z0-9.:-]{1,100}$")]
+
+
+@router.get("/admin/history/{scope}", dependencies=admin)
+def read_history(scope: Scope, response: Response, db: Session = Depends(get_db)) -> dict:
+    if scope.startswith((VERSION_PREFIX, MEDIA_PREFIX)):
+        raise HTTPException(404)
+    response.headers["Cache-Control"] = "private, no-store"
+    row = db.get(ManagedPage, scope)
+    log = journal(db, scope)
+    current = row.draft if row else {}
+    versions = log.draft.get("versions", []) if log else []
+    return {
+        "state": state(row, log),
+        "draft": current,
+        "changes": compare((row.published or {}) if row else {}, current),
+        "versions": [{**item, "changes": compare(item["snapshot"], current)} for item in versions],
+    }
+
+
+@router.post("/admin/history/{scope}/{action}")
+def restore_history(
+    scope: Scope,
+    action: str,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    actor: str = Depends(require_admin),
+) -> dict:
+    if scope.startswith((VERSION_PREFIX, MEDIA_PREFIX)):
+        raise HTTPException(404)
+    lock_media(db)
+    row = db.get(ManagedPage, scope)
+    log = journal(db, scope)
+    if row is None:
+        raise HTTPException(404)
+    check_revision(request, state(row, log))
+    if action == "discard":
+        if row.published is None:
+            raise HTTPException(422, "Não há edição publicada para substituir este rascunho.")
+        snapshot = row.published
+    else:
+        version = next(
+            (
+                item
+                for item in (log.draft.get("versions", []) if log else [])
+                if item["id"] == action
+            ),
+            None,
+        )
+        if not version:
+            raise HTTPException(404, "Versão indisponível.")
+        snapshot = version["snapshot"]
+    validate_image_references(db, snapshot)
+    if row.draft != snapshot:
+        record(db, scope, actor, "draft-backup", row.draft)
+    row.draft = snapshot
+    record(db, scope, actor, "discard" if action == "discard" else "restore", snapshot)
+    db.commit()
+    response.headers["Cache-Control"] = "private, no-store"
+    return {
+        "draft": row.draft,
+        "state": state(row, journal(db, scope)),
+        "published": row.published is not None,
+    }

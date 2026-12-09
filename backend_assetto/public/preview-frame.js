@@ -40,6 +40,7 @@ const previewRuntime = (() => {
         [block.image_id, block.visual_id].every(id => id == null ||
           (typeof id === 'string' && /^[0-9a-f]{32}$/.test(id)))) &&
       textMap(page.layout_text) && textMap(page.semantic_content) && textMap(page.visual_content) &&
+      (page.structure == null || validPageStructure(page.structure)) &&
       (page.appearance == null || (object(page.appearance) &&
         Object.keys(page.appearance).length <= 400 &&
         Object.values(page.appearance).every(validAppearanceStyle)));
@@ -109,7 +110,10 @@ const previewRuntime = (() => {
       openingSection = false;
     }
     function reveal() {
-      selected = [...document.querySelectorAll(selectors[key])].find(node => node.getClientRects().length > 0);
+      const target = selectors[key] || (typeof key === 'string' && /^block\.[a-f0-9]{32}$/.test(key)
+        ? '[data-structure-block="' + key + '"]' : null);
+      if (!target) return false;
+      selected = [...document.querySelectorAll(target)].find(node => node.getClientRects().length > 0);
       if (!selected) return false;
       observer?.disconnect();
       clearTimeout(selectionTimer);
@@ -219,7 +223,8 @@ const previewRuntime = (() => {
     } else if (!initialized && data.type === 'content') {
       channel.port1.postMessage({ type: 'invalid' });
     } else if (initialized && data.type === 'section' &&
-               (data.key === null || (typeof data.key === 'string' && Object.hasOwn(selectors, data.key)))) {
+               (data.key === null || (typeof data.key === 'string' &&
+                 (Object.hasOwn(selectors, data.key) || /^block\.[a-f0-9]{32}$/.test(data.key))))) {
       showSection(data.key);
     } else if (initialized && mayEdit && contentScope &&
                data.type === 'visual-mode' && typeof data.enabled === 'boolean') {
@@ -227,6 +232,9 @@ const previewRuntime = (() => {
     } else if (initialized && editing && data.type === 'visual-value' &&
                typeof data.key === 'string' && typeof data.value === 'string' && data.value.length <= 10000) {
       applyPreviewProperty(scopedProperties(), data.key, data.value);
+    } else if (initialized && mayEdit && data.type === 'structure-value' &&
+               validPageStructure(data.structure)) {
+      applyPageStructure(contentScope, data.structure);
     } else if (initialized && editing && data.type === 'media-blob' &&
                typeof data.id === 'string' && /^[a-f0-9]{32}$/.test(data.id) &&
                data.blob instanceof Blob && /^image\/(png|jpeg|webp|avif|gif)$/.test(data.blob.type) &&

@@ -225,6 +225,7 @@ function setMenu(open) {
 }
 
 function renderBlocks(managed, parent = page, route = '') {
+  const structureNodes = [];
   for (const block of managed.blocks) {
     const section = element('section', '', parent);
     const prefix = 'managed.block.' + block.visual_id;
@@ -248,8 +249,11 @@ function renderBlocks(managed, parent = page, route = '') {
     }
     if (route && block.visual_id) {
       registerAppearance(route, 'image', 'managed.block.' + block.visual_id + '.image', section);
+      structureNodes.push([section, 'block.' + block.visual_id]);
     }
   }
+  const keys = new Map(structureNodes);
+  if (route) registerStructureGroup(route, [...keys.keys()], node => keys.get(node));
 }
 
 function render({ navigate = false } = {}) {
@@ -306,7 +310,7 @@ function render({ navigate = false } = {}) {
     mount.dataset.service = solution.slug;
     page.classList.add('service-page-shell');
     const renderer = typeof previewRuntime === 'undefined'
-      ? '/service-pages.js?v=534' : new URL('/preview-modules/service-pages.js?v=534', location.href).href;
+      ? '/service-pages.js?v=536' : new URL('/preview-modules/service-pages.js?v=536', location.href).href;
     import(renderer).then(({ renderService }) => {
       if (mount.isConnected) {
         renderService(mount, solution);
@@ -471,6 +475,9 @@ siteContent.then(data => {
     header.hidden = data.channels?.form_enabled === false;
   }
 });
+registerStructureGroup('inicio', [...home.querySelectorAll('[data-cms-section]')], node => node.dataset.cmsSection);
+registerStructureGroup('servico-ia', [...ai.querySelectorAll('[data-preview-section^="service."]')],
+  node => node.dataset.previewSection);
 render();
 request('cms/pages').then(data => {
   publishedPages = data;
@@ -479,6 +486,9 @@ request('cms/pages').then(data => {
   }
   applyVisualContent(data);
   applyAppearance(data);
+  for (const [route, content] of Object.entries(data)) {
+    if (content.structure) applyPageStructure(route, content.structure);
+  }
   siteContent.then(channels => {
     const destinations = contactDestinations(channels);
     const key = 'home.hero.cta_primary';

@@ -91,7 +91,7 @@ async function loadMedia() {
 }
 
 function imageState(item) {
-  return { published: 'Publicada', draft: 'Em rascunho', private: 'Privada' }[item.state];
+  return { published: 'Publicada', draft: 'Em rascunho', history: 'Retida no histórico', private: 'Privada' }[item.state];
 }
 
 function renderMediaList() {
@@ -151,7 +151,8 @@ function renderMediaDetail() {
     imageState(item)].join(' · '), mediaMeta);
   const refs = make('ul', '', mediaMeta);
   for (const ref of item.references) {
-    make('li', ref.page + ' · ' + ref.target + ' · ' + (ref.version === 'published' ? 'publicado' : 'rascunho'), refs);
+    const version = { published: 'publicado', draft: 'rascunho', history: 'versão histórica' }[ref.version];
+    make('li', ref.page + ' · ' + ref.target + ' · ' + version, refs);
   }
   if (pickMedia) {
     mediaButton(mediaActions, 'Usar esta imagem', () => {

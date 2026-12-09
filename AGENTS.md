@@ -1,6 +1,7 @@
 # Desenvolvimento na ASSETTO
 
-- A Etapa 4.1 foi aprovada visualmente. Preserve os padrões públicos e use o próprio renderizador no editor. A reorganização de seções segue na Etapa 5.4.
+- A Etapa 4.1 foi aprovada visualmente. Preserve os padrões públicos e use o próprio renderizador no editor. Registre somente seções reais e valide no servidor a ordem e a visibilidade permitidas.
+- Preserve snapshots separados da versão publicada e controle as escritas do editor por revisão. O histórico privado retém até 20 registros por escopo e protege as referências de mídia ainda restauráveis.
 - Mídia usa IDs tipados em vez de caminhos fornecidos pelo usuário. Valide formato e integridade, mantenha os arquivos privados até existir referência publicada e cheque todas as referências antes de excluir. Use o checklist consolidado em `docs/ADMIN_ACCEPTANCE_CHECKLIST.md`.
 - Armazene aparência como propriedades tipadas e registre alvos estáveis. Preserve a precedência original → identidade publicada → personalização individual publicada. No modo Rascunho, use os valores do CMS ou do backup local. SVGs editáveis vêm do catálogo Lucide local.
 - Registre propriedades contextuais por escopo, chave semântica e tipo validado no servidor. O iframe recebe dados pelo canal privado e aplica texto e destinos permitidos. O token permanece no painel. Preserve o rascunho antes de qualquer publicação.

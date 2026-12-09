@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, EmailStr, Field, StringConstraints
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -17,6 +17,8 @@ from app.services.commercial import (
     CommercialChannels,
     published_channels,
 )
+from app.services.media import lock_media
+from app.services.versions import check_revision, journal, record, remember_previous, state
 
 router = APIRouter(prefix="/api/site", tags=["site"])
 
@@ -60,10 +62,13 @@ def read_site(db: Session = Depends(get_db)) -> PublicSiteContent:
         values["email"] = channels.email
         values["phone"] = (
             f"+{channels.whatsapp_country}{channels.whatsapp_area}{channels.whatsapp_number}"
-            if channels.whatsapp_enabled else ""
+            if channels.whatsapp_enabled
+            else ""
         )
     return PublicSiteContent(
-        **values, instagram=instagram or None, channels=channels.for_public(),
+        **values,
+        instagram=instagram or None,
+        channels=channels.for_public(),
         channels_published=configured,
     )
 
@@ -76,6 +81,7 @@ def read_channels(response: Response, db: Session = Depends(get_db)) -> dict:
     return {
         "published": published_channels(db),
         "draft": row.draft if row and row.draft != row.published else None,
+        "state": state(row, journal(db, COMMERCIAL_KEY)),
         "notification_configured": (
             settings.email_provider == "resend" and bool(settings.resend_api_key)
         ),
@@ -84,16 +90,30 @@ def read_channels(response: Response, db: Session = Depends(get_db)) -> dict:
 
 @router.put("/admin/channels", dependencies=[Depends(require_admin)])
 def write_channels(
-    payload: CommercialUpdate, response: Response, db: Session = Depends(get_db),
+    payload: CommercialUpdate,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    actor: str = Depends(require_admin),
 ) -> dict:
     values = payload.settings.model_dump()
+    lock_media(db)
     row = db.get(ManagedPage, COMMERCIAL_KEY)
+    check_revision(request, state(row, journal(db, COMMERCIAL_KEY)))
     if row is None:
         row = ManagedPage(slug=COMMERCIAL_KEY, draft=values)
         db.add(row)
     row.draft = values
     if payload.publish:
+        remember_previous(db, COMMERCIAL_KEY, row.published)
         row.published = values
+    record(
+        db,
+        COMMERCIAL_KEY,
+        actor,
+        "publish" if payload.publish else "save",
+        values if payload.publish else None,
+    )
     db.commit()
     return read_channels(response, db)
 

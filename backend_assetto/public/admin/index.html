@@ -7,22 +7,23 @@
   <meta name="assetto-api" content="">
   <title>Administração | ASSETTO</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/admin/admin.css?v=534">
+  <link rel="stylesheet" href="/admin/admin.css?v=536">
   <script src="/content.js?v=531" defer></script>
   <script src="/admin/admin.js?v=51" defer></script>
   <script src="/contact-dialog.js?v=5211" defer></script>
-  <script src="/admin/page-sections.js?v=531" defer></script>
-  <script src="/admin/preview.js?v=534" defer></script>
-  <script src="/admin/channels.js?v=531" defer></script>
-  <script src="/admin/cms.js?v=534" defer></script>
-  <script src="/appearance-icons.js?v=534" defer></script>
-  <script src="/media.js?v=534" defer></script>
-  <script src="/appearance.js?v=534" defer></script>
-  <script src="/admin/color-picker.js?v=534" defer></script>
-  <script src="/admin/appearance-editor.js?v=534" defer></script>
-  <script src="/admin/media-library.js?v=534" defer></script>
-  <script src="/admin/media-editor.js?v=534" defer></script>
-  <script src="/admin/visual-editor.js?v=534" defer></script>
+  <script src="/admin/page-sections.js?v=536" defer></script>
+  <script src="/admin/preview.js?v=536" defer></script>
+  <script src="/admin/channels.js?v=536" defer></script>
+  <script src="/admin/cms.js?v=536" defer></script>
+  <script src="/appearance-icons.js?v=536" defer></script>
+  <script src="/media.js?v=536" defer></script>
+  <script src="/appearance.js?v=536" defer></script>
+  <script src="/admin/color-picker.js?v=536" defer></script>
+  <script src="/admin/appearance-editor.js?v=536" defer></script>
+  <script src="/admin/media-library.js?v=536" defer></script>
+  <script src="/admin/media-editor.js?v=536" defer></script>
+  <script src="/admin/visual-editor.js?v=536" defer></script>
+  <script src="/admin/version-history.js?v=536" defer></script>
 </head>
 <body>
   <main>
@@ -60,6 +61,11 @@
         <div class="admin-content">
           <h1 id="screen-title" tabindex="-1"></h1>
           <p id="workspace-status" role="status"></p>
+          <details id="version-history" class="surface" hidden>
+            <summary>Histórico de versões</summary>
+            <button id="history-refresh" type="button" class="secondary">Atualizar histórico</button>
+            <div id="history-content"></div>
+          </details>
           <section id="dashboard" aria-label="Resumo administrativo" hidden></section>
           <section id="media-screen" class="surface" aria-label="Biblioteca de mídia" hidden>
             <div id="media-library" hidden>
@@ -162,7 +168,8 @@
               </div>
             </section>
             <section id="section-inventory" aria-labelledby="section-inventory-title" hidden>
-              <h3 id="section-inventory-title">Seções da página</h3>
+              <h3 id="section-inventory-title">Estrutura da página</h3>
+              <button id="structure-restore" type="button" class="secondary" hidden>Restaurar estrutura original</button>
               <ol></ol>
             </section>
             <form id="page-editor">
@@ -199,6 +206,14 @@
       <form method="dialog"><button class="secondary">Fechar</button></form>
     </div>
     <div id="media-dialog-content"></div>
+  </dialog>
+  <dialog id="publish-review" aria-labelledby="publish-review-title">
+    <h2 id="publish-review-title">Revisar publicação</h2>
+    <div id="publication-changes"></div>
+    <form method="dialog" class="editor-actions">
+      <button value="cancel" class="secondary" autofocus>Voltar ao rascunho</button>
+      <button value="publish">Publicar agora</button>
+    </form>
   </dialog>
 </body>
 </html>

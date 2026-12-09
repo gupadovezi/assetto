@@ -328,3 +328,11 @@ dialog::backdrop { background: #0c182cc9; }
 @media(max-width: 760px) {
   .media-library-layout { grid-template-columns: minmax(0,1fr); }
 }
+#version-history, #publish-review { margin-block: 1rem; }
+#history-content > details { margin-block: .6rem; padding: .65rem; border: 1px solid #45617f; border-radius: .5rem; }
+#history-content p, #publication-changes p { white-space: pre-wrap; overflow-wrap: anywhere; }
+#history-content li + li, #publication-changes li + li { margin-top: .65rem; }
+#publish-review { width: min(45rem, calc(100% - 2rem)); max-height: 85vh; margin: auto; padding: 1.25rem; color: #eaf1fa; background: #253b58; border: 1px solid #45617f; border-radius: .75rem; }
+#publish-review::backdrop { background: #0b1524bb; }
+#section-inventory [draggable="true"] { cursor: grab; }
+#section-inventory button + button { margin-inline-start: .35rem; }

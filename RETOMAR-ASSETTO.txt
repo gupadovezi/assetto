@@ -178,3 +178,9 @@ Etapas 5.3.4 e 8 — Editor de imagens e biblioteca de mídia
 - O editor aplica imagens de bloco, fundos, recortes, ponto focal, logos e favicon no mesmo iframe isolado. As ilustrações, demonstrativos e componentes autorais continuam em código. O teto da biblioteca é 100 MiB de originais. O upload de 2 MiB por arquivo aceita JPEG, PNG, WebP, AVIF e GIF estáticos, até 4096 px por lado e 12 MP.
 - A primeira publicação apresentou erro de inicialização porque a Vercel instala pelo pyproject.toml. O domínio retornou temporariamente à versão de reversão. O Pillow foi incluído nos dois manifestos e a suíte verifica a paridade das dependências.
 - Ruff, mypy app, 108 testes Python, 19 JavaScript e sintaxe passaram. Escritas, publicação e exclusão de teste usam dados descartáveis e sessão simulada. A próxima etapa é 5.4, estrutura de seções. Permanecem valores específicos por dispositivo, evolução de Blog, Cases e SEO, auditoria final e histórico persistente.
+Etapas 5.4 e 6 — Estrutura, publicação e histórico
+
+- Reversão: 9f0c0baabb1b11465a95002ca017d10f2f7b2985, deployment dpl_2SVkxYgQ96Ltvem6onLQXusA8jHF.
+- Estrutura integrada aos renderizadores existentes. As áreas indispensáveis permanecem protegidas e ocultação preserva conteúdo, aparência e mídia. A revisão antes de publicar e a consulta de versões usam o mesmo CMS.
+- O histórico guarda até 20 registros por entidade, em chaves reservadas do JSON existente. A revisão otimista é verificada sob a trava de transação do Postgres. Retenção protege mídias referenciadas e restaurar grava somente o rascunho.
+- Próxima entrega: Etapa 7, evolução dos canais de comunicação. Usar o checklist atualizado em docs/ADMIN_ACCEPTANCE_CHECKLIST.md para validação manual consolidada.

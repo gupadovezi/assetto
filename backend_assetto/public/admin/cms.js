@@ -85,7 +85,10 @@ async function adminRequest(endpoint, method = 'GET', body, type = 'application/
     }
     throw new Error(typeof error.detail === 'string' ? error.detail : 'Confira os campos e tente novamente.');
   }
-  return response.json();
+  const result = await response.json();
+  const stateHeader = response.headers.get('X-CMS-State');
+  if (stateHeader && result && typeof result === 'object') result._state = JSON.parse(stateHeader);
+  return result;
 }
 
 function readLocal(key) {
@@ -166,6 +169,14 @@ function autosave(key, status, save) {
       timer = setTimeout(flush, 650);
     },
     flush,
+    async cancel() {
+      clearTimeout(timer);
+      dirty = false;
+      latest = null;
+      await writes.get(storageKey);
+      dirty = false;
+      try { localStorage.removeItem(storageKey); } catch {}
+    },
   };
 }
 
@@ -353,11 +364,13 @@ function snapshotPage() {
   return {
     route: editor.dataset.route,
     slug: editor.elements.slug.value.trim(),
+    base_revision: pageConflictBase || entries[editor.elements.slug.value.trim()]?.state?.revision || 'new',
     title: editor.elements.title.value.trim(),
     show_in_menu: editor.elements.show_in_menu.checked,
     layout_text: isHome || !layout.hidden ? legacy : null,
     visual_content: pageVisual,
     appearance: pageAppearance,
+    structure: pageStructure,
     visual_only: pageVisualOnly,
     ...(isHome ? { layout_enabled: !layout.hidden, semantic_content: semantic } : {}),
     blocks: [...blocks.children].map(block => ({
@@ -369,7 +382,7 @@ function snapshotPage() {
 }
 
 async function savePage(snapshot, publish = false) {
-  const { slug, route, ...content } = snapshot;
+  const { slug, route, base_revision, ...content } = snapshot;
   const isVirtual = ['site.catalogo', 'site.identidade'].includes(route) && slug === route;
   if ((!isVirtual && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) || slug.length > 100 || !content.title) return false;
   if (!isVirtual && Object.hasOwn(headings, slug)) throw new Error('Esse endereço é reservado ao painel.');
@@ -381,9 +394,14 @@ async function savePage(snapshot, publish = false) {
   if (creatingFromIndex && Object.hasOwn(entries, slug) && newPageSlug !== slug) {
     throw new Error('Já existe uma página com esse endereço.');
   }
-  const draft = await adminRequest('cms/admin/pages/' + slug, 'PUT', { ...content, publish });
+  const revision = entries[slug]?.state?.revision || 'new';
+  if (pageConflictBase && route === editor.dataset.route && base_revision !== revision) {
+    throw new Error('Existe uma revisão mais recente. Exporte a cópia local ou carregue o rascunho do servidor.');
+  }
+  const { _state, ...draft } = await adminRequest('cms/admin/pages/' + slug, 'PUT',
+    { ...content, publish }, 'application/json', { 'X-CMS-Revision': revision });
   const isNew = !Object.hasOwn(entries, slug);
-  entries[slug] = { draft, published: publish || entries[slug]?.published || false };
+  entries[slug] = { draft, state: _state, published: publish || entries[slug]?.published || false };
   if (editor.dataset.route === route && editor.elements.slug.value.trim() === slug) {
     reportPublication(entries[slug]);
   }
@@ -458,9 +476,13 @@ function reportPublication(entry, localDraft) {
     entry?.published ? 'Versão do CMS publicada.' : 'Sem publicação do CMS.',
     localDraft ? 'Rascunho recuperado deste navegador.'
       : entry?.draft ? 'Rascunho disponível no servidor.' : 'Sem rascunho salvo.',
+    entry?.state?.pending ? 'Há alterações pendentes de publicação.' : '',
+    entry?.state?.saved_at ? 'Último salvamento ' + new Date(entry.state.saved_at).toLocaleString('pt-BR') + '.' : '',
+    entry?.state?.published_at ? 'Última publicação ' + new Date(entry.state.published_at).toLocaleString('pt-BR') + '.' : '',
   ].join(' ');
 }
 
+let pageConflictBase = null;
 function openPage(route) {
   editor.dataset.route = route;
   editedPage = false;
@@ -475,9 +497,11 @@ function openPage(route) {
   const isChannels = route === 'site.canais';
   const service = solutionCatalog.find(item => slug === 'servico-' + item.slug);
   const layoutFields = originalLayouts[slug] || [];
-  renderPageSections(route, layoutFields);
   editor.hidden = isCatalog || isChannels || isIdentity;
   if (isChannels) {
+    pageStructure = null;
+    pageVisualOnly = false;
+    renderPageSections(route, layoutFields);
     view.hidden = true;
     publication.textContent = 'A prévia usa os canais publicados ou o rascunho salvo.';
     return;
@@ -489,6 +513,8 @@ function openPage(route) {
     return;
   }
   const localDraft = readLocal('page:' + route);
+  pageConflictBase = localDraft?.base_revision &&
+    localDraft.base_revision !== (entry?.state?.revision || 'new') ? localDraft.base_revision : null;
   const draft = localDraft || entry?.draft || {
     title: isCatalog || isIdentity ? headings[route] : definition.title || '',
     layout_text: definition.layout ? {} : null,
@@ -523,6 +549,7 @@ function openPage(route) {
     ? { ...entry?.draft?.semantic_content, ...draft.semantic_content } : {};
   pageVisual = { ...draft.visual_content };
   pageAppearance = { ...draft.appearance };
+  pageStructure = draft.structure || null;
   pageVisualOnly = isCatalog || isIdentity || (draft.visual_only ?? Boolean(!entry && !localDraft &&
     Object.hasOwn(contentSchema?.visual || {}, route)));
   const hasHero = route === contentSchema?.page;
@@ -538,6 +565,7 @@ function openPage(route) {
     document.querySelector('#page-title-label').textContent = layoutToggle.checked ? 'Título no menu' : 'Título';
   };
   updateLayout();
+  renderPageSections(route, layoutFields);
   layout.open = false;
   layoutToggle.oninput = updateLayout;
   if (layoutFields.length) {
@@ -574,7 +602,7 @@ function previewDraftFor(route) {
   if (route === 'site.canais') return null;
   if (editor.dataset.route === route && (editedPage || readLocal('page:' + route) ||
       (inVisualEdit && entries[route]?.draft))) {
-    const { route: _route, slug: _slug, ...draft } = snapshotPage();
+    const { route: _route, slug: _slug, base_revision: _base, ...draft } = snapshotPage();
     return draft;
   }
   return entries[route]?.draft || null;
@@ -685,9 +713,12 @@ async function publishEditorPage(button) {
   editor.inert = true;
   visualPanel.inert = true;
   try {
-    await active.flush();
+    if (!await active.flush()) throw new Error('Resolva a sincronização do rascunho antes de publicar.');
+    const { route, slug, base_revision, ...candidate } = snapshot;
+    if (!await reviewPublication(slug, candidate)) return;
     if (!await savePage(snapshot, true)) throw new Error('Preencha o título e o endereço.');
-    if (pageSave === active && JSON.stringify(snapshot) === JSON.stringify(snapshotPage())) {
+    if (pageSave === active &&
+        JSON.stringify(snapshot) === JSON.stringify({ ...snapshotPage(), base_revision: snapshot.base_revision })) {
       document.querySelector('#unpublish').disabled = false;
       pageStatus.textContent = 'Página publicada.';
       if (!previewPanel.hidden) refreshPreview();
@@ -710,9 +741,11 @@ document.querySelector('#unpublish').onclick = async event => {
   publishingPage = true;
   button.disabled = true;
   try {
-    await active.flush();
-    await adminRequest('cms/admin/pages/' + slug + '/unpublish', 'POST');
+    if (!await active.flush()) throw new Error('Resolva a sincronização do rascunho antes de retirar a publicação.');
+    const { _state } = await adminRequest('cms/admin/pages/' + slug + '/unpublish', 'POST',
+      undefined, 'application/json', { 'X-CMS-Revision': entries[slug]?.state?.revision || 'new' });
     entries[slug].published = false;
+    entries[slug].state = _state;
     if (pageSave === active) {
       reportPublication(entries[slug]);
       pageStatus.textContent = 'Publicação retirada.';
@@ -759,6 +792,8 @@ function showScreen() {
   navigationToggle.setAttribute('aria-expanded', 'false');
   if (isPage || route === 'site.canais') openPage(route);
   document.querySelector('#media-screen').hidden = route !== 'site.midia';
+  historyPanel.hidden = !isPage && !['site.canais', 'site.midia'].includes(route);
+  historyPanel.open = false;
   if (route === 'site.midia') { moveLibrary(); loadMedia(); }
   openPagePreview(route);
   if (!collectionPanel.hidden) loadCollection(route, itemId, collectionRevision);
@@ -895,13 +930,25 @@ async function loadCollection(kind, itemId, revision) {
     status.className = 'editor-status';
     status.setAttribute('role', 'status');
     const endpoint = 'cms/admin/article-drafts/' + kind + '/' + itemId;
+    const scope = 'article:' + kind + ':' + itemId;
+    const historyData = await adminRequest('cms/admin/history/' + scope);
+    if (revision !== collectionRevision || !form.isConnected) return;
+    let articleRevision = historyData.state.revision;
+    const baseRevision = readLocal(localKey) ? readLocal(localKey + ':revision') : null;
+    const headers = () => ({ 'X-CMS-Revision': baseRevision && baseRevision !== historyData.state.revision
+      ? baseRevision : articleRevision });
     const snapshot = () => Object.fromEntries(allowed.map(([name]) => [name, form.elements[name].value]));
     const saver = autosave(localKey, status, async fields => {
-      await adminRequest(endpoint, 'PUT', { fields });
+      const { _state } = await adminRequest(endpoint, 'PUT', { fields }, 'application/json', headers());
+      articleRevision = _state.revision;
+      try { localStorage.setItem(storagePrefix + localKey + ':revision', JSON.stringify(articleRevision)); } catch {}
       return true;
     });
     collectionSave = saver;
-    form.addEventListener('input', () => saver.stage(snapshot()));
+    form.addEventListener('input', () => {
+      try { localStorage.setItem(storagePrefix + localKey + ':revision', JSON.stringify(headers()['X-CMS-Revision'])); } catch {}
+      saver.stage(snapshot());
+    });
     if (readLocal(localKey)) saver.stage(snapshot());
     form.addEventListener('submit', event => event.preventDefault());
     publish.onclick = async () => {
@@ -911,8 +958,11 @@ async function loadCollection(kind, itemId, revision) {
       withdraw.disabled = true;
       const fields = snapshot();
       try {
-        await saver.flush();
-        record = await adminRequest('cms/admin/article-publications/' + kind + '/' + itemId, 'PUT', { fields });
+        if (!await saver.flush()) throw new Error('Resolva a sincronização antes de publicar.');
+        if (!await reviewPublication(scope, { fields })) return;
+        record = await adminRequest('cms/admin/article-publications/' + kind + '/' + itemId, 'PUT',
+          { fields }, 'application/json', headers());
+        articleRevision = record._state.revision;
         form.elements.slug.readOnly = true;
         withdraw.hidden = false;
         publish.textContent = 'Publicar alterações';
