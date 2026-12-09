@@ -250,19 +250,28 @@ function renderDashboard() {
   const dashboard = document.querySelector('#dashboard');
   dashboard.replaceChildren();
   make('p', 'Acompanhe o conteúdo gerenciado e acesse as tarefas mais frequentes.', dashboard).className = 'muted';
-  const pages = Object.entries(entries).filter(([slug]) => !sharedPages.includes(slug));
+  const native = [...mainPages, 'site.catalogo', ...solutionCatalog.map(item => 'servico-' + item.slug)];
+  const pages = Object.entries(entries).filter(([slug]) =>
+    !sharedPages.includes(slug) && slug !== 'site.identidade');
   const published = pages.filter(([, entry]) => entry.published);
+  const pending = pages.filter(([, entry]) => !entry.published || entry.state?.pending);
   const metrics = make('dl', '', dashboard);
   metrics.className = 'dashboard-grid';
   for (const [label, count] of [
-    ['Páginas publicadas no CMS', published.length],
-    ['Páginas só em rascunho', pages.length - published.length],
-    ['Páginas de serviços publicadas no CMS', published.filter(([slug]) => slug.startsWith('servico-') && Object.hasOwn(pageCatalog, slug)).length],
+    ['Rotas públicas nativas', native.length],
+    ['Páginas com publicação CMS', published.length + ' de ' + pages.length + ' gerenciadas'],
+    ['Páginas com rascunho pendente', pending.length],
   ]) {
     const card = make('div', '', metrics);
     card.className = 'metric-card';
     make('dt', label, card);
     make('dd', String(count), card);
+  }
+  if (pending.length) {
+    const list = make('ul', '', dashboard);
+    for (const [slug, entry] of pending) {
+      navLink(entry.draft?.title || slug, '#' + slug, make('li', '', list));
+    }
   }
   if (!pages.length) make('p', 'Nenhuma página foi editada pelo CMS ainda.', dashboard).className = 'muted';
   const tasks = make('section', '', dashboard);
@@ -534,7 +543,7 @@ function openPage(route) {
   scope.hidden = !service && route !== 'nova-pagina';
   scope.textContent = service
     ? 'Os campos abaixo pertencem à versão gerenciada pelo CMS. Publicá-la substitui a página padrão por essa versão.'
-    : 'Salve a nova página e selecione seu endereço no menu para abrir a prévia.';
+    : 'Confira a prévia de rascunho antes de salvar. Use Atualizar prévia após editar.';
   reportPublication(entry, localDraft);
   editor.elements.title.value = draft.title;
   editor.elements.title.closest('label').hidden = sharedPages.includes(slug);
@@ -598,7 +607,8 @@ function openPage(route) {
 function stagePage(visual = false) {
   if (visual !== true) pageVisualOnly = false;
   editedPage = true;
-  pageSave?.stage(snapshotPage());
+  if (editor.dataset.route !== 'nova-pagina' || newPageSlug) pageSave?.stage(snapshotPage());
+  else pageStatus.textContent = 'Edição nesta tela. Salve o rascunho para guardar.';
   if (visual !== true && !previewPanel.hidden && previewVersion.value === 'draft') {
     previewStatus.textContent = 'Rascunho alterado. Use Atualizar prévia para conferir.';
   }
@@ -606,6 +616,10 @@ function stagePage(visual = false) {
 
 function previewDraftFor(route) {
   if (route === 'site.canais') return null;
+  if (route === 'nova-pagina' && editor.dataset.route === route) {
+    const { route: _route, slug: _slug, base_revision: _base, ...draft } = snapshotPage();
+    return { ...draft, title: draft.title || 'Nova página' };
+  }
   if (editor.dataset.route === route && (editedPage || readLocal('page:' + route) ||
       (inVisualEdit && entries[route]?.draft))) {
     const { route: _route, slug: _slug, base_revision: _base, ...draft } = snapshotPage();
@@ -781,7 +795,8 @@ function showScreen() {
   collectionSave = null;
   collectionRevision++;
   const [rawRoute, itemId] = location.hash.slice(1).split('/');
-  const route = rawRoute || 'painel';
+  const globalSeo = rawRoute === 'site.seo' && itemId === 'global';
+  const route = globalSeo ? 'site.identidade' : rawRoute || 'painel';
   const isPage = Object.hasOwn(pageCatalog, route) || Object.hasOwn(entries, route) ||
     route === 'nova-pagina' || route === 'site.catalogo' || route === 'site.identidade';
   const showDashboard = !isPage && !['conta', 'site.configuracoes', 'site.canais', 'site.midia', 'site.seo'].includes(route);
@@ -791,6 +806,18 @@ function showScreen() {
   document.querySelector('#contact-panel').hidden = !['site.canais', 'site.configuracoes'].includes(route);
   document.querySelector('#page-tools').hidden = !isPage && route !== 'site.canais';
   document.querySelector('#identity-brand-tools').hidden = route !== 'site.identidade';
+  const brandLink = document.querySelector('#shared-brand-link');
+  const saveNew = document.querySelector('#save-new-page');
+  saveNew.hidden = route !== 'nova-pagina';
+  saveNew.onclick = async () => {
+    if (!editor.reportValidity()) return;
+    pageSave?.stage(snapshotPage());
+    await pageSave?.flush();
+  };
+  document.querySelector('#page-channel-link').hidden = !['contato', 'agendar'].includes(route);
+  brandLink.hidden = !sharedPages.includes(route);
+  if (!brandLink.hidden) brandLink.href =
+    '#site.identidade/' + (route === 'cabecalho-site' ? 'logo-header' : 'logo-footer');
   document.querySelector('#page-tools-title').textContent =
     route === 'site.identidade' ? 'Arquivos da marca' : 'Conteúdo da página';
   document.querySelector('#visual-publish').textContent =
@@ -802,7 +829,12 @@ function showScreen() {
       (Object.hasOwn(pageCatalog, route) ? pageCatalog[route].title : entries[route]?.draft?.title || headings.painel);
   markActive();
   navigationToggle.setAttribute('aria-expanded', 'false');
+  if (globalSeo) openSeoOnNavigate = true;
   if (isPage || route === 'site.canais') openPage(route);
+  if (globalSeo) {
+    title.textContent = 'Padrões globais de SEO';
+    document.querySelector('#page-tools').hidden = true;
+  }
   if (!isPage) seoPanel.hidden = true;
   seoDirectory.hidden = route !== 'site.seo';
   if (route === 'site.seo') {
@@ -813,8 +845,23 @@ function showScreen() {
   historyPanel.hidden = !isPage && !['site.canais', 'site.midia'].includes(route);
   historyPanel.open = false;
   if (route === 'site.midia') { moveLibrary(); loadMedia(); }
-  openPagePreview(route);
-  if (route === 'site.identidade') renderIdentityBrandTools();
+  if (route === 'site.identidade' && identityBrandTargets.some(([key]) => key === itemId)) {
+    identityGroup = itemId;
+  }
+  openPagePreview(globalSeo ? 'site.seo' : route);
+  if (route === 'site.identidade' && !globalSeo) renderIdentityBrandTools();
+  const tools = document.querySelector('#editor-shortcuts');
+  tools.hidden = !isPage || globalSeo;
+  for (const button of tools.querySelectorAll('button')) {
+    const target = document.getElementById(button.dataset.editorJump);
+    button.hidden = target.hidden;
+    button.onclick = () => {
+      if (target instanceof HTMLDetailsElement) target.open = true;
+      target.tabIndex = -1;
+      target.focus();
+      target.scrollIntoView({ block: 'start' });
+    };
+  }
   if (!collectionPanel.hidden) loadCollection(route, itemId, collectionRevision);
   title.focus();
 }
@@ -914,6 +961,9 @@ async function loadCollection(kind, itemId, revision) {
       make('span', record?.published ? (draft ? 'Publicado · com rascunho' : 'Publicado') : 'Rascunho', link)
         .className = 'collection-state';
     }
+    if (!records.size && !Object.keys(drafts).length && !localArticleIds(kind).length) {
+      make('p', 'Nenhum conteúdo nesta coleção. Use o botão acima para começar.', collectionPanel);
+    }
     if (!/^[a-f0-9]{32}$/.test(itemId || '')) return;
     let record = records.get(itemId);
     const localKey = kind + ':' + itemId;
@@ -965,11 +1015,25 @@ async function loadCollection(kind, itemId, revision) {
     const status = make('p', 'As edições são salvas como rascunho.', form);
     status.className = 'editor-status';
     status.setAttribute('role', 'status');
+    const visibility = make('p', '', form);
+    const publicLink = make('a', 'Abrir URL pública', form);
+    publicLink.target = '_blank';
+    publicLink.rel = 'noopener';
+    const reportVisibility = () => {
+      const visible = Boolean(record?.published && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(record.slug));
+      visibility.textContent = visible
+        ? 'Disponível na listagem pública de ' + (isBlog ? 'Blog.' : 'Cases.')
+        : 'Este item ainda não aparece na listagem pública.';
+      publicLink.hidden = !visible;
+      if (visible) publicLink.href = '/' + kind + '/' + record.slug;
+    };
+    reportVisibility();
     const endpoint = 'cms/admin/article-drafts/' + kind + '/' + itemId;
     const scope = 'article:' + kind + ':' + itemId;
     const historyData = await adminRequest('cms/admin/history/' + scope);
     if (revision !== collectionRevision || !form.isConnected) return;
     let articleRevision = historyData.state.revision;
+    let hasSavedArticle = Boolean(record || drafts[itemId]);
     const baseRevision = readLocal(localKey) ? readLocal(localKey + ':revision') : null;
     const headers = () => ({ 'X-CMS-Revision': baseRevision && baseRevision !== historyData.state.revision
       ? baseRevision : articleRevision });
@@ -978,15 +1042,24 @@ async function loadCollection(kind, itemId, revision) {
     const saver = autosave(localKey, status, async fields => {
       const { _state } = await adminRequest(endpoint, 'PUT', { fields }, 'application/json', headers());
       articleRevision = _state.revision;
+      hasSavedArticle = true;
       try { localStorage.setItem(storagePrefix + localKey + ':revision', JSON.stringify(articleRevision)); } catch {}
       return true;
     });
     collectionSave = saver;
+    mediaButton(actions, 'Salvar rascunho', () => {
+      saver.stage(snapshot());
+      return saver.flush();
+    });
     form.addEventListener('input', () => {
+      if (!hasSavedArticle) {
+        status.textContent = 'Edição nesta tela. Salve o rascunho para guardar.';
+        return;
+      }
       try { localStorage.setItem(storagePrefix + localKey + ':revision', JSON.stringify(headers()['X-CMS-Revision'])); } catch {}
       saver.stage(snapshot());
     });
-    if (readLocal(localKey)) saver.stage(snapshot());
+    if (hasSavedArticle && readLocal(localKey)) saver.stage(snapshot());
     form.addEventListener('submit', event => event.preventDefault());
     publish.onclick = async () => {
       if (!form.reportValidity()) return;
@@ -999,10 +1072,12 @@ async function loadCollection(kind, itemId, revision) {
         if (!await reviewPublication(scope, { fields })) return;
         record = await adminRequest('cms/admin/article-publications/' + kind + '/' + itemId, 'PUT',
           { fields }, 'application/json', headers());
+        hasSavedArticle = true;
         articleRevision = record._state.revision;
         form.elements.slug.readOnly = true;
         withdraw.hidden = false;
         publish.textContent = 'Publicar alterações';
+        reportVisibility();
         status.textContent = 'Alterações publicadas.';
       } catch (error) {
         status.textContent = error.message;
@@ -1022,6 +1097,8 @@ async function loadCollection(kind, itemId, revision) {
           'DELETE', undefined, 'application/json', headers());
         articleRevision = result._state.revision;
         withdraw.hidden = true;
+        if (record) record.published = false;
+        reportVisibility();
         publish.textContent = 'Publicar ' + noun;
         status.textContent = 'Publicação retirada. O rascunho continua disponível.';
       } catch (error) {

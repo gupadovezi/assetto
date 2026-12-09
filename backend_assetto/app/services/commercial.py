@@ -25,6 +25,18 @@ Service = Literal[
     "consultoria",
 ]
 Message = Annotated[str, Field(min_length=1, max_length=500)]
+FormLabel = Annotated[str, Field(max_length=100)]
+FormField = Literal[
+    "name", "email", "company", "phone", "message", "preferred_datetime_text", "notes"
+]
+OptionalContactField = Literal["company", "phone"]
+OptionalBookingField = Literal["company", "phone", "preferred_datetime_text", "notes"]
+
+
+def effective_contact_email(email: str) -> str:
+    if email.strip().casefold() == "contato@assetto.com.br":
+        return DEFAULT_CONTACT_EMAIL
+    return email
 
 
 class CommercialChannels(BaseModel):
@@ -50,6 +62,8 @@ class CommercialChannels(BaseModel):
         default="Solicitação recebida. Vamos retornar por e-mail.", max_length=220
     )
     form_error: str = Field(default="Não foi possível enviar. Tente novamente.", max_length=220)
+    form_field_labels: dict[FormField, FormLabel] = Field(default_factory=dict)
+    form_required_fields: list[OptionalContactField] = Field(default_factory=list, max_length=2)
     booking_enabled: bool = True
     booking_instructions: str = Field(default="", max_length=400)
     booking_success: str = Field(
@@ -58,6 +72,8 @@ class CommercialChannels(BaseModel):
     booking_error: str = Field(default="Não foi possível enviar. Tente novamente.", max_length=220)
     booking_recipient: EmailStr | None = None
     booking_url: str = Field(default="", max_length=500)
+    booking_field_labels: dict[FormField, FormLabel] = Field(default_factory=dict)
+    booking_required_fields: list[OptionalBookingField] = Field(default_factory=list, max_length=4)
 
     @field_validator("booking_url")
     @classmethod
@@ -74,6 +90,11 @@ class CommercialChannels(BaseModel):
             ):
                 raise ValueError("Informe um endereço HTTPS válido para a agenda.")
         return value
+
+    @field_validator("email")
+    @classmethod
+    def normalize_contact_email(cls, value: str) -> str:
+        return effective_contact_email(value)
 
     @field_validator("whatsapp_country", "whatsapp_area", "whatsapp_number")
     @classmethod

@@ -13,6 +13,8 @@ Verificação de 9 de dezembro de 2026. Ambiente de aceite: [painel oficial](htt
 
 ## Conferência final
 
+Os achados da auditoria administrativa interativa e os testes correspondentes estão na [matriz de rastreabilidade A-01 a A-14](ADMIN_AUDIT_TRACEABILITY.md).
+
 Validação no domínio [assettotech.com.br](https://assettotech.com.br). Os metadados da Vercel confirmaram as cinco variáveis de Auth e e-mail com escopo Production e um deploy ativo criado depois da última atualização dessas variáveis. A equipe informou que configurou Supabase Auth, SMTP e Resend e testou o envio e recebimento comercial. O envio automático do FastAPI, convites e recuperação aguardam aceite autenticado. O retorno padrão ainda é `https://assetto-three.vercel.app/admin`, pois `ADMIN_REDIRECT_URL` não estava cadastrada e a lista de retornos autorizados do Supabase não pôde ser lida nesta sessão.
 
 A API pública confirmou a publicação de WhatsApp e Instagram pela equipe, mas retornava o endereço comercial antigo. A resposta pública corrige exclusivamente `contato@assetto.com.br` para `contato@assettotech.com.br`. Configurações no banco, históricos, rascunhos e outros endereços administrativos continuam disponíveis como cadastrados. Os padrões de notificações usam `no-reply@assettotech.com.br` como remetente. Canônicas, Open Graph, robots e sitemap usam o domínio institucional como origem padrão.

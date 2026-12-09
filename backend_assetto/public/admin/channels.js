@@ -34,6 +34,13 @@ const channelGroups = [
   ]],
 ];
 let channelState;
+const formChannelFields = {
+  form: [['name', 'Nome', true], ['email', 'E-mail', true], ['company', 'Empresa'],
+    ['phone', 'Telefone'], ['message', 'Como podemos ajudar?', true]],
+  booking: [['name', 'Nome', true], ['email', 'E-mail', true], ['company', 'Empresa'],
+    ['phone', 'Telefone'], ['preferred_datetime_text', 'Dia ou horário de preferência'],
+    ['notes', 'Como podemos ajudar?']],
+};
 
 function channelDraftForPreview(snapshot = channelState?.draft) {
   if (!snapshot) return null;
@@ -54,6 +61,13 @@ function channelSnapshot() {
     .filter(([, text]) => text));
   values.form_recipient ||= null;
   values.booking_recipient ||= null;
+  for (const [prefix, fields] of Object.entries(formChannelFields)) {
+    values[prefix + '_field_labels'] = Object.fromEntries(fields
+      .map(([key]) => [key, contactForm.elements[prefix + '-label-' + key].value.trim()])
+      .filter(([, value]) => value));
+    values[prefix + '_required_fields'] = fields.filter(([key, , required]) =>
+      !required && contactForm.elements[prefix + '-require-' + key].checked).map(([key]) => key);
+  }
   return values;
 }
 
@@ -88,6 +102,9 @@ function recoverOldChannels(legacy) {
 function syncChannelForm(state, local = null) {
   channelState = state;
   const values = { ...state.published, ...state.draft, ...local };
+  if (values.email?.trim().toLowerCase() === 'contato@assetto.com.br') {
+    values.email = 'contato@assettotech.com.br';
+  }
   for (const [, , , fields] of channelGroups) {
     for (const [key, , type] of fields) {
       const input = contactForm.elements[key];
@@ -102,6 +119,13 @@ function syncChannelForm(state, local = null) {
   }
   for (const { slug } of solutionCatalog) {
     contactForm.elements['service-message-' + slug].value = values.whatsapp_service_messages?.[slug] ?? '';
+  }
+  for (const [prefix, fields] of Object.entries(formChannelFields)) {
+    for (const [key, , required] of fields) {
+      contactForm.elements[prefix + '-label-' + key].value = values[prefix + '_field_labels']?.[key] || '';
+      if (!required) contactForm.elements[prefix + '-require-' + key].checked =
+        values[prefix + '_required_fields']?.includes(key) || false;
+    }
   }
   showChannelStates();
 }
@@ -148,6 +172,23 @@ async function setupChannels() {
         make('small', state.notification_configured
           ? 'O envio de notificações depende do provedor configurado. Em branco, usa o destinatário do servidor.'
           : 'O formulário registra solicitações. O envio por e-mail depende da configuração do provedor.', card);
+      }
+      const prefix = fields[0][0].replace(/_enabled$/, '');
+      if (Object.hasOwn(formChannelFields, prefix)) {
+        const options = make('details', '', card);
+        make('summary', 'Rótulos e obrigatoriedade dos campos', options);
+        for (const [key, label, required] of formChannelFields[prefix]) {
+          const caption = make('input', '', make('label', 'Rótulo de ' + label, options));
+          caption.name = prefix + '-label-' + key;
+          caption.placeholder = label;
+          caption.maxLength = 100;
+          if (required) make('small', 'Campo necessário para receber e responder à solicitação.', options);
+          else {
+            const check = make('input', '', make('label', 'Exigir ' + label, options));
+            check.type = 'checkbox';
+            check.name = prefix + '-require-' + key;
+          }
+        }
       }
     }
     const recovered = readLocal('channels');

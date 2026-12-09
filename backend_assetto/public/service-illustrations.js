@@ -163,7 +163,7 @@ export function serviceIllustration(section, slug) {
   figure.className = 'service-illustration illustration-' + slug;
   figure.dataset.contentField = 'illustration';
   figure.setAttribute('aria-hidden', 'true');
-  figure.innerHTML = `<svg viewBox="0 0 480 300" aria-hidden="true" focusable="false">
+  figure.innerHTML = `<svg viewBox="0 0 480 300" aria-hidden="true" focusable="false" data-media-original>
     <defs><linearGradient id="${slug}-wash" x2="1" y2="1">
       <stop stop-color="var(--illustration-light, #736bc6)"/>
       <stop offset="1" stop-color="var(--illustration-dark, #182544)"/>

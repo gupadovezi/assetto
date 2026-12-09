@@ -11,20 +11,20 @@
   <script src="/content.js?v=531" defer></script>
   <script src="/admin/admin.js?v=539" defer></script>
   <script src="/contact-dialog.js?v=5211" defer></script>
-  <script src="/admin/page-sections.js?v=538" defer></script>
-  <script src="/admin/preview.js?v=540" defer></script>
-  <script src="/admin/channels.js?v=538" defer></script>
-  <script src="/admin/cms.js?v=541" defer></script>
+  <script src="/admin/page-sections.js?v=543" defer></script>
+  <script src="/admin/preview.js?v=543" defer></script>
+  <script src="/admin/channels.js?v=542" defer></script>
+  <script src="/admin/cms.js?v=543" defer></script>
   <script src="/appearance-icons.js?v=538" defer></script>
   <script src="/media.js?v=538" defer></script>
-  <script src="/appearance.js?v=540" defer></script>
+  <script src="/appearance.js?v=543" defer></script>
   <script src="/admin/color-picker.js?v=538" defer></script>
   <script src="/admin/appearance-editor.js?v=540" defer></script>
-  <script src="/admin/media-library.js?v=538" defer></script>
-  <script src="/admin/media-editor.js?v=540" defer></script>
+  <script src="/admin/media-library.js?v=543" defer></script>
+  <script src="/admin/media-editor.js?v=543" defer></script>
   <script src="/admin/visual-editor.js?v=538" defer></script>
   <script src="/admin/version-history.js?v=538" defer></script>
-  <script src="/admin/seo.js?v=540" defer></script>
+  <script src="/admin/seo.js?v=543" defer></script>
 </head>
 <body>
   <main>
@@ -134,6 +134,15 @@
               <a id="public-page-link" target="_blank" rel="noopener">Ver página pública ↗</a>
             </div>
             <p id="publication-summary"></p>
+            <nav id="editor-shortcuts" class="editor-actions" aria-label="Ferramentas da página" hidden>
+              <button type="button" class="secondary" data-editor-jump="preview-panel">Prévia e edição visual</button>
+              <button type="button" class="secondary" data-editor-jump="section-inventory">Estrutura da página</button>
+              <button type="button" class="secondary" data-editor-jump="seo-editor">SEO</button>
+              <button type="button" class="secondary" data-editor-jump="version-history">Histórico</button>
+            </nav>
+            <a id="shared-brand-link" hidden>Alterar logotipo na Identidade visual</a>
+            <a id="page-channel-link" href="#site.canais" hidden>Editar formulário e destinos em Canais de atendimento</a>
+            <button type="button" class="secondary" id="save-new-page" hidden>Salvar rascunho</button>
             <section id="identity-brand-tools" aria-label="Arquivos da marca" hidden>
               <p>Selecione uma marca compartilhada ou personalize cada destino. Confira a prévia e publique quando estiver pronta.</p>
               <div id="identity-brand-targets" class="editor-actions" role="group" aria-label="Destinos da marca"></div>

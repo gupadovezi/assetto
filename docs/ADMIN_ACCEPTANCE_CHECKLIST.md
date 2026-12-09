@@ -47,4 +47,15 @@ Use o [painel oficial](https://assettotech.com.br/admin). Registre data, papel u
 
 A [matriz de aceite](FINAL_ACCEPTANCE_MATRIX.md) contém prioridades, evidências e os passos de configuração.
 
+### Rodada após a auditoria interativa
+
+- [ ] Na homepage, catálogo e nove serviços, abra **Prévia e edição visual** e confira conteúdo, aparência, ícones, espaçamento, imagens e efeitos disponíveis. Em um serviço de teste, edite os rótulos do demonstrativo, teste os estados e restaure o rascunho.
+- [ ] Em **Cabeçalho e rodapé**, abra cada tela, siga **Alterar logotipo na Identidade visual** e confira a variante selecionada.
+- [ ] Em **SEO → Padrões globais de SEO**, confira a prévia e a precedência de valores individuais antes de publicar.
+- [ ] Em **Nova página**, **Blog** e **Cases**, confronte a prévia local com o rascunho salvo e com a URL pública de um destino descartável.
+- [ ] De **Contato** e **Agendar**, siga o atalho de configuração. Em **Canais de atendimento**, confira rótulos, campos opcionais, endereço publicado e destinatários privados.
+- [ ] Na **Biblioteca de mídia**, confira carregamento, vazio, filtro e tentativa após falha.
+
+Veja a [rastreabilidade A-01 a A-14](ADMIN_AUDIT_TRACEABILITY.md) para distinguir correções verificadas e pendências.
+
 Os resultados técnicos estão em [AUDITORIA](TECHNICAL_AUDIT.md). A tabela acima é o roteiro de aceite com conta real. Use caixas internas autorizadas e conteúdo descartável. Registre como pendente qualquer cenário que dependa de autorização de publicação, configuração de SMTP ou arquivos oficiais ainda não fornecidos.

@@ -207,3 +207,7 @@ Encerramento para aceitação final
 Aceite da identidade visual
 
 - No painel, abra Site e conteúdo → Identidade visual → Arquivos da marca. Use o rascunho, a biblioteca e o histórico existentes. Confira o roteiro em docs/ADMIN_ACCEPTANCE_CHECKLIST.md.
+
+Auditoria administrativa interativa
+
+- Consulte docs/ADMIN_AUDIT_TRACEABILITY.md para evidências e pendências dos achados A-01 a A-14. O retorno institucional de Auth depende da confirmação da lista do Supabase antes da troca da variável de produção.

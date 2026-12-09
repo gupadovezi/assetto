@@ -53,6 +53,7 @@ for (const solution of solutionCatalog) {
   solutionIcon(solution, item);
   const copy = element('span', '', item);
   const megaKey = 'mega.cards.' + solution.slug;
+  bindVisual('cabecalho-site', megaKey + '.href', item);
   bindVisual('cabecalho-site', megaKey + '.title', element('strong', solution.title, copy));
   bindVisual('cabecalho-site', megaKey + '.description', element('small', solution.summary, copy));
   solutionArrow(item);

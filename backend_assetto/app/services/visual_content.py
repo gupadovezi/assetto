@@ -41,6 +41,8 @@ SERVICE = (
     | group("possibilities", "headline")
     | group("approach", "headline description principle")
     | group("closing", "kicker headline")
+    | group("demo", "caption run exception")
+    | cards("demo.states", ("1", "2", "3", "4"), "label description")
 )
 VISUAL_FIELDS = {
     "inicio": HOME,
@@ -48,8 +50,8 @@ VISUAL_FIELDS = {
     | group("closing", "title description")
     | cards("cards", SERVICES, "title description needs link"),
     "cabecalho-site": group("navigation", "work work.href about about.href contact")
-    | group("mega", "title description all")
-    | cards("mega.cards", SERVICES),
+    | group("mega", "title description all all.href")
+    | cards("mega.cards", SERVICES, "title description href"),
     "rodape-site": group("footer", "description explore legal")
     | cards("footer.links", ("solutions", "about", "sectors", "contact", "booking"), "label"),
     **{

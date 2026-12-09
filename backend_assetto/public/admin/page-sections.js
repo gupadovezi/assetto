@@ -12,7 +12,7 @@ const earlyDemoServices = new Set(['sites', 'aplicativos', 'ia', 'integracoes', 
 const semantic = 'Campos semânticos do banner';
 const legacy = 'Textos do layout vinculados por hashes legados';
 const editableText = 'Textos disponíveis no editor visual';
-const component = 'Componente mantido no código';
+const component = 'Componente compartilhado; altere as propriedades disponíveis na prévia.';
 
 function sectionsForPage(route, fields, schema) {
   if (route === 'inicio') {
@@ -26,10 +26,10 @@ function sectionsForPage(route, fields, schema) {
   ];
   if (route.startsWith('servico-') && solutionCatalog.some(service => route === 'servico-' + service.slug)) {
     const argument = ['Argumentação comercial', editableText, 'service.argument'];
-    const demo = ['Demonstrativo principal', component, 'service.demo'];
+    const demo = ['Demonstrativo principal', 'Edite rótulos e descrições disponíveis na prévia. A lógica da simulação é protegida.', 'service.demo'];
     const cards = ['Cards de possibilidades', editableText, 'service.possibilities'];
     const approach = ['Diferenciais técnicos', editableText, 'service.approach'];
-    const illustration = ['Ilustração secundária', component, 'service.illustration'];
+    const illustration = ['Ilustração secundária', 'Substitua a imagem decorativa ou ajuste seus efeitos na prévia.', 'service.illustration'];
     const middle = earlyDemoServices.has(route.slice(8))
       ? [argument, demo, cards, approach, illustration]
       : [approach, demo, cards, argument, illustration];
@@ -48,7 +48,7 @@ function sectionsForPage(route, fields, schema) {
   ];
   if (['contato', 'agendar'].includes(route)) return [
     ['Conteúdo', 'Conteúdo publicado ou página padrão.', 'page.content'],
-    ['Formulário', component, 'page.form'],
+    ['Formulário', 'Configure destinos e mensagens em Canais de atendimento. A validação dos campos é protegida.', 'page.form'],
   ];
   if (['blog', 'cases'].includes(route)) {
     return [['Listagem', 'Exibe os itens publicados da coleção.', 'page.content']];

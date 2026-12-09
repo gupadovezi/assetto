@@ -20,8 +20,11 @@ def create_booking_request(
     channels = published_channels(db)
     if not channels.booking_enabled:
         raise HTTPException(403, "Agendamento indisponível.")
+    fields = payload.model_dump(exclude={"website"})
+    if any(not fields[key] for key in channels.booking_required_fields):
+        raise HTTPException(422, "Preencha todos os campos obrigatórios do formulário.")
     limit_submission(db, request, payload.email, payload.website)
-    booking = BookingRequest(**payload.model_dump(exclude={"website"}))
+    booking = BookingRequest(**fields)
     db.add(booking)
     db.commit()
     db.refresh(booking)

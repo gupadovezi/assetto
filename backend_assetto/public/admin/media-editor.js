@@ -18,7 +18,8 @@ function renderMediaInspector(parent, target) {
   const property = 'media';
   const [placement, origin] = currentStyle(property);
   const image = placement || target.originalMedia;
-  const background = target.role !== 'image';
+  const illustration = target.role === 'effect';
+  const background = !['image', 'effect'].includes(target.role);
   const favicon = target.key === 'favicon';
   const logo = target.key.includes('logo');
   const screen = visualScope;
@@ -31,7 +32,7 @@ function renderMediaInspector(parent, target) {
       ? { intrinsic_width: item.width, intrinsic_height: item.height } : {};
     editStyle(property, {
       ...previous, ...dimensions, image_id: item.id, alt: current?.alt || item.alt || '',
-      decorative: background || favicon || logo || Boolean(current?.decorative),
+      decorative: background || favicon || logo || illustration || Boolean(current?.decorative),
     }, false);
     renderStyleTab();
   };
@@ -130,7 +131,7 @@ function renderMediaInspector(parent, target) {
   number('saturation', 'Saturação (%)', 100, 'range');
   toggle('border', 'Borda');
   toggle('shadow', 'Sombra');
-  if (!logo) {
+  if (!logo && !illustration) {
     const alt = make('input', '', make('label', 'Texto alternativo', parent));
     alt.maxLength = 350;
     alt.value = current.alt || '';

@@ -111,7 +111,7 @@ PROPERTIES = {
     | {"title_color", "description_color", "accent", "hover_background"},
     "section": SURFACE | {"accent"},
     "page": SURFACE,
-    "effect": EFFECTS,
+    "effect": EFFECTS | {"media"},
     "icon": ICON,
     "image": {"media"},
     "body": {

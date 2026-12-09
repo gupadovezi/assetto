@@ -21,7 +21,8 @@ function renderSeoDirectory() {
   for (const route of [...new Set(routes)]) {
     const label = route === 'site.identidade' ? 'Padrões globais de SEO' :
       pageCatalog[route]?.title || headings[route] || entries[route]?.draft?.title || route;
-    const link = navLink(label, '#' + route, make('p', '', target));
+    const link = navLink(label, route === 'site.identidade' ? '#site.seo/global' : '#' + route,
+      make('p', '', target));
     link.addEventListener('click', () => { openSeoOnNavigate = true; });
   }
   for (const [route, label] of [['blog', 'SEO de artigos no Blog'], ['cases', 'SEO de Cases']]) {
@@ -36,12 +37,37 @@ function renderPageSeo(route, initial) {
   seoPanel.open = openSeoOnNavigate && !seoPanel.hidden;
   openSeoOnNavigate = false;
   if (seoPanel.hidden) return;
+  const global = route === 'site.identidade';
+  const effective = make('p', '', seoFields);
+  const social = make('p', '', seoFields);
+  const notice = make('small', global
+    ? 'Páginas com um valor próprio mantêm esse valor.'
+    : 'Em branco, usa o padrão global publicado ou o valor original da página.', seoFields);
+  let inherited = {};
+  const refresh = () => {
+    const title = pageSeo.title || inherited.title || editor.elements.title.value || 'ASSETTO';
+    const description = pageSeo.description || inherited.description || '';
+    effective.textContent = 'Prévia de busca · ' + title + (description ? ' · ' + description : '');
+    social.textContent = 'Prévia social · ' +
+      (pageSeo.share_title || inherited.share_title || title) +
+      (pageSeo.share_description || inherited.share_description || description
+        ? ' · ' + (pageSeo.share_description || inherited.share_description || description) : '');
+  };
+  if (!global) readPreviewSource('cms/pages').then(pages => {
+    if (!notice.isConnected) return;
+    inherited = pages['site.identidade']?.seo || {};
+    refresh();
+  }).catch(() => {
+    if (notice.isConnected) notice.textContent = 'Não foi possível consultar os padrões globais publicados.';
+  });
   const edit = (key, value) => {
     pageSeo = { ...pageSeo, [key]: value };
     stagePage(true);
+    refresh();
   };
   const pathDisplay = make('p', '', seoFields);
-  pathDisplay.textContent = 'Endereço do conteúdo · ' + (editor.elements.slug.value || 'defina o endereço na página');
+  pathDisplay.textContent = global ? 'Padrões do domínio institucional · https://assettotech.com.br'
+    : 'Endereço do conteúdo · ' + (editor.elements.slug.value || 'defina o endereço na página');
   for (const [key, caption, limit] of seoInputs) {
     if (route === 'site.identidade' && key === 'canonical') continue;
     const input = make(limit > 200 ? 'textarea' : 'input', '', make('label', caption, seoFields));
@@ -59,7 +85,7 @@ function renderPageSeo(route, initial) {
   }
   index.value = initial?.index == null ? '' : String(initial.index);
   index.onchange = () => edit('index', index.value ? index.value === 'true' : null);
-  if (route === 'site.identidade') {
+  if (route === 'site.identidade' && location.hash !== '#site.seo/global') {
     mediaButton(seoFields, 'Editar imagem de compartilhamento social', () => {
       document.querySelector('#identity-brand-targets button:last-child')?.click();
     });
@@ -72,6 +98,7 @@ function renderPageSeo(route, initial) {
     await publishEditorPage(source);
     status.textContent = pageStatus.textContent;
   });
+  refresh();
   if (seoPanel.open) seoPanel.scrollIntoView({ block: 'start' });
 }
 

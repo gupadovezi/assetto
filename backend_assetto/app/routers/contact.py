@@ -17,8 +17,11 @@ def create_contact_lead(payload: ContactLeadCreate, request: Request,
     channels = published_channels(db)
     if not channels.form_enabled:
         raise HTTPException(403, "Formulário de contato indisponível.")
+    fields = payload.model_dump(exclude={"website"})
+    if any(not fields[key] for key in channels.form_required_fields):
+        raise HTTPException(422, "Preencha todos os campos obrigatórios do formulário.")
     limit_submission(db, request, payload.email, payload.website)
-    lead = ContactLead(**payload.model_dump(exclude={"website"}))
+    lead = ContactLead(**fields)
     db.add(lead)
     db.commit()
     db.refresh(lead)

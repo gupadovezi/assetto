@@ -10,7 +10,7 @@ function bindVisual(route, key, node, binding = {}) {
   const property = {
     route, key, element, native: Boolean(binding.native),
     fallback: binding.fallback ?? source.trim(),
-    read: () => (isLink ? node.getAttribute('href') : node.textContent).trim(),
+    read: binding.read || (() => (isLink ? node.getAttribute('href') : node.textContent).trim()),
     write: binding.write || (value => {
       if (isLink) {
         if (safeCmsDestination(value) && !value.startsWith('mailto:')) {

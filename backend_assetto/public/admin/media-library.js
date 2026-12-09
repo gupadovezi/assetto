@@ -16,6 +16,7 @@ let listedMedia = [];
 let selectedMedia = null;
 let pickMedia = null;
 let libraryRevision = 0;
+let libraryLoaded = false;
 let mediaBusy = false;
 const thumbnailObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
@@ -67,15 +68,22 @@ mediaDialog.addEventListener('close', () => { pickMedia = null; selectedMedia = 
 
 async function loadMedia() {
   const revision = ++libraryRevision;
+  libraryLoaded = false;
+  thumbnailObserver.disconnect();
+  mediaItems.replaceChildren();
+  mediaDetail.hidden = true;
   mediaStatus.textContent = 'Carregando biblioteca…';
   try {
     const result = await adminRequest('cms/admin/images');
     if (revision !== libraryRevision) return;
     listedMedia = result.images;
+    libraryLoaded = true;
     if (!listedMedia.some(item => item.id === selectedMedia)) selectedMedia = null;
     const used = result.used_bytes < 1048576
       ? mediaBytes(result.used_bytes / 1024) + ' KiB' : mediaBytes(result.used_bytes / 1048576) + ' MiB';
-    mediaStatus.textContent = used + ' de ' + mediaBytes(result.limit_bytes / 1048576) + ' MiB na biblioteca';
+    mediaStatus.textContent = listedMedia.length
+      ? used + ' de ' + mediaBytes(result.limit_bytes / 1048576) + ' MiB na biblioteca'
+      : 'Biblioteca vazia. Envie uma imagem para começar.';
     const previous = mediaCategory.value;
     mediaCategory.replaceChildren();
     make('option', 'Todas as categorias', mediaCategory).value = '';
@@ -86,7 +94,9 @@ async function loadMedia() {
     renderMediaList();
     renderMediaDetail();
   } catch (error) {
-    mediaStatus.textContent = error.message;
+    if (revision !== libraryRevision) return;
+    mediaStatus.textContent = 'Não foi possível carregar a biblioteca. ' + error.message;
+    mediaButton(mediaItems, 'Tentar novamente', loadMedia);
   }
 }
 
@@ -95,6 +105,7 @@ function imageState(item) {
 }
 
 function renderMediaList() {
+  if (!libraryLoaded) return;
   thumbnailObserver.disconnect();
   mediaItems.replaceChildren();
   mediaItems.dataset.view = mediaView.value;
@@ -124,7 +135,7 @@ function renderMediaList() {
       renderMediaDetail();
     };
   }
-  if (!visible.length) make('p', 'Nenhuma imagem encontrada.', mediaItems);
+  if (listedMedia.length && !visible.length) make('p', 'Nenhuma imagem corresponde aos filtros.', mediaItems);
 }
 
 function mediaButton(parent, name, callback) {

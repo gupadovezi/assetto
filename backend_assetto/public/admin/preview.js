@@ -19,6 +19,14 @@ let previewInert = [];
 let articlePreview = null;
 
 function previewArticle(kind, fields, historical = false) {
+  if (!historical && !fields.title?.trim() && !fields.content_markdown?.trim()) {
+    articlePreview = null;
+    resetPreviewFrame();
+    previewRevision++;
+    previewStatus.textContent = 'Preencha o título ou o conteúdo para visualizar o rascunho.';
+    previewPanel.scrollIntoView({ block: 'start' });
+    return;
+  }
   const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fields.slug || '') ? fields.slug : 'rascunho';
   articlePreview = { kind, fields: { ...fields, slug, title: fields.title || 'Rascunho' }, historical };
   setVisualInteraction(false);
@@ -28,6 +36,7 @@ function previewArticle(kind, fields, historical = false) {
 }
 
 function pathForPreview(route) {
+  if (route === 'nova-pagina') return '/#pagina/rascunho';
   if (['inicio', 'cabecalho-site', 'rodape-site', 'site.canais', 'site.identidade'].includes(route)) return '/';
   if (route === 'site.catalogo') return '/solucoes';
   if (['sobre', 'setores', 'contato', 'agendar', 'blog', 'cases'].includes(route)) return '/#' + route;
@@ -142,7 +151,8 @@ async function refreshPreview() {
       collectionKey ? readPreviewSource(collectionKey) : null,
     ]);
     if (revision !== previewRevision) return;
-    if (draft) pages[route] = applyPreviewDraft(pages[route], draft);
+    if (draft && route === 'nova-pagina') pages.rascunho = applyPreviewDraft(null, draft);
+    else if (draft) pages[route] = applyPreviewDraft(pages[route], draft);
     if (usingDraft && route !== 'site.identidade') {
       if (theme) pages['site.identidade'] = applyPreviewDraft(pages['site.identidade'], theme);
     }
@@ -154,7 +164,8 @@ async function refreshPreview() {
     frame.title = 'Pré-visualização do site · ' + versionName;
     frame.setAttribute('sandbox', 'allow-scripts');
     frame.referrerPolicy = 'no-referrer';
-    const data = { type: 'content', path, scope: route, allowEdit: usingDraft && !historical && !article,
+    const data = { type: 'content', path, scope: route,
+      allowEdit: usingDraft && !historical && !article && route !== 'nova-pagina',
       pages, site, images: images.filter(Boolean), collection, article: article?.fields || null };
     const message = historical || article?.historical ? 'Versão histórica · somente visualização' :
       article ? 'Prévia individual · rascunho' : usingDraft && !draft && !channels
@@ -224,7 +235,7 @@ function openPagePreview(route) {
   previewPath = pathForPreview(route);
   if (!previewPath && previewPanel.classList.contains('preview-expanded')) expandPreview(false);
   previewPanel.hidden = !previewPath;
-  if (route === 'site.identidade') previewVersion.value = 'draft';
+  if (['site.identidade', 'nova-pagina'].includes(route)) previewVersion.value = 'draft';
   enterPreviewPage(route);
   if (route === 'site.identidade') setVisualInteraction(true);
   if (!previewSelections.has(route)) {

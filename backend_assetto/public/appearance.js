@@ -248,7 +248,7 @@ function updateAppearanceTarget(target) {
   const { combined } = effectiveAppearance(target);
   const rules = styleDeclarations(combined);
   const node = target.element;
-  const mediaKind = target.role === 'image'
+  const mediaKind = ['image', 'effect'].includes(target.role)
     ? (target.key.endsWith(':shared.logo') ? 'logo' : 'image') : 'background';
   if (combined.media || node.hasAttribute('data-media-active')) {
     paintMediaTarget(node, combined.media, mediaKind, cssBackground(combined.background));

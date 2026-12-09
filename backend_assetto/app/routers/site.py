@@ -15,6 +15,7 @@ from app.models.site_content import SiteContentRecord
 from app.services.commercial import (
     COMMERCIAL_KEY,
     CommercialChannels,
+    effective_contact_email,
     published_channels,
 )
 from app.services.media import lock_media
@@ -58,23 +59,18 @@ def read_site(db: Session = Depends(get_db)) -> PublicSiteContent:
     values = content.model_dump()
     record = db.get(ManagedPage, COMMERCIAL_KEY)
     configured = bool(record and record.published)
-    public_channels = channels.for_public()
-    legacy_email = "contato@assetto.com.br"
-    if public_channels["email"].casefold() == legacy_email:
-        public_channels["email"] = DEFAULT_CONTACT_EMAIL
+    values["email"] = effective_contact_email(content.email)
     if configured:
-        values["email"] = public_channels["email"]
+        values["email"] = channels.email
         values["phone"] = (
             f"+{channels.whatsapp_country}{channels.whatsapp_area}{channels.whatsapp_number}"
             if channels.whatsapp_enabled
             else ""
         )
-    elif values["email"].casefold() == legacy_email:
-        values["email"] = DEFAULT_CONTACT_EMAIL
     return PublicSiteContent(
         **values,
         instagram=instagram or None,
-        channels=public_channels,
+        channels=channels.for_public(),
         channels_published=configured,
     )
 
@@ -84,9 +80,12 @@ def read_channels(response: Response, db: Session = Depends(get_db)) -> dict:
     response.headers["Cache-Control"] = "private, no-store"
     row = db.get(ManagedPage, COMMERCIAL_KEY)
     settings = get_settings()
+    draft = row.draft if row and row.draft != row.published else None
+    if draft and isinstance(draft.get("email"), str):
+        draft = {**draft, "email": effective_contact_email(draft["email"])}
     return {
         "published": published_channels(db),
-        "draft": row.draft if row and row.draft != row.published else None,
+        "draft": draft,
         "state": state(row, journal(db, COMMERCIAL_KEY)),
         "notification_configured": (
             settings.email_provider == "resend" and bool(settings.resend_api_key)

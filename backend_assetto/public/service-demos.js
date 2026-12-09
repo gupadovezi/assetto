@@ -180,7 +180,7 @@ function network(stage, controls) {
     ['Fontes autorizadas', 'Contexto sendo preparado', 'Revisão antes de agir']);
 }
 
-function runWorkflow(stage, output) {
+function runWorkflow(stage, output, route) {
   const workflow = demoNode(stage, 'div', 'workflow-scene');
   workflow.dataset.step = 'idle';
   const canvas = demoNode(workflow, 'div', 'workflow-canvas');
@@ -195,6 +195,8 @@ function runWorkflow(stage, output) {
   const actions = demoNode(workflow, 'div', 'workflow-actions');
   const run = demoNode(actions, 'button', 'workflow-run', 'Executar fluxo');
   const fail = demoNode(actions, 'button', 'workflow-fail', 'Simular exceção');
+  bindVisual(route, 'demo.run', run);
+  bindVisual(route, 'demo.exception', fail);
   run.type = fail.type = 'button';
   let timer;
   function mark(index, branch) {
@@ -261,39 +263,59 @@ const arrange = {
   exchange, analytics, stack: cloud, roadmap,
 };
 
-export function demonstration(parent, data) {
+export function demonstration(parent, data, route) {
   const demo = demoNode(parent, 'figure', 'service-scene demo-' + data.layout);
   demo.dataset.contentField = 'demonstration';
   demo.setAttribute('aria-label', data.demoTitle);
   const stage = demoNode(demo, 'div', 'demo-stage');
   const caption = demoNode(demo, 'figcaption', 'scene-caption');
-  demoNode(caption, 'span', 'eyebrow', data.layout === 'analytics' ? 'Dados demonstrativos' : 'Demonstração conceitual');
+  bindVisual(route, 'demo.caption', demoNode(caption, 'span', 'eyebrow',
+    data.layout === 'analytics' ? 'Dados demonstrativos' : 'Demonstração conceitual'));
   const output = demoNode(caption, 'span', 'demo-output');
   output.setAttribute('aria-live', 'polite');
   if (data.layout === 'flow') {
-    runWorkflow(stage, output);
+    runWorkflow(stage, output, route);
     return;
   }
   const controls = demoNode(stage, 'div', 'demo-controls');
   controls.setAttribute('role', 'group');
   controls.setAttribute('aria-label', data.demoTitle);
-  const buttons = data.states.map(([label], index) => {
+  const states = data.states.map(state => [...state]);
+  let selected = 0;
+  let repaint;
+  const buttons = states.map(([label, description], index) => {
     const button = demoNode(controls, 'button', 'demo-choice');
     button.type = 'button';
     demoIcon(button, iconSets[data.layout][index]);
     const compactLabel = data.layout === 'mobile' && index === 1 ? 'Andamento' : label;
     if (compactLabel !== label) button.setAttribute('aria-label', label);
-    demoNode(button, 'span', '', compactLabel);
+    const caption = demoNode(button, 'span', '', compactLabel);
+    bindVisual(route, 'demo.states.' + (index + 1) + '.label', caption, {
+      write(value) {
+        caption.textContent = value;
+        button.setAttribute('aria-label', value);
+      },
+    });
+    bindVisual(route, 'demo.states.' + (index + 1) + '.description', caption, {
+      fallback: description,
+      read: () => states[index][1],
+      write(value) {
+        states[index][1] = value;
+        if (selected === index) repaint?.();
+      },
+    });
     button.onclick = () => select(index);
     return button;
   });
   const update = arrange[data.layout](stage, controls, data);
   function select(index) {
-    update(index, data.states[index]);
+    selected = index;
+    update(index, states[index]);
     buttons.forEach((button, position) => {
       button.setAttribute('aria-pressed', String(position === index));
     });
-    output.textContent = data.states[index][1];
+    output.textContent = states[index][1];
   }
+  repaint = () => select(selected);
   select(0);
 }

@@ -1,6 +1,6 @@
 import { serviceCopy } from './service-copy.js?v=531';
-import { demonstration } from './service-demos.js?v=48';
-import { serviceIllustration } from './service-illustrations.js?v=49';
+import { demonstration } from './service-demos.js?v=543';
+import { serviceIllustration } from './service-illustrations.js?v=543';
 
 function add(parent, tag, value, name, field) {
   const node = element(tag, value, parent);
@@ -53,7 +53,7 @@ export function renderService(mount, solution) {
   property('approach.principle', add(approach, 'p', data.caption, 'service-note', 'principle'));
 
   const earlyDemo = ['studio', 'mobile', 'network', 'exchange', 'stack'].includes(data.layout);
-  demonstration(earlyDemo ? story : approach, data);
+  demonstration(earlyDemo ? story : approach, data, route);
   const illustrationParent = earlyDemo ? approach : story;
   serviceIllustration(illustrationParent, solution.slug);
   registerAppearance(route, 'effect', 'service.illustration', illustrationParent.querySelector('.service-illustration'));
