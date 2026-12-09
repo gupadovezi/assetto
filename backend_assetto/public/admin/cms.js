@@ -216,7 +216,7 @@ function renderNavigation() {
   const content = group('Site e conteúdo');
   link(content, 'inicio', 'page', 'Página inicial');
   link(content, 'site.catalogo', 'page');
-  link(content, 'site.identidade', 'settings');
+  link(content, 'site.identidade', 'settings', headings['site.identidade']);
   link(content, 'site.seo', 'settings', 'SEO');
   link(content, 'site.midia', 'page');
   subgroup(content, 'Páginas de serviços', 'service', solutionCatalog.map(item => 'servico-' + item.slug)
