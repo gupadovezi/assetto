@@ -64,6 +64,7 @@ class CommercialChannels(BaseModel):
     form_error: str = Field(default="Não foi possível enviar. Tente novamente.", max_length=220)
     form_field_labels: dict[FormField, FormLabel] = Field(default_factory=dict)
     form_required_fields: list[OptionalContactField] = Field(default_factory=list, max_length=2)
+    form_hidden_fields: list[OptionalContactField] = Field(default_factory=list, max_length=2)
     booking_enabled: bool = True
     booking_instructions: str = Field(default="", max_length=400)
     booking_success: str = Field(
@@ -74,6 +75,16 @@ class CommercialChannels(BaseModel):
     booking_url: str = Field(default="", max_length=500)
     booking_field_labels: dict[FormField, FormLabel] = Field(default_factory=dict)
     booking_required_fields: list[OptionalBookingField] = Field(default_factory=list, max_length=4)
+    booking_hidden_fields: list[OptionalBookingField] = Field(default_factory=list, max_length=4)
+
+    @model_validator(mode="after")
+    def validate_visible_fields(self) -> "CommercialChannels":
+        if (
+            set(self.form_required_fields).intersection(self.form_hidden_fields)
+            or set(self.booking_required_fields).intersection(self.booking_hidden_fields)
+        ):
+            raise ValueError("Um campo obrigatório precisa estar visível.")
+        return self
 
     @field_validator("booking_url")
     @classmethod

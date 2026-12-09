@@ -16,6 +16,25 @@ function demoNode(parent, tag, className, value = '') {
   return node;
 }
 
+function editDemoStates(node, route, property, initial) {
+  const values = [...initial];
+  let active = -1;
+  for (const [index, fallback] of values.entries()) {
+    bindVisual(route, 'demo.states.' + (index + 1) + '.' + property, node, {
+      fallback,
+      read: () => values[index],
+      write(value) {
+        values[index] = value;
+        if (active === index) node.textContent = value;
+      },
+    });
+  }
+  return index => {
+    active = index;
+    node.textContent = values[index];
+  };
+}
+
 function demoIcon(parent, pathData) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   const path = document.createElementNS(svg.namespaceURI, 'path');
@@ -62,7 +81,7 @@ function studio(stage, controls) {
   };
 }
 
-function consoleDemo(stage, controls) {
+function consoleDemo(stage, controls, { route }) {
   const consoleFrame = demoNode(stage, 'div', 'demo-console-frame');
   const toolbar = demoNode(consoleFrame, 'div', 'operations-toolbar');
   demoNode(toolbar, 'span', 'operations-mark', 'A');
@@ -77,6 +96,15 @@ function consoleDemo(stage, controls) {
   const status = demoNode(desk, 'strong', 'operations-title');
   const rows = demoNode(desk, 'div', 'operation-rows');
   const activity = demoNode(desk, 'div', 'operations-activity');
+  const showContext = editDemoStates(breadcrumb, route, 'context',
+    ['Fila de entrada / OS–014', 'Encaminhamento / OS–014', 'Controle de acesso / OS–014']);
+  const showStatus = editDemoStates(status, route, 'status',
+    ['Pedido recebido', 'Validação para análise', 'Quem pode atuar']);
+  const showActivity = editDemoStates(activity, route, 'activity', [
+    'Próximo passo · Identificar a área responsável',
+    'Registro · Regras verificadas e pedido encaminhado',
+    'Registro · Permissões vinculadas à função',
+  ]);
   const examples = [
     [['Ordem de manutenção', 'Recebida'], ['Documento do pedido', 'Anexado'], ['Responsável', 'A definir']],
     [['Dados do pedido', 'Conferidos'], ['Área responsável', 'Operações'], ['Próxima ação', 'Analisar']],
@@ -84,13 +112,9 @@ function consoleDemo(stage, controls) {
   ];
   return index => {
     desk.dataset.workspace = index;
-    breadcrumb.textContent = ['Fila de entrada / OS–014', 'Encaminhamento / OS–014', 'Controle de acesso / OS–014'][index];
-    status.textContent = ['Pedido recebido', 'Validação para análise', 'Quem pode atuar'][index];
-    activity.textContent = [
-      'Próximo passo · Identificar a área responsável',
-      'Registro · Regras verificadas e pedido encaminhado',
-      'Registro · Permissões vinculadas à função',
-    ][index];
+    showContext(index);
+    showStatus(index);
+    showActivity(index);
     rows.replaceChildren();
     for (const [label, state] of examples[index]) {
       const row = demoNode(rows, 'div', 'operation-row');
@@ -114,39 +138,44 @@ function phone(stage, controls, data) {
   const widget = demoNode(app, 'div', 'phone-widget');
   const caption = demoNode(widget, 'span', '');
   const description = demoNode(widget, 'small', '');
+  const showStatus = editDemoStates(caption, data.route, 'status',
+    ['Seus serviços', 'Pedido em análise', 'Atualização disponível']);
   active.append(controls);
   return (index, [label, text]) => {
     active.dataset.screen = index;
     header.textContent = label;
-    caption.textContent = ['Seus serviços', 'Pedido em análise', 'Atualização disponível'][index];
+    showStatus(index);
     description.textContent = text;
     next.textContent = data.states[(index + 1) % data.states.length][0];
   };
 }
 
-function exchange(stage, controls) {
+function exchange(stage, controls, { route }) {
   demoNode(stage, 'span', 'demo-endpoint', 'Portal');
   const bus = demoNode(stage, 'div', 'demo-bus');
   const transmission = demoNode(bus, 'div', 'exchange-transmission');
   transmission.setAttribute('aria-hidden', 'true');
   const packet = demoNode(transmission, 'span', 'exchange-packet');
   const status = demoNode(bus, 'span', 'exchange-status');
+  const showStatus = editDemoStates(status, route, 'status',
+    ['Envio de pedido', 'Recebimento confirmado', 'Entrega interrompida']);
   bus.append(controls);
   demoNode(stage, 'span', 'demo-endpoint', 'Gestão');
   let animation;
   return index => {
     packet.textContent = ['→', '←', '↻'][index];
-    status.textContent = ['Envio de pedido', 'Recebimento confirmado', 'Entrega interrompida'][index];
+    showStatus(index);
     bus.dataset.packet = index;
     animation?.cancel();
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && typeof packet.animate === 'function') {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches &&
+        !stage.closest('[data-appearance-still]') && typeof packet.animate === 'function') {
       const offsets = [[0, 100], [100, 0], [0, 50]][index];
       animation = packet.animate(offsets.map(left => ({ left: left + '%' })), { duration: 340 });
     }
   };
 }
 
-function analytics(stage, controls) {
+function analytics(stage, controls, { route }) {
   const plot = demoNode(stage, 'div', 'demo-plot');
   plot.append(controls);
   const chart = demoNode(plot, 'div', 'demo-chart');
@@ -155,29 +184,32 @@ function analytics(stage, controls) {
   const axis = demoNode(plot, 'div', 'analytics-axis');
   for (const label of ['Entradas', 'Tratamento', 'Saída']) demoNode(axis, 'span', '', label);
   const stateLabel = demoNode(plot, 'span', 'analytics-state');
+  const showStatus = editDemoStates(stateLabel, route, 'status',
+    ['Fontes reunidas', 'Registros revisados', 'Visão consolidada']);
   return index => {
     const values = [[42, 76, 54, 86, 70], [35, 59, 50, 70, 58], [49, 55, 62, 68, 74]];
     bars.forEach((bar, i) => bar.style.setProperty('--bar', values[index][i] / 100));
-    stateLabel.textContent = ['Fontes reunidas', 'Registros revisados', 'Visão consolidada'][index];
+    showStatus(index);
     plot.dataset.series = index;
   };
 }
 
-function connectedScene(stage, controls, paths, captions) {
+function connectedScene(stage, controls, paths, captions, route) {
   const diagram = demoNode(stage, 'div', 'connected-scene');
   sceneLines(diagram, paths);
   diagram.append(controls);
   const status = demoNode(diagram, 'p', 'scene-status');
+  const showStatus = editDemoStates(status, route, 'status', captions);
   return index => {
     stage.dataset.step = index;
-    status.textContent = captions[index];
+    showStatus(index);
   };
 }
 
-function network(stage, controls) {
+function network(stage, controls, { route }) {
   return connectedScene(stage, controls,
     ['M35 81H92Q112 81 129 64L160 38', 'M160 38l31 26q17 17 37 17h57'],
-    ['Fontes autorizadas', 'Contexto sendo preparado', 'Revisão antes de agir']);
+    ['Fontes autorizadas', 'Contexto sendo preparado', 'Revisão antes de agir'], route);
 }
 
 function runWorkflow(stage, output, route) {
@@ -189,7 +221,7 @@ function runWorkflow(stage, output, route) {
   const nodes = ['Evento', 'Validação', 'Execução', 'Exceção'].map((label, index) => {
     const node = demoNode(pipeline, 'li', 'workflow-node');
     demoIcon(node, iconSets.flow[index]);
-    demoNode(node, 'span', '', label);
+    bindVisual(route, 'demo.states.' + (index + 1) + '.label', demoNode(node, 'span', '', label));
     return node;
   });
   const actions = demoNode(workflow, 'div', 'workflow-actions');
@@ -198,6 +230,12 @@ function runWorkflow(stage, output, route) {
   bindVisual(route, 'demo.run', run);
   bindVisual(route, 'demo.exception', fail);
   run.type = fail.type = 'button';
+  const showStatus = editDemoStates(output, route, 'description', [
+    'Uma solicitação iniciou o fluxo.',
+    'As regras conferem os dados recebidos.',
+    'Dados válidos. Solicitação encaminhada para execução.',
+    'Dados incompletos. A solicitação foi desviada para revisão humana.',
+  ]);
   let timer;
   function mark(index, branch) {
     workflow.dataset.step = index;
@@ -206,17 +244,13 @@ function runWorkflow(stage, output, route) {
       node.classList.toggle('workflow-current', i === index);
       node.classList.toggle('workflow-done', route.includes(i) && route.indexOf(i) < route.indexOf(index));
     });
-    output.textContent = [
-      'Uma solicitação iniciou o fluxo.',
-      'As regras conferem os dados recebidos.',
-      'Dados válidos. Solicitação encaminhada para execução.',
-      'Dados incompletos. A solicitação foi desviada para revisão humana.',
-    ][index];
+    showStatus(index);
   }
   function play(branch) {
     clearTimeout(timer);
     const target = branch ? 3 : 2;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        stage.closest('[data-appearance-still]')) {
       mark(target, branch);
       return;
     }
@@ -232,29 +266,36 @@ function runWorkflow(stage, output, route) {
   run.onclick = () => play(false);
   fail.onclick = () => play(true);
   output.textContent = 'Execute um pedido para acompanhar o processamento ou simule o desvio para revisão.';
+  bindVisual(route, 'demo.introduction', output, {
+    write(value) { if (workflow.dataset.step === 'idle') output.textContent = value; },
+  });
 }
 
-function cloud(stage, controls) {
+function cloud(stage, controls, { route }) {
   const tower = demoNode(stage, 'div', 'cloud-tower');
   sceneLines(tower, ['M15 135l145 20 145-20M20 104l140 20 140-20M160 18v130']);
   tower.append(controls);
   const status = demoNode(tower, 'p', 'scene-status');
+  const showStatus = editDemoStates(status, route, 'status',
+    ['Entrada da aplicação', 'Integrações e tarefas', 'Persistência', 'Restauração']);
   return index => {
     tower.dataset.layer = index;
-    status.textContent = ['Entrada da aplicação', 'Integrações e tarefas', 'Persistência', 'Restauração'][index];
+    showStatus(index);
   };
 }
 
-function roadmap(stage, controls) {
+function roadmap(stage, controls, { route }) {
   const track = demoNode(stage, 'div', 'strategy-track');
   sceneLines(track, ['M38 130Q93 130 148 84T285 25', 'M147 85Q208 120 285 104']);
   const note = demoNode(track, 'div', 'strategy-note');
   demoNode(note, 'span', '', 'ROTEIRO DA DECISÃO');
   const status = demoNode(note, 'strong', '');
+  const showStatus = editDemoStates(status, route, 'status',
+    ['Entender o contexto', 'Comparar alternativas', 'Escolher um caminho']);
   stage.append(controls);
   return index => {
     track.dataset.milestone = index;
-    status.textContent = ['Entender o contexto', 'Comparar alternativas', 'Escolher um caminho'][index];
+    showStatus(index);
   };
 }
 
@@ -266,6 +307,7 @@ const arrange = {
 export function demonstration(parent, data, route) {
   const demo = demoNode(parent, 'figure', 'service-scene demo-' + data.layout);
   demo.dataset.contentField = 'demonstration';
+  registerAppearance(route, 'section', 'service.demo', demo);
   demo.setAttribute('aria-label', data.demoTitle);
   const stage = demoNode(demo, 'div', 'demo-stage');
   const caption = demoNode(demo, 'figcaption', 'scene-caption');
@@ -292,8 +334,10 @@ export function demonstration(parent, data, route) {
     const caption = demoNode(button, 'span', '', compactLabel);
     bindVisual(route, 'demo.states.' + (index + 1) + '.label', caption, {
       write(value) {
+        states[index][0] = value;
         caption.textContent = value;
         button.setAttribute('aria-label', value);
+        if (selected === index) repaint?.();
       },
     });
     bindVisual(route, 'demo.states.' + (index + 1) + '.description', caption, {
@@ -307,7 +351,7 @@ export function demonstration(parent, data, route) {
     button.onclick = () => select(index);
     return button;
   });
-  const update = arrange[data.layout](stage, controls, data);
+  const update = arrange[data.layout](stage, controls, { ...data, route, states });
   function select(index) {
     selected = index;
     update(index, states[index]);

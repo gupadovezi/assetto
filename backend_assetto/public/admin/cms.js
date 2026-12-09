@@ -267,11 +267,55 @@ function renderDashboard() {
     make('dt', label, card);
     make('dd', String(count), card);
   }
-  if (pending.length) {
-    const list = make('ul', '', dashboard);
-    for (const [slug, entry] of pending) {
-      navLink(entry.draft?.title || slug, '#' + slug, make('li', '', list));
+  const directory = make('section', '', dashboard);
+  directory.className = 'surface';
+  make('h2', 'Páginas e situação editorial', directory);
+  const search = make('input', '', make('label', 'Buscar pelo título ou endereço', directory));
+  search.type = 'search';
+  const filter = make('select', '', make('label', 'Exibir', directory));
+  for (const [id, label] of [['all', 'Todas as páginas'], ['native', 'Rotas nativas'],
+    ['cms', 'Gerenciadas pelo CMS'], ['published', 'Publicadas pelo CMS'], ['pending', 'Rascunhos pendentes']]) {
+    make('option', label, filter).value = id;
+  }
+  const status = make('p', '', directory);
+  status.setAttribute('role', 'status');
+  const list = make('ul', '', directory);
+  const update = () => {
+    list.replaceChildren();
+    const term = search.value.trim().toLocaleLowerCase('pt-BR');
+    const source = { all: [...new Set([...native, ...pages.map(([slug]) => slug)])],
+      native, cms: pages.map(([slug]) => slug), published: published.map(([slug]) => slug),
+      pending: pending.map(([slug]) => slug) }[filter.value];
+    for (const slug of source) {
+      const entry = entries[slug];
+      const title = entry?.draft?.title || headings[slug] || pageCatalog[slug]?.title || slug;
+      if (![title, slug].some(value => value.toLocaleLowerCase('pt-BR').includes(term))) continue;
+      const item = make('li', '', list);
+      navLink(title, '#' + slug, item);
+      const state = entry?.published ? 'CMS publicado' : native.includes(slug) ? 'Página nativa' : 'Rascunho';
+      make('small', ' · ' + state + (entry?.state?.pending ? ' · Alterações pendentes' : ''), item);
     }
+    status.textContent = list.childElementCount ? list.childElementCount + ' páginas encontradas.'
+      : 'Nenhuma página corresponde ao filtro.';
+  };
+  search.oninput = filter.onchange = update;
+  update();
+  const overview = make('section', '', dashboard);
+  overview.className = 'surface';
+  make('h2', 'Coleções e mídia', overview);
+  for (const [label, route, endpoint, count] of [
+    ['Artigos', 'blog', 'blog/admin/all', items => items.filter(item => item.published).length + ' publicados'],
+    ['Cases', 'cases', 'cases/admin/all', items => items.filter(item => item.published).length + ' publicados'],
+    ['Biblioteca de mídia', 'site.midia', 'cms/admin/images', result => result.images.length + ' arquivos'],
+  ]) {
+    const row = make('p', '', overview);
+    navLink(label, '#' + route, row);
+    const detail = make('span', ' · Consultando…', row);
+    adminRequest(endpoint).then(result => {
+      detail.textContent = ' · ' + count(result);
+    }).catch(() => {
+      detail.textContent = ' · Indisponível. Abra a área para tentar novamente.';
+    });
   }
   if (!pages.length) make('p', 'Nenhuma página foi editada pelo CMS ainda.', dashboard).className = 'muted';
   const tasks = make('section', '', dashboard);
@@ -415,7 +459,10 @@ async function savePage(snapshot, publish = false) {
   const { _state, ...draft } = await adminRequest('cms/admin/pages/' + slug, 'PUT',
     { ...content, publish }, 'application/json', { 'X-CMS-Revision': revision });
   const isNew = !Object.hasOwn(entries, slug);
-  entries[slug] = { draft, state: _state, published: publish || entries[slug]?.published || false };
+  entries[slug] = { draft, state: _state, published: publish || entries[slug]?.published || false,
+    published_in_menu: publish
+      ? draft.show_in_menu && !draft.visual_only && ![...sharedPages, 'site.catalogo', 'site.identidade', 'blog'].includes(slug)
+      : entries[slug]?.published_in_menu };
   if (editor.dataset.route === route && editor.elements.slug.value.trim() === slug) {
     reportPublication(entries[slug]);
   }
@@ -486,8 +533,23 @@ function renderHeroFields(layoutFields) {
 }
 
 function reportPublication(entry, localDraft) {
+  const route = editor.elements.slug.value;
+  const native = (Object.hasOwn(pageCatalog, route) && !sharedPages.includes(route)) ||
+    route === 'site.catalogo';
+  const view = document.querySelector('#public-page-link');
+  view.hidden = !route || sharedPages.includes(route) || route === 'site.identidade' ||
+    (!native && !entry?.published);
+  if (!view.hidden) {
+    const service = solutionCatalog.find(item => route === 'servico-' + item.slug);
+    view.href = route === 'site.catalogo' ? '/solucoes' : service
+      ? '/solucoes/' + service.slug : '/#' + publicRoute(route);
+  }
   document.querySelector('#publication-summary').textContent = [
-    entry?.published ? 'Versão do CMS publicada.' : 'Sem publicação do CMS.',
+    entry?.published ? 'Versão do CMS publicada.' : native
+      ? 'A página nativa permanece disponível.' : 'Sem publicação do CMS.',
+    entry?.published_in_menu ? 'Presente no menu adicional publicado.'
+      : entry?.published && !sharedPages.includes(route) && route !== 'site.identidade'
+        ? 'Fora do menu adicional publicado.' : '',
     localDraft ? 'Rascunho recuperado deste navegador.'
       : entry?.draft ? 'Rascunho disponível no servidor.' : 'Sem rascunho salvo.',
     entry?.state?.pending ? 'Há alterações pendentes de publicação.' : '',
@@ -537,8 +599,6 @@ function openPage(route) {
   editor.elements.slug.value = draft.slug || slug;
   editor.elements.slug.readOnly = Boolean(slug);
   if (!slug) newPageSlug = '';
-  view.hidden = !slug || isIdentity || sharedPages.includes(slug);
-  view.href = isCatalog ? '/solucoes' : service ? '/solucoes/' + service.slug : '/#' + publicRoute(slug);
   document.querySelector('#cms-editor-title').textContent = service ? 'Conteúdo gerenciado no CMS' : 'Editor de conteúdo';
   scope.hidden = !service && route !== 'nova-pagina';
   scope.textContent = service
@@ -766,6 +826,7 @@ document.querySelector('#unpublish').onclick = async event => {
     const { _state } = await adminRequest('cms/admin/pages/' + slug + '/unpublish', 'POST',
       undefined, 'application/json', { 'X-CMS-Revision': entries[slug]?.state?.revision || 'new' });
     entries[slug].published = false;
+    entries[slug].published_in_menu = false;
     entries[slug].state = _state;
     if (pageSave === active) {
       reportPublication(entries[slug]);
@@ -865,6 +926,11 @@ function showScreen() {
   if (!collectionPanel.hidden) loadCollection(route, itemId, collectionRevision);
   title.focus();
 }
+
+document.querySelector('#skip-admin-navigation').onclick = event => {
+  event.preventDefault();
+  document.querySelector('#screen-title').focus();
+};
 
 async function startWorkspace(email) {
   storagePrefix = 'assetto:' + email + ':';

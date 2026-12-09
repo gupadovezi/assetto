@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.models.cms import ManagedPage
 from app.services.commercial import COMMERCIAL_KEY
+from app.services.visual_content import SERVICES
 
 
 def test_admin_can_publish_site_settings(client, admin_headers):
@@ -87,6 +88,61 @@ def test_demo_caption_and_state_copy_follow_cms_publication(client, admin_header
     publication = client.put(page, headers=admin_headers, json={**payload, "publish": True})
     assert publication.status_code == 200
     assert client.get("/api/cms/pages").json()["servico-sites"]["visual_content"] == copy
+
+
+def test_catalog_can_reorder_optional_sections_and_hide_known_cards(client, admin_headers):
+    route = "/api/cms/admin/pages/site.catalogo"
+    structure = {
+        "order": ["catalog.hero", "catalog.closing", "catalog.cards"],
+        "hidden": ["catalog.card.sites"],
+        "cards": ["catalog.card." + slug for slug in reversed(SERVICES)],
+    }
+    payload = {"title": "Catálogo", "visual_only": True, "structure": structure}
+    assert client.put(route, headers=admin_headers, json=payload).status_code == 200
+    assert "site.catalogo" not in client.get("/api/cms/pages").json()
+    invalid = {**payload, "structure": {**structure, "hidden": ["catalog.hero"]}}
+    assert client.put(route, headers=admin_headers, json=invalid).status_code == 422
+    published = client.put(route, headers=admin_headers, json={**payload, "publish": True})
+    assert published.status_code == 200
+    assert client.get("/api/cms/pages").json()["site.catalogo"]["structure"] == structure
+
+
+def test_form_cannot_hide_essential_or_required_fields(client, admin_headers):
+    route = "/api/site/admin/channels"
+    settings = client.get(route, headers=admin_headers).json()["published"]
+    for patch in (
+        {"form_hidden_fields": ["email"]},
+        {"booking_hidden_fields": ["phone"], "booking_required_fields": ["phone"]},
+    ):
+        payload = {"settings": {**settings, **patch}}
+        assert client.put(route, headers=admin_headers, json=payload).status_code == 422
+    settings["form_hidden_fields"] = ["phone"]
+    response = client.put(
+        route, headers=admin_headers, json={"settings": settings, "publish": True}
+    )
+    assert response.status_code == 200
+    created = client.post("/api/contact", json={
+        "name": "Pessoa Teste", "email": "teste@example.com",
+        "message": "Validação descartável.", "phone": "11999999999",
+    })
+    assert created.status_code == 201
+    assert created.json()["phone"] is None
+
+
+def test_menu_status_uses_publication_instead_of_pending_draft(client, admin_headers):
+    page = "/api/cms/admin/pages/pagina-teste"
+    management = "/api/cms/admin/pages"
+    settings = {"title": "Página de teste", "show_in_menu": True}
+    assert client.put(page, headers=admin_headers, json=settings).status_code == 200
+    draft = client.get(management, headers=admin_headers).json()["pagina-teste"]
+    assert not draft["published_in_menu"]
+    response = client.put(page, headers=admin_headers, json={**settings, "publish": True})
+    assert response.status_code == 200
+    changed = client.put(page, headers=admin_headers, json={**settings, "show_in_menu": False})
+    assert changed.status_code == 200
+    current = client.get(management, headers=admin_headers).json()["pagina-teste"]
+    assert current["published_in_menu"]
+    assert not current["draft"]["show_in_menu"]
 
 
 def test_solutions_catalog_serves_public_shell(client):

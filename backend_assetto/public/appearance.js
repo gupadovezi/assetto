@@ -131,7 +131,8 @@ function selectedAppearance(target) {
       line_height: Number((parseFloat(css.lineHeight) / parseFloat(css.fontSize)).toFixed(2)),
     },
     icon: target.role === 'icon' || target.role === 'button' || (target.role === 'card' && elementIcon),
-    motion: target.role === 'effect' || node.hasAttribute('data-light') ||
+    motion: target.role === 'effect' || target.key === 'section:service.demo' ||
+      target.role === 'section' || node.hasAttribute('data-light') ||
       illuminatedCards.some(([selector]) => node.matches(selector)),
   };
 }

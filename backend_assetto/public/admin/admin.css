@@ -252,7 +252,14 @@ button {
 button:hover:not(:disabled) { filter: brightness(1.13); }
 button:disabled { opacity: .55; cursor: default; }
 .secondary { border-color: var(--control-line); background: var(--sidebar); color: var(--link); }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.admin-skip:not(:focus) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+@media (pointer: coarse) {
+  #section-inventory button, #appearance-tabs button, #editor-shortcuts button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
 fieldset { min-width: 0; margin: 0 0 .8rem; padding: 1rem; border: 1px solid var(--control-line); border-radius: .6rem; }
 fieldset label { margin-bottom: .75rem; }
 fieldset label:last-child { margin-bottom: 0; }

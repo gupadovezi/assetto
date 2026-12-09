@@ -327,7 +327,7 @@ function render({ navigate = false } = {}) {
     mount.dataset.service = solution.slug;
     page.classList.add('service-page-shell');
     const renderer = typeof previewRuntime === 'undefined'
-      ? '/service-pages.js?v=543' : new URL('/preview-modules/service-pages.js?v=543', location.href).href;
+      ? '/service-pages.js?v=544' : new URL('/preview-modules/service-pages.js?v=544', location.href).href;
     import(renderer).then(({ renderService }) => {
       if (mount.isConnected) {
         renderService(mount, solution);
@@ -413,9 +413,14 @@ function renderInquiry(kind) {
     form.dataset.error = data.channels?.[prefix + '_error'] || '';
     const labels = data.channels?.[prefix + '_field_labels'] || {};
     const required = data.channels?.[prefix + '_required_fields'] || [];
+    const hidden = data.channels?.[prefix + '_hidden_fields'] || [];
     for (const input of form.querySelectorAll('label input, label textarea')) {
       if (labels[input.name]) input.parentNode.firstChild.textContent = labels[input.name] + ' ';
       if (required.includes(input.name)) input.required = true;
+      if (hidden.includes(input.name) && !input.required) {
+        input.disabled = true;
+        input.parentElement.hidden = true;
+      }
     }
   });
 }
@@ -514,6 +519,8 @@ siteContent.then(data => {
   }
 });
 registerStructureGroup('inicio', [...home.querySelectorAll('[data-cms-section]')], node => node.dataset.cmsSection);
+registerStructureGroup('site.catalogo', [...document.querySelectorAll('[data-preview-section^="catalog."]')],
+  node => node.dataset.previewSection);
 registerStructureGroup('servico-ia', [...ai.querySelectorAll('[data-preview-section^="service."]')],
   node => node.dataset.previewSection);
 render();

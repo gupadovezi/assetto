@@ -67,6 +67,8 @@ function channelSnapshot() {
       .filter(([, value]) => value));
     values[prefix + '_required_fields'] = fields.filter(([key, , required]) =>
       !required && contactForm.elements[prefix + '-require-' + key].checked).map(([key]) => key);
+    values[prefix + '_hidden_fields'] = fields.filter(([key, , required]) =>
+      !required && contactForm.elements[prefix + '-hide-' + key].checked).map(([key]) => key);
   }
   return values;
 }
@@ -123,8 +125,12 @@ function syncChannelForm(state, local = null) {
   for (const [prefix, fields] of Object.entries(formChannelFields)) {
     for (const [key, , required] of fields) {
       contactForm.elements[prefix + '-label-' + key].value = values[prefix + '_field_labels']?.[key] || '';
-      if (!required) contactForm.elements[prefix + '-require-' + key].checked =
-        values[prefix + '_required_fields']?.includes(key) || false;
+      if (!required) {
+        contactForm.elements[prefix + '-require-' + key].checked =
+          values[prefix + '_required_fields']?.includes(key) || false;
+        contactForm.elements[prefix + '-hide-' + key].checked =
+          values[prefix + '_hidden_fields']?.includes(key) || false;
+      }
     }
   }
   showChannelStates();
@@ -176,7 +182,7 @@ async function setupChannels() {
       const prefix = fields[0][0].replace(/_enabled$/, '');
       if (Object.hasOwn(formChannelFields, prefix)) {
         const options = make('details', '', card);
-        make('summary', 'Rótulos e obrigatoriedade dos campos', options);
+        make('summary', 'Rótulos, visibilidade e obrigatoriedade dos campos', options);
         for (const [key, label, required] of formChannelFields[prefix]) {
           const caption = make('input', '', make('label', 'Rótulo de ' + label, options));
           caption.name = prefix + '-label-' + key;
@@ -187,6 +193,11 @@ async function setupChannels() {
             const check = make('input', '', make('label', 'Exigir ' + label, options));
             check.type = 'checkbox';
             check.name = prefix + '-require-' + key;
+            const hide = make('input', '', make('label', 'Ocultar ' + label, options));
+            hide.type = 'checkbox';
+            hide.name = prefix + '-hide-' + key;
+            hide.addEventListener('input', () => { if (hide.checked) check.checked = false; });
+            check.addEventListener('input', () => { if (check.checked) hide.checked = false; });
           }
         }
       }

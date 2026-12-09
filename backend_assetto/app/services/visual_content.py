@@ -41,8 +41,8 @@ SERVICE = (
     | group("possibilities", "headline")
     | group("approach", "headline description principle")
     | group("closing", "kicker headline")
-    | group("demo", "caption run exception")
-    | cards("demo.states", ("1", "2", "3", "4"), "label description")
+    | group("demo", "caption run exception introduction")
+    | cards("demo.states", ("1", "2", "3", "4"), "label description status context activity")
 )
 VISUAL_FIELDS = {
     "inicio": HOME,

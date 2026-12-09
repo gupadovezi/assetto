@@ -207,6 +207,9 @@ function acceptVisualSelection(message) {
         : 'Este elemento não possui edição contextual nesta etapa.';
   }
   acceptAppearanceSelection(message.appearance, Boolean(selectionFields.size));
+  if (!selectionFields.size && message.appearance) {
+    appearanceTabs.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  }
 }
 
 visualView.onclick = () => setVisualInteraction(false);

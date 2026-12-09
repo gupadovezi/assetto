@@ -1,5 +1,20 @@
 # Rastreabilidade da auditoria administrativa
 
+## Conclusão dos seis achados retomados
+
+Esta seção complementa o registro inicial. Os critérios de navegação e as restrições a seguir se aplicam à entrega atual.
+
+Verificação em banco descartável: 127 testes Python, 19 JavaScript, Ruff e mypy. Chromium confirmou busca e filtros, cards reordenados e ocultos na prévia, persistência privada do rascunho, foco após ação e campos opcionais. Verificadas as larguras de 1440, 1024, 768, 390 e 360 px na tela de canais. axe-core não apontou violações no painel de canais nesse cenário. O escopo dessa verificação automatizada não substitui o aceite com leitor de tela.
+
+| Achado | Entrega e caminho | Limite e impacto |
+| --- | --- | --- |
+| A-02 | **Site e conteúdo → página nativa → Estrutura da página** oferece ordenar e ocultar cards da home, catálogo e serviços. O catálogo permite organizar suas seções opcionais. Na prévia de serviços, os textos dos estados, o fluxo de automação e as ilustrações usam o editor contextual existente. `page_structure.py`, `page-sections.js`, `service-demos.js`, `solutions.js`. | A abertura do catálogo e as seções com âncoras ou dependências permanecem protegidas. Estados de simulação e gráficos mantêm transições e dados de exemplo fixos para preservar o comportamento aprovado. A quantidade de slots nativos permanece fixa. Páginas CMS aceitam blocos adicionais. |
+| A-08 | **Visão geral → Páginas e situação editorial** oferece busca e filtros de rotas nativas, CMS, publicação e rascunho. **Coleções e mídia** informa contagens e falhas de consulta por área. `cms.js`. | As falhas da própria consulta aparecem no dashboard. Logs de infraestrutura e entrega de mensagens permanecem nos provedores, com permissões próprias. |
+| A-11 | **Comunicação → Canais de atendimento → Rótulos, visibilidade e obrigatoriedade dos campos** permite configurar campos opcionais. A API rejeita combinações inválidas e descarta valores de campos ocultos. `commercial.py`, `channels.js`, `contact.py`, `booking.py`. | Campos necessários à identificação, retorno e conteúdo de contato ficam visíveis e são validados pelo servidor. O editor preserva tipos, regras técnicas e textos legais existentes. Ele permite ajustar a coleta opcional, sem alterar a finalidade dos formulários. |
+| A-12 | **Prévia e edição visual → Editar → selecione o componente** expõe tipografia de página e seção, controles de layout existentes e movimento da seção, inclusive do demonstrativo. `appearance.py`, `appearance.js`, `service-demos.js`. | Espaçamento entre itens aparece em contêineres flex/grid. Opções de ícone aparecem em alvos com suporte. Os limites e tipos protegem o layout contra estilos arbitrários. |
+| A-13 | **Ir para o conteúdo do painel** aparece ao receber foco. Controles de estrutura preservam foco após mover ou ocultar. O inspetor encaminha o foco às propriedades disponíveis. `admin.css`, `visual-editor.js`, `page-sections.js`. | Os testes cobrem os cenários listados abaixo. Uma avaliação integral de leitor de tela e contraste permanece no aceite. |
+| A-14 | **Páginas → Editor de conteúdo → Mostrar no menu adicional** continua com vigência apenas após publicar. O resumo informa se a página publicada consta desse menu e oculta o link público de um rascunho exclusivamente CMS. `cms.py`, `cms.js`. | A navegação nativa principal mantém seus destinos estruturais. Inclusões adicionais e páginas CMS usam o controle editorial existente. Retirar uma personalização de página nativa conserva a rota pública de base. |
+
 Referência: auditoria interativa de 9 de dezembro de 2026. Os testes com gravação usam banco descartável. O aceite da equipe é no domínio oficial.
 
 | Achado | Causa verificada | Correção e arquivos | Evidência e resultado | Aceite restante |

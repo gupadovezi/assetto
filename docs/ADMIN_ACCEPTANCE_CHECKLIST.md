@@ -58,4 +58,9 @@ A [matriz de aceite](FINAL_ACCEPTANCE_MATRIX.md) contém prioridades, evidência
 
 Veja a [rastreabilidade A-01 a A-14](ADMIN_AUDIT_TRACEABILITY.md) para distinguir correções verificadas e pendências.
 
+- [ ] Em **Visão geral**, combine busca e filtros e abra um rascunho pelo resultado.
+- [ ] Em **Estrutura da página**, reordene e oculte um card nativo no rascunho. Confira a prévia, o retorno de foco e a restauração.
+- [ ] Em **Canais de atendimento**, oculte um campo opcional e confirme a visualização do formulário. Confira que não é possível tornar obrigatório um campo oculto.
+- [ ] Na página CMS descartável, confira URL e presença no menu adicional antes e depois da publicação e retirada.
+
 Os resultados técnicos estão em [AUDITORIA](TECHNICAL_AUDIT.md). A tabela acima é o roteiro de aceite com conta real. Use caixas internas autorizadas e conteúdo descartável. Registre como pendente qualquer cenário que dependa de autorização de publicação, configuração de SMTP ou arquivos oficiais ainda não fornecidos.

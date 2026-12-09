@@ -270,6 +270,13 @@ def admin_pages(response: Response, db: Session = Depends(get_db)) -> dict[str, 
         page.slug: {
             "draft": add_semantic_content(page.draft) if page.slug == HOME_PAGE else page.draft,
             "published": page.published is not None,
+            "published_in_menu": bool(
+                page.published
+                and page.published.get("show_in_menu")
+                and not page.published.get("visual_only")
+                and page.slug not in {"cabecalho-site", "rodape-site", "site.catalogo",
+                                      "site.identidade", "blog"}
+            ),
             "state": state(page, journal(db, page.slug)),
         }
         for page in db.scalars(

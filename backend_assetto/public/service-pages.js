@@ -1,5 +1,5 @@
 import { serviceCopy } from './service-copy.js?v=531';
-import { demonstration } from './service-demos.js?v=543';
+import { demonstration } from './service-demos.js?v=544';
 import { serviceIllustration } from './service-illustrations.js?v=543';
 
 function add(parent, tag, value, name, field) {
@@ -41,10 +41,12 @@ export function renderService(mount, solution) {
   const cards = add(examples, 'div', '', 'service-cards');
   for (const item of data.cards) {
     const card = add(cards, 'article', '', 'service-card', 'option-' + item.id);
+    card.dataset.structureCard = 'service.card.' + item.id;
     illuminate(card);
     property('possibilities.cards.' + item.id + '.title', add(card, 'h3', item.title));
     property('possibilities.cards.' + item.id + '.description', add(card, 'p', item.detail));
   }
+  registerStructureGroup(route, [...cards.children], node => node.dataset.structureCard);
 
   const approach = add(root, 'section', '', 'service-approach', 'approach');
   const approachText = add(approach, 'div', '');

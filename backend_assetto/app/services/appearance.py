@@ -109,8 +109,8 @@ PROPERTIES = {
     | ICON
     | EFFECTS
     | {"title_color", "description_color", "accent", "hover_background"},
-    "section": SURFACE | {"accent"},
-    "page": SURFACE,
+    "section": SURFACE | TEXT | {"accent", "motion"},
+    "page": SURFACE | TEXT,
     "effect": EFFECTS | {"media"},
     "icon": ICON,
     "image": {"media"},
@@ -175,6 +175,7 @@ def style_role(route: str, key: str) -> str | None:
         "service.possibilities",
         "service.approach",
         "service.closing",
+        "service.demo",
         "page.content",
         "page.form",
     }:

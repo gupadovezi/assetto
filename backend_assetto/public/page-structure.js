@@ -3,8 +3,10 @@ const structureDrafts = new Map();
 
 function validPageStructure(value) {
   return value === null || Boolean(value && !Array.isArray(value) &&
-    Object.keys(value).every(key => ['order', 'hidden'].includes(key)) &&
-    ['order', 'hidden'].every(key => Array.isArray(value[key]) && value[key].length <= 50 &&
+    Object.keys(value).every(key => ['order', 'hidden', 'cards'].includes(key)) &&
+    (value.cards === undefined || Array.isArray(value.cards) && value.cards.length <= 12) &&
+    ['order', 'hidden', ...value.cards === undefined ? [] : ['cards']].every(key =>
+      Array.isArray(value[key]) && value[key].length <= 50 &&
       new Set(value[key]).size === value[key].length &&
       value[key].every(id => typeof id === 'string' && /^[a-z0-9.-]{1,60}$/.test(id))));
 }
@@ -28,8 +30,9 @@ function applyPageStructure(route, value) {
   for (const { parent, items, anchor } of structureGroups.get(route) || []) {
     if (!parent.isConnected) continue;
     const keys = [...items.keys()];
-    const order = value?.order?.length === items.size && value.order.every(key => items.has(key))
-      ? value.order : keys;
+    const preferred = keys.every(key => key.includes('.card.')) ? value?.cards : value?.order;
+    const order = preferred?.length === items.size && preferred.every(key => items.has(key))
+      ? preferred : keys;
     const currently = [...parent.children].filter(node => [...items.values()].includes(node));
     if (order.some((key, i) => items.get(key) !== currently[i])) {
       const focused = document.activeElement;

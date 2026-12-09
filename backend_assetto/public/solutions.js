@@ -31,6 +31,7 @@ const catalogCards = document.querySelector('#catalog-cards');
 for (const solution of solutionCatalog) {
   const href = '/solucoes/' + solution.slug;
   const homeCard = element('article', '', homeCards);
+  homeCard.dataset.structureCard = 'home.card.' + solution.slug;
   homeCard.className = 'solution-card';
   homeCard.dataset.light = '';
   illuminate(homeCard);
@@ -60,6 +61,7 @@ for (const solution of solutionCatalog) {
 
   if (!catalogRoute) continue;
   const section = element('article', '', catalogCards);
+  section.dataset.structureCard = 'catalog.card.' + solution.slug;
   section.id = solution.slug;
   section.tabIndex = -1;
   section.className = 'catalog-card';
@@ -84,6 +86,9 @@ for (const solution of solutionCatalog) {
   channels.dataset.contentId = section.dataset.contentId + '.contact';
   commercialLinks(channels, solution);
 }
+
+registerStructureGroup('inicio', [...homeCards.children], node => node.dataset.structureCard);
+registerStructureGroup('site.catalogo', [...catalogCards.children], node => node.dataset.structureCard);
 
 solutionsToggle.addEventListener('click', () => setSolutionsOpen(solutionsMenu.inert));
 solutionsMenu.addEventListener('click', event => {
