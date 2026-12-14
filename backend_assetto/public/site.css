@@ -315,12 +315,23 @@ html:has(.commercial-dialog[open]) { overflow: hidden; }
   .mega-grid, .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
+  html:has(.public-menu-toggle[aria-expanded="true"]) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
   .public-nav {
     position: absolute; inset: 100% 0 auto; padding: .7rem 1rem 1rem;
-    background: #10132b; max-height: calc(100dvh - 62px); overflow: auto;
+    background: #10132b;
+    max-height: calc(100vh - var(--mobile-menu-offset, 62px));
+    max-height: calc(100dvh - var(--mobile-menu-offset, 62px));
+    grid-template-columns: minmax(0, 1fr);
+    overflow-x: hidden; overflow-y: auto;
     overscroll-behavior: contain; border-bottom: 1px solid #4c4778;
   }
-  #solutions-menu { position: static; width: 100%; margin: .2rem 0; max-height: none; }
+  .public-nav a { white-space: normal; }
+  .public-nav { overflow-wrap: anywhere; }
+  /* The main menu owns scrolling for the expanded disclosure and the links below it. */
+  #solutions-menu { position: static; width: 100%; margin: .2rem 0; max-height: none; overflow: visible; }
   #solutions-menu[inert] { display: none; }
   .mega-grid { grid-template-columns: minmax(0, 1fr); }
 }

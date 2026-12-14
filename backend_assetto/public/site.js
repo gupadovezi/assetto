@@ -426,6 +426,10 @@ function renderInquiry(kind) {
 }
 
 const menuOpen = () => menuToggle.getAttribute('aria-expanded') === 'true';
+const menuHeader = menu.closest('.public-header');
+new ResizeObserver(() => {
+  menu.style.setProperty('--mobile-menu-offset', menuHeader.clientHeight + 'px');
+}).observe(menuHeader);
 menuToggle.addEventListener('click', () => setMenu(!menuOpen()));
 menu.addEventListener('click', event => {
   if (!menuOpen() || event.defaultPrevented) return;
